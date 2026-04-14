@@ -1,0 +1,196 @@
+# specs/taint_specs.yaml — Taint source / sink / sanitizer specifications.
+#
+# Pattern syntax: standard fnmatch wildcards.
+#   *   matches any sequence of characters (including dots)
+#   ?   matches any single character
+#   []  character class
+#
+# Sources produce tainted data.
+# Sinks consume data; a hit is recorded when a tainted arg flows in.
+# Sanitizers clean taint from their first argument.
+
+# ---------------------------------------------------------------------------
+# Sources
+# ---------------------------------------------------------------------------
+
+sources:
+  # ── stdin / interactive ────────────────────────────────────────────────
+  - {pattern: "input",               kind: stdin}
+  - {pattern: "raw_input",           kind: stdin}
+  - {pattern: "sys.stdin.read",      kind: stdin}
+  - {pattern: "sys.stdin.readline",  kind: stdin}
+  - {pattern: "sys.stdin.readlines", kind: stdin}
+
+  # ── CLI arguments ──────────────────────────────────────────────────────
+  - {pattern: "sys.argv",            kind: cli_arg}
+  - {pattern: "sys.argv.[]",         kind: cli_arg}
+
+  # ── environment variables ──────────────────────────────────────────────
+  - {pattern: "os.environ.get",      kind: env_var}
+  - {pattern: "os.environ.[]",       kind: env_var}
+  - {pattern: "os.getenv",           kind: env_var}
+  - {pattern: "getenv",              kind: env_var}
+
+  # ── Flask request ──────────────────────────────────────────────────────
+  - {pattern: "*.args.get",          kind: http_param}
+  - {pattern: "*.args.[]",           kind: http_param}
+  - {pattern: "*.args.*",            kind: http_param}
+  - {pattern: "*.form.get",          kind: http_param}
+  - {pattern: "*.form.[]",           kind: http_param}
+  - {pattern: "*.form.*",            kind: http_param}
+  - {pattern: "*.values.get",        kind: http_param}
+  - {pattern: "*.values.[]",         kind: http_param}
+  - {pattern: "*.json",              kind: http_body}
+  - {pattern: "*.get_json",          kind: http_body}
+  - {pattern: "*.data",              kind: http_body}
+  - {pattern: "*.cookies.get",       kind: http_param}
+  - {pattern: "*.cookies.[]",        kind: http_param}
+  - {pattern: "*.headers.get",       kind: http_header}
+  - {pattern: "*.headers.[]",        kind: http_header}
+  - {pattern: "*.files.get",         kind: file_upload}
+  - {pattern: "*.files.[]",          kind: file_upload}
+
+  # ── Django request ─────────────────────────────────────────────────────
+  - {pattern: "*.GET.get",           kind: http_param}
+  - {pattern: "*.GET.[]",            kind: http_param}
+  - {pattern: "*.POST.get",          kind: http_param}
+  - {pattern: "*.POST.[]",           kind: http_param}
+  - {pattern: "*.META.get",          kind: http_header}
+  - {pattern: "*.META.[]",           kind: http_header}
+  - {pattern: "*.body",              kind: http_body}
+
+  # ── FastAPI parameters ─────────────────────────────────────────────────
+  - {pattern: "Path",                kind: http_param}
+  - {pattern: "Query",               kind: http_param}
+  - {pattern: "Body",                kind: http_body}
+  - {pattern: "Form",                kind: http_param}
+  - {pattern: "Header",              kind: http_header}
+  - {pattern: "Cookie",              kind: http_param}
+  - {pattern: "File",                kind: file_upload}
+
+  # ── File content ───────────────────────────────────────────────────────
+  - {pattern: "*.read",              kind: file_content}
+  - {pattern: "*.readline",          kind: file_content}
+  - {pattern: "*.readlines",         kind: file_content}
+
+# ---------------------------------------------------------------------------
+# Sinks
+# ---------------------------------------------------------------------------
+
+sinks:
+  # ── SQL execution ──────────────────────────────────────────────────────
+  - {pattern: "cursor.execute",        kind: sql,        cwe: CWE-89,  arg_position: 0}
+  - {pattern: "*.execute",             kind: sql,        cwe: CWE-89,  arg_position: 0}
+  - {pattern: "*.executemany",         kind: sql,        cwe: CWE-89,  arg_position: 0}
+  - {pattern: "*.executescript",       kind: sql,        cwe: CWE-89,  arg_position: 0}
+  - {pattern: "session.execute",       kind: sql,        cwe: CWE-89,  arg_position: 0}
+  - {pattern: "connection.execute",    kind: sql,        cwe: CWE-89,  arg_position: 0}
+  - {pattern: "text",                  kind: sql,        cwe: CWE-89,  arg_position: 0}
+  - {pattern: "*.raw",                 kind: sql,        cwe: CWE-89,  arg_position: 0}
+  - {pattern: "*.extra",               kind: sql,        cwe: CWE-89}
+  - {pattern: "*.from_statement",      kind: sql,        cwe: CWE-89,  arg_position: 0}
+
+  # ── Process replacement (CWE-676) — os.exec* family ──────────────────
+  # These replace the current process; not covered by CommandInjectionPredicate.
+  - {pattern: "os.execl",              kind: shell,      cwe: CWE-676, arg_position: 0}
+  - {pattern: "os.execle",             kind: shell,      cwe: CWE-676, arg_position: 0}
+  - {pattern: "os.execlp",             kind: shell,      cwe: CWE-676, arg_position: 0}
+  - {pattern: "os.execlpe",            kind: shell,      cwe: CWE-676, arg_position: 0}
+  - {pattern: "os.execv",              kind: shell,      cwe: CWE-676, arg_position: 0}
+  - {pattern: "os.execve",             kind: shell,      cwe: CWE-676, arg_position: 0}
+  - {pattern: "os.execvp",             kind: shell,      cwe: CWE-676, arg_position: 0}
+  - {pattern: "os.execvpe",            kind: shell,      cwe: CWE-676, arg_position: 0}
+
+  # ── Shell / OS command ─────────────────────────────────────────────────
+  - {pattern: "os.system",             kind: shell,      cwe: CWE-78,  arg_position: 0}
+  - {pattern: "os.popen",              kind: shell,      cwe: CWE-78,  arg_position: 0}
+  - {pattern: "commands.getoutput",    kind: shell,      cwe: CWE-78,  arg_position: 0}
+  - {pattern: "subprocess.call",       kind: shell,      cwe: CWE-78,  arg_position: 0,
+     sink_when: {kwarg_equals: {shell: true}}}
+  - {pattern: "subprocess.run",        kind: shell,      cwe: CWE-78,  arg_position: 0,
+     sink_when: {kwarg_equals: {shell: true}}}
+  - {pattern: "subprocess.Popen",      kind: shell,      cwe: CWE-78,  arg_position: 0,
+     sink_when: {kwarg_equals: {shell: true}}}
+  - {pattern: "subprocess.check_call", kind: shell,      cwe: CWE-78,  arg_position: 0,
+     sink_when: {kwarg_equals: {shell: true}}}
+  - {pattern: "subprocess.check_output", kind: shell,    cwe: CWE-78,  arg_position: 0,
+     sink_when: {kwarg_equals: {shell: true}}}
+
+  # ── Code execution ─────────────────────────────────────────────────────
+  - {pattern: "eval",                  kind: code,       cwe: CWE-94,  arg_position: 0}
+  - {pattern: "exec",                  kind: code,       cwe: CWE-94,  arg_position: 0}
+  - {pattern: "compile",               kind: code,       cwe: CWE-94,  arg_position: 0}
+
+  # ── Filesystem / path traversal ────────────────────────────────────────
+  - {pattern: "open",                  kind: filesystem, cwe: CWE-22,  arg_position: 0}
+  - {pattern: "io.open",               kind: filesystem, cwe: CWE-22,  arg_position: 0}
+  - {pattern: "codecs.open",           kind: filesystem, cwe: CWE-22,  arg_position: 0}
+  - {pattern: "os.open",               kind: filesystem, cwe: CWE-22,  arg_position: 0}
+  - {pattern: "pathlib.Path",          kind: filesystem, cwe: CWE-22,  arg_position: 0}
+  - {pattern: "shutil.copy",           kind: filesystem, cwe: CWE-22}
+  - {pattern: "shutil.move",           kind: filesystem, cwe: CWE-22}
+  - {pattern: "os.remove",             kind: filesystem, cwe: CWE-22,  arg_position: 0}
+  - {pattern: "os.rename",             kind: filesystem, cwe: CWE-22,  arg_position: 0}
+
+  # ── Deserialization ────────────────────────────────────────────────────
+  - {pattern: "pickle.load",           kind: deserialize, cwe: CWE-502, arg_position: 0}
+  - {pattern: "pickle.loads",          kind: deserialize, cwe: CWE-502, arg_position: 0}
+  - {pattern: "cPickle.load",          kind: deserialize, cwe: CWE-502, arg_position: 0}
+  - {pattern: "cPickle.loads",         kind: deserialize, cwe: CWE-502, arg_position: 0}
+  - {pattern: "yaml.load",             kind: deserialize, cwe: CWE-502, arg_position: 0}
+  - {pattern: "yaml.unsafe_load",      kind: deserialize, cwe: CWE-502, arg_position: 0}
+  - {pattern: "yaml.full_load",        kind: deserialize, cwe: CWE-502, arg_position: 0}
+  - {pattern: "marshal.loads",         kind: deserialize, cwe: CWE-502, arg_position: 0}
+  - {pattern: "shelve.open",           kind: deserialize, cwe: CWE-502, arg_position: 0}
+  - {pattern: "jsonpickle.decode",     kind: deserialize, cwe: CWE-502, arg_position: 0}
+
+  # ── SSRF / HTTP client ─────────────────────────────────────────────────
+  - {pattern: "requests.get",          kind: http_client, cwe: CWE-918, arg_position: 0}
+  - {pattern: "requests.post",         kind: http_client, cwe: CWE-918, arg_position: 0}
+  - {pattern: "requests.put",          kind: http_client, cwe: CWE-918, arg_position: 0}
+  - {pattern: "requests.delete",       kind: http_client, cwe: CWE-918, arg_position: 0}
+  - {pattern: "urllib.request.urlopen", kind: http_client, cwe: CWE-918, arg_position: 0}
+  - {pattern: "urllib2.urlopen",       kind: http_client, cwe: CWE-918, arg_position: 0}
+  - {pattern: "httpx.get",             kind: http_client, cwe: CWE-918, arg_position: 0}
+  - {pattern: "httpx.post",            kind: http_client, cwe: CWE-918, arg_position: 0}
+  - {pattern: "aiohttp.*.get",         kind: http_client, cwe: CWE-918, arg_position: 0}
+
+  # ── XML (XXE) ──────────────────────────────────────────────────────────
+  - {pattern: "xml.etree.ElementTree.parse",      kind: xml, cwe: CWE-611, arg_position: 0}
+  - {pattern: "xml.etree.ElementTree.fromstring", kind: xml, cwe: CWE-611, arg_position: 0}
+  - {pattern: "xml.dom.minidom.parse",            kind: xml, cwe: CWE-611, arg_position: 0}
+  - {pattern: "xml.dom.minidom.parseString",      kind: xml, cwe: CWE-611, arg_position: 0}
+  - {pattern: "lxml.etree.parse",                 kind: xml, cwe: CWE-611, arg_position: 0}
+  - {pattern: "lxml.etree.fromstring",            kind: xml, cwe: CWE-611, arg_position: 0}
+
+# ---------------------------------------------------------------------------
+# Sanitizers
+# ---------------------------------------------------------------------------
+
+sanitizers:
+  # ── Output encoding (neutralizes XSS) ─────────────────────────────────
+  - {pattern: "html.escape",            sanitizes: [xss, http_body, http_param]}
+  - {pattern: "markupsafe.escape",      sanitizes: [xss, http_body, http_param]}
+  - {pattern: "cgi.escape",             sanitizes: [xss]}
+
+  # ── Shell escaping ─────────────────────────────────────────────────────
+  - {pattern: "shlex.quote",            sanitizes: [shell, http_body, http_param]}
+  - {pattern: "pipes.quote",            sanitizes: [shell]}
+
+  # ── Path sanitization ─────────────────────────────────────────────────
+  # basename strips directory components, preventing ../ traversal.
+  - {pattern: "os.path.basename",       sanitizes: [path]}
+  - {pattern: "posixpath.basename",     sanitizes: [path]}
+
+  # ── URL / path encoding ────────────────────────────────────────────────
+  - {pattern: "urllib.parse.quote",     sanitizes: [path, url, http_param]}
+  - {pattern: "urllib.parse.quote_plus",sanitizes: [path, url, http_param]}
+  - {pattern: "urllib.parse.urlencode", sanitizes: [url]}
+
+  # ── Regex escaping ─────────────────────────────────────────────────────
+  - {pattern: "re.escape",              sanitizes: [regex]}
+
+  # ── SQL parameterization ───────────────────────────────────────────────
+  # NOTE: str.replace / str.strip / str.format are NOT sanitizers.
+  # They do not neutralize payloads. Only include functions specifically
+  # designed to make untrusted data safe for a particular context.

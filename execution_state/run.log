@@ -1,0 +1,48 @@
+[1m─── Test 1: test1.py ───[0m
+  [0;32m✓ PASS[0m  detected: CWE-1240 CWE-327 CWE-328 CWE-330 CWE-338 CWE-676 CWE-759 CWE-798
+
+[1m─── Test 2: test2.py ───[0m
+  [0;32m✓ PASS[0m  detected: CWE-22 CWE-502 CWE-676 CWE-78 CWE-89 CWE-94
+
+[1m─── Test 3: test3.py ───[0m
+  [0;32m✓ PASS[0m  detected: <none>
+
+[1m─── Test 4: test4.py ───[0m
+  [0;32m✓ PASS[0m  detected: <none>
+
+[1m─── Test 5: test5.py ───[0m
+  [0;32m✓ PASS[0m  detected: <none>
+
+[1m─── Test 6: test6.py ───[0m
+  [0;32m✓ PASS[0m  detected: CWE-295 CWE-377 CWE-611 CWE-676 CWE-732 CWE-798 CWE-94
+
+[1m─── Test 7: test7.py ───[0m
+  [0;32m✓ PASS[0m  detected: CWE-22 CWE-676 CWE-78 CWE-89 CWE-918
+
+[1m─── Test 8: test8.py ───[0m
+  [0;32m✓ PASS[0m  detected: CWE-22 CWE-676 CWE-78 CWE-89
+
+[1m─── Test 9: test9.py ───[0m
+  [0;32m✓ PASS[0m  detected: CWE-1240 CWE-22 CWE-327 CWE-328 CWE-676 CWE-759 CWE-78 CWE-89
+
+[1m─── Test 10: test10.py ───[0m
+  [0;32m✓ PASS[0m  detected: CWE-89
+
+[1m─── Test 11: test11.py ───[0m
+  [0;32m✓ PASS[0m  detected: CWE-89
+
+[1m─── Test 12: test12.py ───[0m
+  [0;32m✓ PASS[0m  detected: CWE-22 CWE-676 CWE-78 CWE-862 CWE-89
+
+[1m─── Test 13: test13.py ───[0m
+  [0;32m✓ PASS[0m  detected: CWE-22 CWE-676 CWE-78 CWE-89
+
+[1m─── Test 14: test14.py ───[0m
+  [0;32m✓ PASS[0m  detected: CWE-502 CWE-676 CWE-78 CWE-89
+
+[1m─── Test 15: test15.py ───[0m
+  [0;32m✓ PASS[0m  detected: CWE-676
+
+[1m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━[0m
+  [0;32m[1mALL TESTS PASSED[0m  (15/15)
+[1m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━[0m

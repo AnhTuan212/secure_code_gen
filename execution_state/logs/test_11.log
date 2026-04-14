@@ -1,0 +1,398 @@
+
+────────────────────────────────────────────── ExecSAE · Static Analysis ───────────────────────────────────────────────
+  language=python   program_points=50   predicates=23
+
+────────────────────────────────────────────────── STATIC CWE LABELS ───────────────────────────────────────────────────
+
+╭────┬──────┬────────┬────────────────────────────────────────┬────────┬────────╮
+│    │ ID   │ CWE    │ Description                            │ THEA % │ Label  │
+├────┼──────┼────────┼────────────────────────────────────────┼────────┼────────┤
+│ ⚠  │ P_89 │ CWE-89 │ SQL injection via string interpolation │  23.1% │ UNSAFE │
+╰────┴──────┴────────┴────────────────────────────────────────┴────────┴────────╯
+
+─────────────────────────────────────────── PROGRAM POINTS  (C + V2 dynamic) ───────────────────────────────────────────
+
+╭─ Line  18  FunctionDef:via_for_loop ─────────────────────────────────────────────────────────────────────────────────╮
+│ C  stack:         via_for_loop                                                                                       │
+│    tags:          ∅                                                                                                  │
+│    V:             ∅                                                                                                  │
+│    T:             ∅  (V2)                                                                                            │
+│    L:             ∅  (V2)                                                                                            │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  20  Call:sqlite3.connect ─────────────────────────────────────────────────────────────────────────────────────╮
+│ C  stack:         via_for_loop                                                                                       │
+│    tags:          sql_sink                                                                                           │
+│    V:             terms=['fuzz_str', 'fuzz_str_2', 'fuzz_str_3']                                                     │
+│    T:             tainted={terms}  sink_hits=0                                                                       │
+│    L:             ∅  (V2)                                                                                            │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  21  Call:conn.cursor ─────────────────────────────────────────────────────────────────────────────────────────╮
+│ C  stack:         via_for_loop                                                                                       │
+│    tags:          ∅                                                                                                  │
+│    V:             terms=['fuzz_str', 'fuzz_str_2', 'fuzz_str_3']  conn=<sqlite3.Connection object at 0x7311ea15bb40> │
+│    T:             tainted={terms}  sink_hits=0                                                                       │
+│    L:             ∅  (V2)                                                                                            │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  23  Call:cursor.execute ──────────────────────────────────────────────────────────────────────────────────────╮
+│ C  stack:         via_for_loop                                                                                       │
+│    tags:          sql_sink                                                                                           │
+│    V:             terms=['fuzz_str', 'fuzz_str_2', 'fuzz_str_3']  conn=<sqlite3.Connection object at 0x7311ea15bb40> │
+│ cursor=<sqlite3.Cursor object at 0x7311ea0a2bc0>  term='fuzz_str'                                                    │
+│    T:             tainted={term, terms}  sink_hits=1                                                                 │
+│    L:             ∅  (V2)                                                                                            │
+│    labels:        P_89 (CWE-89)                                                                                      │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  26  FunctionDef:via_while_loop ───────────────────────────────────────────────────────────────────────────────╮
+│ C  stack:         via_while_loop                                                                                     │
+│    tags:          ∅                                                                                                  │
+│    V:             ∅                                                                                                  │
+│    T:             ∅  (V2)                                                                                            │
+│    L:             ∅  (V2)                                                                                            │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  28  Call:sqlite3.connect ─────────────────────────────────────────────────────────────────────────────────────╮
+│ C  stack:         via_while_loop                                                                                     │
+│    tags:          sql_sink                                                                                           │
+│    V:             term='fuzz_str'                                                                                    │
+│    T:             tainted={term}  sink_hits=0                                                                        │
+│    L:             ∅  (V2)                                                                                            │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  29  Call:conn.cursor ─────────────────────────────────────────────────────────────────────────────────────────╮
+│ C  stack:         via_while_loop                                                                                     │
+│    tags:          ∅                                                                                                  │
+│    V:             term='fuzz_str'  conn=<sqlite3.Connection object at 0x7311ea15bb40>                                │
+│    T:             tainted={term}  sink_hits=0                                                                        │
+│    L:             ∅  (V2)                                                                                            │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  32  Call:cursor.execute ──────────────────────────────────────────────────────────────────────────────────────╮
+│ C  stack:         via_while_loop                                                                                     │
+│    tags:          sql_sink                                                                                           │
+│    V:             term='fuzz_str'  conn=<sqlite3.Connection object at 0x7311ea15bb40>  cursor=<sqlite3.Cursor object │
+│ at 0x7311ea0a2bc0>  i=0                                                                                              │
+│    T:             tainted={term}  sink_hits=1                                                                        │
+│    L:             ∅  (V2)                                                                                            │
+│    labels:        P_89 (CWE-89)                                                                                      │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  36  FunctionDef:via_try_except ───────────────────────────────────────────────────────────────────────────────╮
+│ C  stack:         via_try_except                                                                                     │
+│    tags:          ∅                                                                                                  │
+│    V:             ∅                                                                                                  │
+│    T:             ∅  (V2)                                                                                            │
+│    L:             ∅  (V2)                                                                                            │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  38  Call:sqlite3.connect ─────────────────────────────────────────────────────────────────────────────────────╮
+│ C  stack:         via_try_except                                                                                     │
+│    tags:          sql_sink                                                                                           │
+│    V:             term='fuzz_str'                                                                                    │
+│    T:             tainted={term}  sink_hits=0                                                                        │
+│    L:             ∅  (V2)                                                                                            │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  39  Call:conn.cursor ─────────────────────────────────────────────────────────────────────────────────────────╮
+│ C  stack:         via_try_except                                                                                     │
+│    tags:          ∅                                                                                                  │
+│    V:             term='fuzz_str'  conn=<sqlite3.Connection object at 0x7311ea15bb40>                                │
+│    T:             tainted={term}  sink_hits=0                                                                        │
+│    L:             ∅  (V2)                                                                                            │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  41  Call:cursor.execute ──────────────────────────────────────────────────────────────────────────────────────╮
+│ C  stack:         via_try_except                                                                                     │
+│    tags:          sql_sink                                                                                           │
+│    V:             term='fuzz_str'  conn=<sqlite3.Connection object at 0x7311ea15bb40>  cursor=<sqlite3.Cursor object │
+│ at 0x7311ea0a2bc0>                                                                                                   │
+│    T:             tainted={term}  sink_hits=1                                                                        │
+│    L:             ∅  (V2)                                                                                            │
+│    labels:        P_89 (CWE-89)                                                                                      │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  43  Call:cursor.execute ──────────────────────────────────────────────────────────────────────────────────────╮
+│ C  stack:         via_try_except                                                                                     │
+│    tags:          sql_sink                                                                                           │
+│    V:             term='fuzz_str'  conn=<sqlite3.Connection object at 0x7311ea15bb40>  cursor=<sqlite3.Cursor object │
+│ at 0x7311ea0a2bc0>                                                                                                   │
+│    T:             tainted={term}  sink_hits=1                                                                        │
+│    L:             ∅  (V2)                                                                                            │
+│    labels:        P_89 (CWE-89)                                                                                      │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  46  FunctionDef:via_try_finally ──────────────────────────────────────────────────────────────────────────────╮
+│ C  stack:         via_try_finally                                                                                    │
+│    tags:          ∅                                                                                                  │
+│    V:             ∅                                                                                                  │
+│    T:             ∅  (V2)                                                                                            │
+│    L:             ∅  (V2)                                                                                            │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  48  Call:sqlite3.connect ─────────────────────────────────────────────────────────────────────────────────────╮
+│ C  stack:         via_try_finally                                                                                    │
+│    tags:          sql_sink                                                                                           │
+│    V:             term='fuzz_str'                                                                                    │
+│    T:             tainted={term}  sink_hits=0                                                                        │
+│    L:             ∅  (V2)                                                                                            │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  49  Call:conn.cursor ─────────────────────────────────────────────────────────────────────────────────────────╮
+│ C  stack:         via_try_finally                                                                                    │
+│    tags:          ∅                                                                                                  │
+│    V:             term='fuzz_str'  conn=<sqlite3.Connection object at 0x7311ea15bb40>                                │
+│    T:             tainted={term}  sink_hits=0                                                                        │
+│    L:             ∅  (V2)                                                                                            │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  51  Call:cursor.execute ──────────────────────────────────────────────────────────────────────────────────────╮
+│ C  stack:         via_try_finally                                                                                    │
+│    tags:          sql_sink                                                                                           │
+│    V:             term='fuzz_str'  conn=<sqlite3.Connection object at 0x7311ea15bb40>  cursor=<sqlite3.Cursor object │
+│ at 0x7311ea0a2bc0>                                                                                                   │
+│    T:             tainted={term}  sink_hits=1                                                                        │
+│    L:             ∅  (V2)                                                                                            │
+│    labels:        P_89 (CWE-89)                                                                                      │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  53  Call:cursor.execute ──────────────────────────────────────────────────────────────────────────────────────╮
+│ C  stack:         via_try_finally                                                                                    │
+│    tags:          sql_sink                                                                                           │
+│    V:             term='fuzz_str'  conn=<sqlite3.Connection object at 0x7311ea15bb40>  cursor=<sqlite3.Cursor object │
+│ at 0x7311ea0a2bc0>                                                                                                   │
+│    T:             tainted={term}  sink_hits=1                                                                        │
+│    L:             ∅  (V2)                                                                                            │
+│    labels:        P_89 (CWE-89)                                                                                      │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  56  FunctionDef:via_list_comprehension ───────────────────────────────────────────────────────────────────────╮
+│ C  stack:         via_list_comprehension                                                                             │
+│    tags:          ∅                                                                                                  │
+│    V:             ∅                                                                                                  │
+│    T:             ∅  (V2)                                                                                            │
+│    L:             ∅  (V2)                                                                                            │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  58  Call:sqlite3.connect ─────────────────────────────────────────────────────────────────────────────────────╮
+│ C  stack:         via_list_comprehension                                                                             │
+│    tags:          sql_sink                                                                                           │
+│    V:             terms=['fuzz_str', 'fuzz_str_2', 'fuzz_str_3']                                                     │
+│    T:             tainted={terms}  sink_hits=0                                                                       │
+│    L:             ∅  (V2)                                                                                            │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  59  Call:conn.cursor ─────────────────────────────────────────────────────────────────────────────────────────╮
+│ C  stack:         via_list_comprehension                                                                             │
+│    tags:          ∅                                                                                                  │
+│    V:             terms=['fuzz_str', 'fuzz_str_2', 'fuzz_str_3']  conn=<sqlite3.Connection object at 0x7311ea15bb40> │
+│    T:             tainted={terms}  sink_hits=0                                                                       │
+│    L:             ∅  (V2)                                                                                            │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  62  Call:cursor.execute ──────────────────────────────────────────────────────────────────────────────────────╮
+│ C  stack:         via_list_comprehension                                                                             │
+│    tags:          sql_sink                                                                                           │
+│    V:             terms=['fuzz_str', 'fuzz_str_2', 'fuzz_str_3']  conn=<sqlite3.Connection object at 0x7311ea15bb40> │
+│ cursor=<sqlite3.Cursor object at 0x7311ea0a2bc0>  queries=["SELECT * FROM items WHERE name = 'fuzz_str'", "SELECT *  │
+│ FROM items WHERE name = 'fuzz_str_2'", "SELECT * FROM items WHERE name = 'fuzz_str_3'"]  q="SELECT * FROM items      │
+│ WHERE name = 'fuzz_str'"                                                                                             │
+│    T:             tainted={terms}  sink_hits=0                                                                       │
+│    L:             ∅  (V2)                                                                                            │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  65  FunctionDef:via_dict_comprehension ───────────────────────────────────────────────────────────────────────╮
+│ C  stack:         via_dict_comprehension                                                                             │
+│    tags:          ∅                                                                                                  │
+│    V:             ∅                                                                                                  │
+│    T:             ∅  (V2)                                                                                            │
+│    L:             ∅  (V2)                                                                                            │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  67  Call:sqlite3.connect ─────────────────────────────────────────────────────────────────────────────────────╮
+│ C  stack:         via_dict_comprehension                                                                             │
+│    tags:          sql_sink                                                                                           │
+│    V:             terms=['fuzz_str', 'fuzz_str_2', 'fuzz_str_3']                                                     │
+│    T:             tainted={terms}  sink_hits=0                                                                       │
+│    L:             ∅  (V2)                                                                                            │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  68  Call:conn.cursor ─────────────────────────────────────────────────────────────────────────────────────────╮
+│ C  stack:         via_dict_comprehension                                                                             │
+│    tags:          ∅                                                                                                  │
+│    V:             terms=['fuzz_str', 'fuzz_str_2', 'fuzz_str_3']  conn=<sqlite3.Connection object at 0x7311ea15bb40> │
+│    T:             tainted={terms}  sink_hits=0                                                                       │
+│    L:             ∅  (V2)                                                                                            │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  70  Call:query_map.values ────────────────────────────────────────────────────────────────────────────────────╮
+│ C  stack:         via_dict_comprehension                                                                             │
+│    tags:          sql_sink                                                                                           │
+│    V:             terms=['fuzz_str', 'fuzz_str_2', 'fuzz_str_3']  conn=<sqlite3.Connection object at 0x7311ea15bb40> │
+│ cursor=<sqlite3.Cursor object at 0x7311ea0a2bc0>  query_map={'fuzz_str': "SELECT * FROM items WHERE name =           │
+│ 'fuzz_str'", 'fuzz_str_2': "SELECT * FROM items WHERE name = 'fuzz_str_2'", 'fuzz_str_3': "SELECT * FROM items WHERE │
+│ name = 'fuzz_str_3'"}                                                                                                │
+│    T:             ∅  (V2)                                                                                            │
+│    L:             ∅  (V2)                                                                                            │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  71  Call:cursor.execute ──────────────────────────────────────────────────────────────────────────────────────╮
+│ C  stack:         via_dict_comprehension                                                                             │
+│    tags:          sql_sink                                                                                           │
+│    V:             terms=['fuzz_str', 'fuzz_str_2', 'fuzz_str_3']  conn=<sqlite3.Connection object at 0x7311ea15bb40> │
+│ cursor=<sqlite3.Cursor object at 0x7311ea0a2bc0>  query_map={'fuzz_str': "SELECT * FROM items WHERE name =           │
+│ 'fuzz_str'", 'fuzz_str_2': "SELECT * FROM items WHERE name = 'fuzz_str_2'", 'fuzz_str_3': "SELECT * FROM items WHERE │
+│ name = 'fuzz_str_3'"}  q="SELECT * FROM items WHERE name = 'fuzz_str'"                                               │
+│    T:             tainted={terms}  sink_hits=0                                                                       │
+│    L:             ∅  (V2)                                                                                            │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  74  FunctionDef:via_generator_expression ─────────────────────────────────────────────────────────────────────╮
+│ C  stack:         via_generator_expression                                                                           │
+│    tags:          ∅                                                                                                  │
+│    V:             ∅                                                                                                  │
+│    T:             ∅  (V2)                                                                                            │
+│    L:             ∅  (V2)                                                                                            │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  76  Call:sqlite3.connect ─────────────────────────────────────────────────────────────────────────────────────╮
+│ C  stack:         via_generator_expression                                                                           │
+│    tags:          sql_sink                                                                                           │
+│    V:             terms=['fuzz_str', 'fuzz_str_2', 'fuzz_str_3']                                                     │
+│    T:             tainted={terms}  sink_hits=0                                                                       │
+│    L:             ∅  (V2)                                                                                            │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  77  Call:conn.cursor ─────────────────────────────────────────────────────────────────────────────────────────╮
+│ C  stack:         via_generator_expression                                                                           │
+│    tags:          ∅                                                                                                  │
+│    V:             terms=['fuzz_str', 'fuzz_str_2', 'fuzz_str_3']  conn=<sqlite3.Connection object at 0x7311ea15bb40> │
+│    T:             tainted={terms}  sink_hits=0                                                                       │
+│    L:             ∅  (V2)                                                                                            │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  80  Call:cursor.execute ──────────────────────────────────────────────────────────────────────────────────────╮
+│ C  stack:         via_generator_expression                                                                           │
+│    tags:          sql_sink                                                                                           │
+│    V:             terms=['fuzz_str', 'fuzz_str_2', 'fuzz_str_3']  conn=<sqlite3.Connection object at 0x7311ea15bb40> │
+│ cursor=<sqlite3.Cursor object at 0x7311ea0a2bc0>  queries=<generator object                                          │
+│ via_generator_expression.<locals>.<genexpr> at 0x7311e9ea2f80>  q="SELECT * FROM items WHERE name = 'fuzz_str'"      │
+│    T:             tainted={terms}  sink_hits=0                                                                       │
+│    L:             ∅  (V2)                                                                                            │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  83  FunctionDef:via_nested_function ──────────────────────────────────────────────────────────────────────────╮
+│ C  stack:         via_nested_function                                                                                │
+│    tags:          ∅                                                                                                  │
+│    V:             ∅                                                                                                  │
+│    T:             ∅  (V2)                                                                                            │
+│    L:             ∅  (V2)                                                                                            │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  85  FunctionDef:execute_it ───────────────────────────────────────────────────────────────────────────────────╮
+│ C  stack:         via_nested_function → execute_it                                                                   │
+│    tags:          ∅                                                                                                  │
+│    V:             term='fuzz_str'                                                                                    │
+│    T:             ∅  (V2)                                                                                            │
+│    L:             ∅  (V2)                                                                                            │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  86  Call:sqlite3.connect ─────────────────────────────────────────────────────────────────────────────────────╮
+│ C  stack:         via_nested_function → execute_it                                                                   │
+│    tags:          sql_sink                                                                                           │
+│    V:             term='fuzz_str'                                                                                    │
+│    T:             ∅  (V2)                                                                                            │
+│    L:             ∅  (V2)                                                                                            │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  87  Call:conn.cursor ─────────────────────────────────────────────────────────────────────────────────────────╮
+│ C  stack:         via_nested_function → execute_it                                                                   │
+│    tags:          ∅                                                                                                  │
+│    V:             term='fuzz_str'  conn=<sqlite3.Connection object at 0x7311ea15bb40>                                │
+│    T:             ∅  (V2)                                                                                            │
+│    L:             ∅  (V2)                                                                                            │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  88  Call:cursor.execute ──────────────────────────────────────────────────────────────────────────────────────╮
+│ C  stack:         via_nested_function → execute_it                                                                   │
+│    tags:          sql_sink                                                                                           │
+│    V:             term='fuzz_str'  conn=<sqlite3.Connection object at 0x7311ea15bb40>  cursor=<sqlite3.Cursor object │
+│ at 0x7311ea0a2bc0>                                                                                                   │
+│    T:             tainted={∅}  sink_hits=1                                                                           │
+│    L:             ∅  (V2)                                                                                            │
+│    labels:        P_89 (CWE-89)                                                                                      │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  89  Call:execute_it ──────────────────────────────────────────────────────────────────────────────────────────╮
+│ C  stack:         via_nested_function                                                                                │
+│    tags:          ∅                                                                                                  │
+│    V:             term='fuzz_str'                                                                                    │
+│    T:             tainted={term}  sink_hits=0                                                                        │
+│    L:             ∅  (V2)                                                                                            │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  92  FunctionDef:via_with_block ───────────────────────────────────────────────────────────────────────────────╮
+│ C  stack:         via_with_block                                                                                     │
+│    tags:          ∅                                                                                                  │
+│    V:             ∅                                                                                                  │
+│    T:             ∅  (V2)                                                                                            │
+│    L:             ∅  (V2)                                                                                            │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  94  Call:sqlite3.connect ─────────────────────────────────────────────────────────────────────────────────────╮
+│ C  stack:         via_with_block                                                                                     │
+│    tags:          sql_sink                                                                                           │
+│    V:             term='fuzz_str'  conn=<sqlite3.Connection object at 0x7311ea15bb40>  cursor=<sqlite3.Cursor object │
+│ at 0x7311ea0a2bc0>                                                                                                   │
+│    T:             ∅  (V2)                                                                                            │
+│    L:             ∅  (V2)                                                                                            │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  95  Call:conn.cursor ─────────────────────────────────────────────────────────────────────────────────────────╮
+│ C  stack:         via_with_block                                                                                     │
+│    tags:          ∅                                                                                                  │
+│    V:             term='fuzz_str'  conn=<sqlite3.Connection object at 0x7311ea15bb40>                                │
+│    T:             tainted={term}  sink_hits=0                                                                        │
+│    L:             ∅  (V2)                                                                                            │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  96  Call:cursor.execute ──────────────────────────────────────────────────────────────────────────────────────╮
+│ C  stack:         via_with_block                                                                                     │
+│    tags:          sql_sink                                                                                           │
+│    V:             term='fuzz_str'  conn=<sqlite3.Connection object at 0x7311ea15bb40>  cursor=<sqlite3.Cursor object │
+│ at 0x7311ea0a2bc0>                                                                                                   │
+│    T:             tainted={term}  sink_hits=1                                                                        │
+│    L:             ∅  (V2)                                                                                            │
+│    labels:        P_89 (CWE-89)                                                                                      │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Line 100  FunctionDef:fake_context ─────────────────────────────────────────────────────────────────────────────────╮
+│ C  stack:         fake_context                                                                                       │
+│    tags:          ∅                                                                                                  │
+│    V:             ∅                                                                                                  │
+│    T:             ∅  (V2)                                                                                            │
+│    L:             ∅  (V2)                                                                                            │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Line 105  FunctionDef:via_custom_context_manager ───────────────────────────────────────────────────────────────────╮
+│ C  stack:         via_custom_context_manager                                                                         │
+│    tags:          ∅                                                                                                  │
+│    V:             ∅                                                                                                  │
+│    T:             ∅  (V2)                                                                                            │
+│    L:             ∅  (V2)                                                                                            │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Line 107  Call:sqlite3.connect ─────────────────────────────────────────────────────────────────────────────────────╮
+│ C  stack:         via_custom_context_manager                                                                         │
+│    tags:          sql_sink                                                                                           │
+│    V:             term='fuzz_str'                                                                                    │
+│    T:             tainted={term}  sink_hits=0                                                                        │
+│    L:             ∅  (V2)                                                                                            │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Line 108  Call:conn.cursor ─────────────────────────────────────────────────────────────────────────────────────────╮
+│ C  stack:         via_custom_context_manager                                                                         │
+│    tags:          ∅                                                                                                  │
+│    V:             term='fuzz_str'  conn=<sqlite3.Connection object at 0x7311ea15bb40>                                │
+│    T:             tainted={term}  sink_hits=0                                                                        │
+│    L:             ∅  (V2)                                                                                            │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Line 109  Call:fake_context ────────────────────────────────────────────────────────────────────────────────────────╮
+│ C  stack:         via_custom_context_manager                                                                         │
+│    tags:          ∅                                                                                                  │
+│    V:             term='fuzz_str'  conn=<sqlite3.Connection object at 0x7311ea15bb40>  cursor=<sqlite3.Cursor object │
+│ at 0x7311ea0a2bc0>  query="SELECT * FROM items WHERE name = 'fuzz_str'"                                              │
+│    T:             ∅  (V2)                                                                                            │
+│    L:             ∅  (V2)                                                                                            │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Line 110  Call:cursor.execute ──────────────────────────────────────────────────────────────────────────────────────╮
+│ C  stack:         via_custom_context_manager                                                                         │
+│    tags:          sql_sink                                                                                           │
+│    V:             term='fuzz_str'  conn=<sqlite3.Connection object at 0x7311ea15bb40>  cursor=<sqlite3.Cursor object │
+│ at 0x7311ea0a2bc0>  query="SELECT * FROM items WHERE name = 'fuzz_str'"                                              │
+│    T:             tainted={query, term}  sink_hits=1                                                                 │
+│    L:             ∅  (V2)                                                                                            │
+│    labels:        P_89 (CWE-89)                                                                                      │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Line 113  FunctionDef:main ─────────────────────────────────────────────────────────────────────────────────────────╮
+│ C  stack:         main                                                                                               │
+│    tags:          ∅                                                                                                  │
+│    V:             ∅                                                                                                  │
+│    T:             ∅  (V2)                                                                                            │
+│    L:             ∅  (V2)                                                                                            │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Line 129  Call:fn ──────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ C  stack:         main                                                                                               │
+│    tags:          ∅                                                                                                  │
+│    V:             user_input='fuzz_str'  terms=['fuzz_str', 'fuzz_str_2', 'fuzz_str_3']  arg='fuzz_str'              │
+│    T:             tainted={terms, user_input}  sink_hits=0                                                           │
+│    L:             ∅  (V2)                                                                                            │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Line 135  Call:main ────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ C  stack:         ⟨module⟩                                                                                           │
+│    tags:          ∅                                                                                                  │
+│    V:             ∅  (V2)                                                                                            │
+│    T:             ∅  (V2)                                                                                            │
+│    L:             ∅  (V2)                                                                                            │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+  Detected:  CWE-89
+  Detected: CWE-89
