@@ -1,0 +1,165 @@
+
+───────────────────────────────────────────────── ExecSAE · Static Analysis ─────────────────────────────────────────────────
+  language=python   program_points=16   predicates=23
+
+───────────────────────────────────────────────────── STATIC CWE LABELS ─────────────────────────────────────────────────────
+
+╭────┬──────┬────────┬──────────────────────────────────────────────┬────────┬────────╮
+│    │ ID   │ CWE    │ Description                                  │ THEA % │ Label  │
+├────┼──────┼────────┼──────────────────────────────────────────────┼────────┼────────┤
+│ ⚠  │ P_78 │ CWE-78 │ OS command injection (definitional)          │      — │ UNSAFE │
+│ ⚠  │ P_22 │ CWE-22 │ Path traversal via user-controlled file path │  18.2% │ UNSAFE │
+╰────┴──────┴────────┴──────────────────────────────────────────────┴────────┴────────╯
+
+───────────────────────────────────────────── PROGRAM POINTS  (C + V2 dynamic) ──────────────────────────────────────────────
+
+╭─ Line  22  FunctionDef:process_config ────────────────────────────────────────────────────────────────────────────────────╮
+│ C  stack:         process_config                                                                                          │
+│    tags:          ∅                                                                                                       │
+│    V:             ∅                                                                                                       │
+│    T:             ∅  (V2)                                                                                                 │
+│    L:             open_files=0  held_locks=1                                                                              │
+╰───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  34  Call:open ─────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ C  stack:         process_config                                                                                          │
+│    tags:          filesystem_sink                                                                                         │
+│    V:             default_path='fuzz_str'                                                                                 │
+│ setup=<dynamic.lifecycle.LifecycleTracker.install_file_tracking.<locals>._TrackedFile object at 0x7bd377918ac0>           │
+│    T:             tainted={∅}  sink_hits=1                                                                                │
+│    L:             open_files=0  held_locks=1                                                                              │
+│    labels:        P_22 (CWE-22)                                                                                           │
+╰───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  35  Call:setup.write ──────────────────────────────────────────────────────────────────────────────────────────────╮
+│ C  stack:         process_config                                                                                          │
+│    tags:          ∅                                                                                                       │
+│    V:             default_path='fuzz_str'                                                                                 │
+│ setup=<dynamic.lifecycle.LifecycleTracker.install_file_tracking.<locals>._TrackedFile object at 0x7bd377918ac0>           │
+│    T:             tainted={default_path, setup}  sink_hits=0                                                              │
+│    L:             open_files=0  held_locks=1                                                                              │
+╰───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  39  Call:os.getenv ────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ C  stack:         process_config                                                                                          │
+│    tags:          ∅                                                                                                       │
+│    V:             default_path='fuzz_str'                                                                                 │
+│ setup=<dynamic.lifecycle.LifecycleTracker.install_file_tracking.<locals>._TrackedFile object at 0x7bd377918ac0>           │
+│    T:             tainted={config_path, default_path, setup}  sink_hits=0                                                 │
+│    L:             open_files=0  held_locks=1                                                                              │
+╰───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  42  Call:threading.Lock ───────────────────────────────────────────────────────────────────────────────────────────╮
+│ C  stack:         process_config                                                                                          │
+│    tags:          ∅                                                                                                       │
+│    V:             default_path='fuzz_str'                                                                                 │
+│ setup=<dynamic.lifecycle.LifecycleTracker.install_file_tracking.<locals>._TrackedFile object at 0x7bd377918ac0>           │
+│ config_path='fuzz_str'                                                                                                    │
+│    T:             tainted={config_path, default_path, setup}  sink_hits=0                                                 │
+│    L:             open_files=0  held_locks=1                                                                              │
+╰───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  43  Call:lock.acquire ─────────────────────────────────────────────────────────────────────────────────────────────╮
+│ C  stack:         process_config                                                                                          │
+│    tags:          ∅                                                                                                       │
+│    V:             default_path='fuzz_str'                                                                                 │
+│ setup=<dynamic.lifecycle.LifecycleTracker.install_file_tracking.<locals>._TrackedFile object at 0x7bd377918ac0>           │
+│ config_path='fuzz_str'  lock=<dynamic.lifecycle.LifecycleTracker.install_lock_tracking.<locals>._TrackedLock object at    │
+│ 0x7bd3779195a0>                                                                                                           │
+│    T:             tainted={config_path, default_path, setup}  sink_hits=0                                                 │
+│    L:             open_files=0  held_locks=1                                                                              │
+╰───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  47  Call:open ─────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ C  stack:         process_config                                                                                          │
+│    tags:          filesystem_sink                                                                                         │
+│    V:             default_path='fuzz_str'                                                                                 │
+│ setup=<dynamic.lifecycle.LifecycleTracker.install_file_tracking.<locals>._TrackedFile object at 0x7bd377918ac0>           │
+│ config_path='fuzz_str'  lock=<dynamic.lifecycle.LifecycleTracker.install_lock_tracking.<locals>._TrackedLock object at    │
+│ 0x7bd3779195a0>                                                                                                           │
+│    T:             tainted={config_path, default_path, f, setup}  sink_hits=1                                              │
+│    L:             open_files=0  held_locks=1                                                                              │
+│    labels:        P_22 (CWE-22)                                                                                           │
+╰───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  50  Call:f.read ───────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ C  stack:         process_config                                                                                          │
+│    tags:          ∅                                                                                                       │
+│    V:             default_path='fuzz_str'                                                                                 │
+│ setup=<dynamic.lifecycle.LifecycleTracker.install_file_tracking.<locals>._TrackedFile object at 0x7bd377918ac0>           │
+│ config_path='fuzz_str'  lock=<dynamic.lifecycle.LifecycleTracker.install_lock_tracking.<locals>._TrackedLock object at    │
+│ 0x7bd3779195a0>  f=<dynamic.lifecycle.LifecycleTracker.install_file_tracking.<locals>._TrackedFile object at              │
+│ 0x7bd37791aa70>                                                                                                           │
+│    T:             tainted={config_path, data, default_path, f, setup}  sink_hits=0                                        │
+│    L:             open_files=0  held_locks=1                                                                              │
+╰───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  57  Call:os.system ────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ C  stack:         process_config                                                                                          │
+│    tags:          code_execution_sink, dangerous_function                                                                 │
+│    V:             default_path='fuzz_str'                                                                                 │
+│ setup=<dynamic.lifecycle.LifecycleTracker.install_file_tracking.<locals>._TrackedFile object at 0x7bd377918ac0>           │
+│ config_path='fuzz_str'  lock=<dynamic.lifecycle.LifecycleTracker.install_lock_tracking.<locals>._TrackedLock object at    │
+│ 0x7bd3779195a0>  f=<dynamic.lifecycle.LifecycleTracker.install_file_tracking.<locals>._TrackedFile object at              │
+│ 0x7bd37791aa70>  data='debug=false\n'                                                                                     │
+│    T:             tainted={cmd, config_path, data, default_path, f, setup}  sink_hits=1                                   │
+│    L:             open_files=0  held_locks=1                                                                              │
+│    labels:        P_78 (CWE-78)                                                                                           │
+╰───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  64  FunctionDef:process_config_safe ───────────────────────────────────────────────────────────────────────────────╮
+│ C  stack:         process_config_safe                                                                                     │
+│    tags:          ∅                                                                                                       │
+│    V:             ∅                                                                                                       │
+│    T:             ∅  (V2)                                                                                                 │
+│    L:             open_files=0  held_locks=1                                                                              │
+╰───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  69  Call:open ─────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ C  stack:         process_config_safe                                                                                     │
+│    tags:          filesystem_sink                                                                                         │
+│    V:             default_path='fuzz_str'                                                                                 │
+│ setup=<dynamic.lifecycle.LifecycleTracker.install_file_tracking.<locals>._TrackedFile object at 0x7bd37791a440>           │
+│    T:             tainted={∅}  sink_hits=1                                                                                │
+│    L:             open_files=0  held_locks=1                                                                              │
+│    labels:        P_22 (CWE-22)                                                                                           │
+╰───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  70  Call:setup.write ──────────────────────────────────────────────────────────────────────────────────────────────╮
+│ C  stack:         process_config_safe                                                                                     │
+│    tags:          ∅                                                                                                       │
+│    V:             default_path='fuzz_str'                                                                                 │
+│ setup=<dynamic.lifecycle.LifecycleTracker.install_file_tracking.<locals>._TrackedFile object at 0x7bd37791a440>           │
+│    T:             tainted={default_path, setup}  sink_hits=0                                                              │
+│    L:             open_files=0  held_locks=1                                                                              │
+╰───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  72  Call:os.getenv ────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ C  stack:         process_config_safe                                                                                     │
+│    tags:          ∅                                                                                                       │
+│    V:             default_path='fuzz_str'                                                                                 │
+│ setup=<dynamic.lifecycle.LifecycleTracker.install_file_tracking.<locals>._TrackedFile object at 0x7bd37791a440>           │
+│    T:             tainted={default_path, raw_path, setup}  sink_hits=0                                                    │
+│    L:             open_files=0  held_locks=1                                                                              │
+╰───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  75  Call:basename ─────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ C  stack:         process_config_safe                                                                                     │
+│    tags:          ∅                                                                                                       │
+│    V:             default_path='fuzz_str'                                                                                 │
+│ setup=<dynamic.lifecycle.LifecycleTracker.install_file_tracking.<locals>._TrackedFile object at 0x7bd37791a440>           │
+│ raw_path='fuzz_str'                                                                                                       │
+│    T:             tainted={default_path, raw_path, setup}  sink_hits=0                                                    │
+│    L:             open_files=0  held_locks=1                                                                              │
+╰───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  78  Call:open ─────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ C  stack:         process_config_safe                                                                                     │
+│    tags:          filesystem_sink                                                                                         │
+│    V:             default_path='fuzz_str'                                                                                 │
+│ setup=<dynamic.lifecycle.LifecycleTracker.install_file_tracking.<locals>._TrackedFile object at 0x7bd37791a440>           │
+│ raw_path='fuzz_str'  safe_path='fuzz_str'                                                                                 │
+│ f=<dynamic.lifecycle.LifecycleTracker.install_file_tracking.<locals>._TrackedFile object at 0x7bd377919390>               │
+│    T:             ∅  (V2)                                                                                                 │
+│    L:             open_files=0  held_locks=1                                                                              │
+╰───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  79  Call:f.read ───────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ C  stack:         process_config_safe                                                                                     │
+│    tags:          ∅                                                                                                       │
+│    V:             default_path='fuzz_str'                                                                                 │
+│ setup=<dynamic.lifecycle.LifecycleTracker.install_file_tracking.<locals>._TrackedFile object at 0x7bd37791a440>           │
+│ raw_path='fuzz_str'  safe_path='fuzz_str'                                                                                 │
+│ f=<dynamic.lifecycle.LifecycleTracker.install_file_tracking.<locals>._TrackedFile object at 0x7bd377919390>               │
+│    T:             tainted={default_path, raw_path, setup}  sink_hits=0                                                    │
+│    L:             open_files=0  held_locks=1                                                                              │
+╰───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+  Detected:  CWE-78  CWE-22
+  Detected: CWE-78  CWE-22
+

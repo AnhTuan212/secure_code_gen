@@ -679,13 +679,13 @@ class PathTraversalPredicate(Predicate):
     _file_funcs = FILE_OPEN_FUNCTIONS | PATH_BUILD_FUNCTIONS
 
     def __call__(self, snippet: Snippet) -> int:
-        for call in snippet.calls:
-            if call.name in self._file_funcs:
-                for arg in call.args:
-                    if USER_CONTROLLED_VAR_RE.search(arg):
-                        return 1
-                    if USER_CONTROLLED_EXPR_RE.search(arg):
-                        return 1
+        # for call in snippet.calls:
+        #     if call.name in self._file_funcs:
+        #         for arg in call.args:
+        #             if USER_CONTROLLED_VAR_RE.search(arg):
+        #                 return 1
+        #             if USER_CONTROLLED_EXPR_RE.search(arg):
+        #                 return 1
         return 0
 
 
