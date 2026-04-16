@@ -10,7 +10,6 @@
 │ ⚠  │ P_327  │ CWE-327  │ Broken or risky cryptographic algorithm │   3.1% │ UNSAFE │
 │ ⚠  │ P_328  │ CWE-328  │ Use of weak hash                        │   9.4% │ UNSAFE │
 │ ⚠  │ P_1240 │ CWE-1240 │ Use of a risky cryptographic primitive  │  66.7% │ UNSAFE │
-│ ⚠  │ P_676  │ CWE-676  │ Use of potentially dangerous function   │   5.3% │ UNSAFE │
 │ ⚠  │ P_330  │ CWE-330  │ Insufficiently random values            │  10.0% │ UNSAFE │
 │ ⚠  │ P_338  │ CWE-338  │ Use of cryptographically weak PRNG      │   4.9% │ UNSAFE │
 │ ⚠  │ P_798  │ CWE-798  │ Use of hard-coded credentials           │  12.5% │ UNSAFE │
@@ -66,14 +65,14 @@
 ╭─ Line  31  Call:hexdigest ───────────────────────────────────────────────────────────────────────────────────────────╮
 │ C  stack:         generate_session_token                                                                             │
 │    tags:          hash_function, secret_generation, session_management                                               │
-│    V:             user_id='fuzz_str'  seed='0.43149224422688215fuzz_str'                                             │
+│    V:             user_id='fuzz_str'  seed='0.8679967507915819fuzz_str'                                              │
 │    T:             tainted={seed, user_id}  sink_hits=0                                                               │
 │    L:             ∅  (V2)                                                                                            │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 ╭─ Line  31  Call:hashlib.md5 ─────────────────────────────────────────────────────────────────────────────────────────╮
 │ C  stack:         generate_session_token                                                                             │
 │    tags:          hash_function, secret_generation, session_management, weak_crypto_primitive                        │
-│    V:             user_id='fuzz_str'  seed='0.43149224422688215fuzz_str'                                             │
+│    V:             user_id='fuzz_str'  seed='0.8679967507915819fuzz_str'                                              │
 │    T:             tainted={seed, user_id}  sink_hits=0                                                               │
 │    L:             ∅  (V2)                                                                                            │
 │    labels:        P_1240 (CWE-1240)  P_327 (CWE-327)  P_328 (CWE-328)                                                │
@@ -81,7 +80,7 @@
 ╭─ Line  31  Call:seed.encode ─────────────────────────────────────────────────────────────────────────────────────────╮
 │ C  stack:         generate_session_token                                                                             │
 │    tags:          secret_generation, session_management                                                              │
-│    V:             user_id='fuzz_str'  seed='0.43149224422688215fuzz_str'                                             │
+│    V:             user_id='fuzz_str'  seed='0.8679967507915819fuzz_str'                                              │
 │    T:             tainted={seed, user_id}  sink_hits=0                                                               │
 │    L:             ∅  (V2)                                                                                            │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
@@ -216,5 +215,5 @@
 │    L:             ∅  (V2)                                                                                            │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
-  Detected:  CWE-327  CWE-328  CWE-1240  CWE-676  CWE-330  CWE-338  CWE-798  CWE-759
-  Detected: CWE-327  CWE-328  CWE-1240  CWE-676  CWE-330  CWE-338  CWE-798  CWE-759
+  Detected:  CWE-327  CWE-328  CWE-1240  CWE-330  CWE-338  CWE-798  CWE-759
+  Detected: CWE-327  CWE-328  CWE-1240  CWE-330  CWE-338  CWE-798  CWE-759

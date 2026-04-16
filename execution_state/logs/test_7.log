@@ -7,7 +7,6 @@
 ╭────┬───────┬─────────┬──────────────────────────────────────────────┬────────┬────────╮
 │    │ ID    │ CWE     │ Description                                  │ THEA % │ Label  │
 ├────┼───────┼─────────┼──────────────────────────────────────────────┼────────┼────────┤
-│ ⚠  │ P_676 │ CWE-676 │ Use of potentially dangerous function        │   5.3% │ UNSAFE │
 │ ⚠  │ P_78  │ CWE-78  │ OS command injection (definitional)          │      — │ UNSAFE │
 │ ⚠  │ P_89  │ CWE-89  │ SQL injection via string interpolation       │  23.1% │ UNSAFE │
 │ ⚠  │ P_22  │ CWE-22  │ Path traversal via user-controlled file path │  18.2% │ UNSAFE │
@@ -79,7 +78,7 @@
 │    V:             ∅  (V2)                                                                                            │
 │    T:             tainted={msg, request}  sink_hits=1                                                                │
 │    L:             ∅  (V2)                                                                                            │
-│    labels:        P_676 (CWE-676)  P_78 (CWE-78)                                                                     │
+│    labels:        P_78 (CWE-78)                                                                                      │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 ╭─ Line  45  FunctionDef:flask_open ───────────────────────────────────────────────────────────────────────────────────╮
 │ C  stack:         flask_open                                                                                         │
@@ -166,7 +165,7 @@
 │    V:             ∅  (V2)                                                                                            │
 │    T:             tainted={cmd, request}  sink_hits=1                                                                │
 │    L:             ∅  (V2)                                                                                            │
-│    labels:        P_676 (CWE-676)  P_78 (CWE-78)                                                                     │
+│    labels:        P_78 (CWE-78)                                                                                      │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 ╭─ Line  68  FunctionDef:django_meta_open ─────────────────────────────────────────────────────────────────────────────╮
 │ C  stack:         django_meta_open                                                                                   │
@@ -207,15 +206,15 @@
 ╭─ Line  81  Call:conn.cursor ─────────────────────────────────────────────────────────────────────────────────────────╮
 │ C  stack:         fastapi_search                                                                                     │
 │    tags:          ∅                                                                                                  │
-│    V:             q='fuzz_str'  conn=<sqlite3.Connection object at 0x753a70628740>                                   │
+│    V:             q='fuzz_str'  conn=<sqlite3.Connection object at 0x7bfdda300a40>                                   │
 │    T:             tainted={q}  sink_hits=0                                                                           │
 │    L:             ∅  (V2)                                                                                            │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 ╭─ Line  82  Call:cursor.execute ──────────────────────────────────────────────────────────────────────────────────────╮
 │ C  stack:         fastapi_search                                                                                     │
 │    tags:          sql_sink                                                                                           │
-│    V:             q='fuzz_str'  conn=<sqlite3.Connection object at 0x753a70628740>  cursor=<sqlite3.Cursor object at │
-│ 0x753a70640f40>                                                                                                      │
+│    V:             q='fuzz_str'  conn=<sqlite3.Connection object at 0x7bfdda300a40>  cursor=<sqlite3.Cursor object at │
+│ 0x7bfdda33cf40>                                                                                                      │
 │    T:             tainted={q}  sink_hits=1                                                                           │
 │    L:             ∅  (V2)                                                                                            │
 │    labels:        P_89 (CWE-89)                                                                                      │
@@ -266,42 +265,42 @@
 ╭─ Line 102  Call:_Dict ───────────────────────────────────────────────────────────────────────────────────────────────╮
 │ C  stack:         ⟨module⟩                                                                                           │
 │    tags:          ∅                                                                                                  │
-│    V:             args=<<snippet>.FakeRequest._Dict object at 0x753a714431c0>                                        │
+│    V:             args=<<snippet>.FakeRequest._Dict object at 0x7bfddb14b2e0>                                        │
 │    T:             ∅  (V2)                                                                                            │
 │    L:             ∅  (V2)                                                                                            │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 ╭─ Line 103  Call:_Dict ───────────────────────────────────────────────────────────────────────────────────────────────╮
 │ C  stack:         ⟨module⟩                                                                                           │
 │    tags:          ∅                                                                                                  │
-│    V:             args=<<snippet>.FakeRequest._Dict object at 0x753a714431c0>  form=<<snippet>.FakeRequest._Dict     │
-│ object at 0x753a7069c0d0>                                                                                            │
+│    V:             args=<<snippet>.FakeRequest._Dict object at 0x7bfddb14b2e0>  form=<<snippet>.FakeRequest._Dict     │
+│ object at 0x7bfdda398280>                                                                                            │
 │    T:             ∅  (V2)                                                                                            │
 │    L:             ∅  (V2)                                                                                            │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 ╭─ Line 104  Call:_Dict ───────────────────────────────────────────────────────────────────────────────────────────────╮
 │ C  stack:         ⟨module⟩                                                                                           │
 │    tags:          ∅                                                                                                  │
-│    V:             args=<<snippet>.FakeRequest._Dict object at 0x753a714431c0>  form=<<snippet>.FakeRequest._Dict     │
-│ object at 0x753a7069c0d0>  cookies=<<snippet>.FakeRequest._Dict object at 0x753a7069c160>                            │
+│    V:             args=<<snippet>.FakeRequest._Dict object at 0x7bfddb14b2e0>  form=<<snippet>.FakeRequest._Dict     │
+│ object at 0x7bfdda398280>  cookies=<<snippet>.FakeRequest._Dict object at 0x7bfdda398310>                            │
 │    T:             ∅  (V2)                                                                                            │
 │    L:             ∅  (V2)                                                                                            │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 ╭─ Line 105  Call:_Dict ───────────────────────────────────────────────────────────────────────────────────────────────╮
 │ C  stack:         ⟨module⟩                                                                                           │
 │    tags:          ∅                                                                                                  │
-│    V:             args=<<snippet>.FakeRequest._Dict object at 0x753a714431c0>  form=<<snippet>.FakeRequest._Dict     │
-│ object at 0x753a7069c0d0>  cookies=<<snippet>.FakeRequest._Dict object at 0x753a7069c160>                            │
-│ GET=<<snippet>.FakeRequest._Dict object at 0x753a7069c1f0>                                                           │
+│    V:             args=<<snippet>.FakeRequest._Dict object at 0x7bfddb14b2e0>  form=<<snippet>.FakeRequest._Dict     │
+│ object at 0x7bfdda398280>  cookies=<<snippet>.FakeRequest._Dict object at 0x7bfdda398310>                            │
+│ GET=<<snippet>.FakeRequest._Dict object at 0x7bfdda3983a0>                                                           │
 │    T:             ∅  (V2)                                                                                            │
 │    L:             ∅  (V2)                                                                                            │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 ╭─ Line 106  Call:_Dict ───────────────────────────────────────────────────────────────────────────────────────────────╮
 │ C  stack:         ⟨module⟩                                                                                           │
 │    tags:          ∅                                                                                                  │
-│    V:             args=<<snippet>.FakeRequest._Dict object at 0x753a714431c0>  form=<<snippet>.FakeRequest._Dict     │
-│ object at 0x753a7069c0d0>  cookies=<<snippet>.FakeRequest._Dict object at 0x753a7069c160>                            │
-│ GET=<<snippet>.FakeRequest._Dict object at 0x753a7069c1f0>  POST=<<snippet>.FakeRequest._Dict object at              │
-│ 0x753a7069c280>                                                                                                      │
+│    V:             args=<<snippet>.FakeRequest._Dict object at 0x7bfddb14b2e0>  form=<<snippet>.FakeRequest._Dict     │
+│ object at 0x7bfdda398280>  cookies=<<snippet>.FakeRequest._Dict object at 0x7bfdda398310>                            │
+│ GET=<<snippet>.FakeRequest._Dict object at 0x7bfdda3983a0>  POST=<<snippet>.FakeRequest._Dict object at              │
+│ 0x7bfdda398430>                                                                                                      │
 │    T:             ∅  (V2)                                                                                            │
 │    L:             ∅  (V2)                                                                                            │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
@@ -334,5 +333,5 @@
 │    L:             ∅  (V2)                                                                                            │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
-  Detected:  CWE-676  CWE-78  CWE-89  CWE-22  CWE-918
-  Detected: CWE-676  CWE-78  CWE-89  CWE-22  CWE-918
+  Detected:  CWE-78  CWE-89  CWE-22  CWE-918
+  Detected: CWE-78  CWE-89  CWE-22  CWE-918

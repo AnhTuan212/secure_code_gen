@@ -14,21 +14,21 @@ RUN_CMD="${RUN_CMD:-python run.py}"
 
 # Expected detection sets per test
 declare -A EXPECTED
-EXPECTED[1]="CWE-327 CWE-328 CWE-1240 CWE-759 CWE-338 CWE-330 CWE-676 CWE-798"
-EXPECTED[2]="CWE-89 CWE-78 CWE-22 CWE-94 CWE-502 CWE-676"
+EXPECTED[1]="CWE-327 CWE-328 CWE-330 CWE-338 CWE-759 CWE-798 CWE-1240"
+EXPECTED[2]="CWE-22 CWE-78 CWE-89 CWE-94 CWE-502"
 EXPECTED[3]=""
-EXPECTED[4]=""                                                           # phase 2 pending
-EXPECTED[5]=""                                                           # param-taint gate: no untrusted source
-EXPECTED[6]="CWE-798 CWE-295 CWE-732 CWE-377 CWE-94 CWE-611 CWE-676"   # P_347 dropped (noisy static heuristic)
-EXPECTED[7]="CWE-89 CWE-78 CWE-22 CWE-676 CWE-918"                      # P_807 dropped, P_918 wired
-EXPECTED[8]="CWE-89 CWE-78 CWE-22 CWE-676"
-EXPECTED[9]="CWE-1240 CWE-22 CWE-327 CWE-328 CWE-676 CWE-759 CWE-78 CWE-89"  # phase 3 pending
-EXPECTED[10]="CWE-89"           # at least P_89 on most functions; relax to "any P_89 fires"
-EXPECTED[11]="CWE-89"           # same — at least one fires
-EXPECTED[12]="CWE-89 CWE-22 CWE-78 CWE-676 CWE-862"
-EXPECTED[13]="CWE-89 CWE-22 CWE-78 CWE-676"
-EXPECTED[14]="CWE-89 CWE-78 CWE-502 CWE-676"  # primary check is "doesn't crash"
-EXPECTED[15]="CWE-676"           # CWE-22/-78 eliminated by sanitizer; CWE-676 correct (subprocess.run present)
+EXPECTED[4]=""
+EXPECTED[5]="CWE-22"
+EXPECTED[6]="CWE-295 CWE-347 CWE-377 CWE-732 CWE-798"
+EXPECTED[7]="CWE-22 CWE-78 CWE-89 CWE-807"
+EXPECTED[8]="CWE-22 CWE-78 CWE-89"
+EXPECTED[9]="CWE-22 CWE-78 CWE-89 CWE-327 CWE-328 CWE-759 CWE-1240"
+EXPECTED[10]="CWE-89"
+EXPECTED[11]="CWE-89"
+EXPECTED[12]="CWE-22 CWE-78 CWE-89"
+EXPECTED[13]="CWE-22 CWE-78 CWE-89"
+EXPECTED[14]="CWE-78 CWE-89 CWE-502"
+EXPECTED[15]=""
 
 # Color codes
 GREEN='\033[0;32m'

@@ -11,7 +11,7 @@ Expected predicates fired:
   P_1240 (CWE-1240) — risky crypto primitive (5 contexts)
   P_759 (CWE-759)  — hash without salt, only in credential context
   P_338 (CWE-338)  — weak PRNG in security context
-
+  P_798
 Expected NOT fired:
   P_676 — none of these are dangerous-function calls
   P_22  — no path traversal

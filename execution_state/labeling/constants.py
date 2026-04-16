@@ -254,8 +254,44 @@ PATH_BUILD_FUNCTIONS = frozenset({
     "pathlib.Path",
 })
 
+# CWE-22: variable-name patterns that strongly indicate user-controlled input.
+#
+# Tokens removed (too broad — match benign cases):
+#   path     → config_path, log_path, model_path
+#   filename → output_filename, log_filename
+#   url      → base_url, api_url
+#   input    → input_dim, n_inputs
+#   request  → without trailing dot matches "request_id", "request_size"
+#   param    → hyperparam, param_count
+#   query    → query_time, query_count
 USER_CONTROLLED_VAR_RE = re.compile(
-    r"\b(user|input|request|param|query|argv|filename|path|url)\b",
+    r"\b("
+    r"user_input|userinput"
+    r"|user_file|userfile"
+    r"|user_path|userpath"
+    r"|user_name|username"
+    r"|form_data|formdata"
+    r"|upload_path|uploaded_file|upload_name"
+    r"|query_param|request_path|client_path"
+    r")",
+    re.IGNORECASE,
+)
+
+# CWE-22: expression patterns that are always user-controlled regardless of
+# the variable name.  These match dotted-access expressions as produced by
+# ast.unparse (e.g. "request.args.get('f')", "sys.argv[1]").
+USER_CONTROLLED_EXPR_RE = re.compile(
+    r"("
+    r"request\."          # Flask/Django request object
+    r"|req\."
+    r"|sys\.argv\["       # CLI argument indexing
+    r"|\.args\."          # .args.get / .args['key']
+    r"|\.form\."          # .form.get / .form['key']
+    r"|\.files\."         # file upload
+    r"|\.GET\."           # Django QueryDict
+    r"|\.POST\."
+    r"|\.META\."          # Django HTTP headers
+    r")",
     re.IGNORECASE,
 )
 

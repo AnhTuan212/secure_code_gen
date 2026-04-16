@@ -70,7 +70,7 @@
 │ C  stack:         leak_lock                                                                                          │
 │    tags:          ∅                                                                                                  │
 │    V:             shared_state={'key': 'value'}                                                                      │
-│ lock=<dynamic.lifecycle.LifecycleTracker.install_lock_tracking.<locals>._TrackedLock object at 0x7da5ef9f0550>       │
+│ lock=<dynamic.lifecycle.LifecycleTracker.install_lock_tracking.<locals>._TrackedLock object at 0x7b2f2840c3a0>       │
 │    T:             tainted={shared_state}  sink_hits=0                                                                │
 │    L:             open_files=0  held_locks=1                                                                         │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯

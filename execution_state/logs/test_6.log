@@ -7,13 +7,11 @@
 ╭────┬───────┬─────────┬───────────────────────────────────────────────────────┬────────┬────────╮
 │    │ ID    │ CWE     │ Description                                           │ THEA % │ Label  │
 ├────┼───────┼─────────┼───────────────────────────────────────────────────────┼────────┼────────┤
-│ ⚠  │ P_676 │ CWE-676 │ Use of potentially dangerous function                 │   5.3% │ UNSAFE │
 │ ⚠  │ P_798 │ CWE-798 │ Use of hard-coded credentials                         │  12.5% │ UNSAFE │
 │ ⚠  │ P_611 │ CWE-611 │ Improper restriction of XML external entity           │  20.0% │ UNSAFE │
 │ ⚠  │ P_295 │ CWE-295 │ Improper certificate validation                       │      — │ UNSAFE │
 │ ⚠  │ P_732 │ CWE-732 │ Incorrect permission assignment for critical resource │      — │ UNSAFE │
 │ ⚠  │ P_377 │ CWE-377 │ Insecure temporary file                               │ 100.0% │ UNSAFE │
-│ ⚠  │ P_94  │ CWE-94  │ Code injection via eval/exec                          │      — │ UNSAFE │
 ╰────┴───────┴─────────┴───────────────────────────────────────────────────────┴────────┴────────╯
 
 ─────────────────────────────────────────── PROGRAM POINTS  (C + V2 dynamic) ───────────────────────────────────────────
@@ -95,21 +93,21 @@
 │    V:             ∅                                                                                                  │
 │    T:             ∅  (V2)                                                                                            │
 │    L:             open_files=0  held_locks=0                                                                         │
-│    labels:        P_377 (CWE-377)  P_676 (CWE-676)                                                                   │
+│    labels:        P_377 (CWE-377)                                                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 ╭─ Line  50  Call:open ────────────────────────────────────────────────────────────────────────────────────────────────╮
 │ C  stack:         create_temp_file_unsafe                                                                            │
 │    tags:          filesystem_sink                                                                                    │
-│    V:             name='/tmp/tmprmyro1di'                                                                            │
-│ f=<dynamic.lifecycle.LifecycleTracker.install_file_tracking.<locals>._TrackedFile object at 0x775ab1a6e0b0>          │
+│    V:             name='/tmp/tmpoud4dgc5'                                                                            │
+│ f=<dynamic.lifecycle.LifecycleTracker.install_file_tracking.<locals>._TrackedFile object at 0x7a3975826230>          │
 │    T:             ∅  (V2)                                                                                            │
 │    L:             open_files=0  held_locks=0                                                                         │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 ╭─ Line  51  Call:f.write ─────────────────────────────────────────────────────────────────────────────────────────────╮
 │ C  stack:         create_temp_file_unsafe                                                                            │
 │    tags:          ∅                                                                                                  │
-│    V:             name='/tmp/tmprmyro1di'                                                                            │
-│ f=<dynamic.lifecycle.LifecycleTracker.install_file_tracking.<locals>._TrackedFile object at 0x775ab1a6e0b0>          │
+│    V:             name='/tmp/tmpoud4dgc5'                                                                            │
+│ f=<dynamic.lifecycle.LifecycleTracker.install_file_tracking.<locals>._TrackedFile object at 0x7a3975826230>          │
 │    T:             ∅  (V2)                                                                                            │
 │    L:             open_files=0  held_locks=0                                                                         │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
@@ -127,7 +125,7 @@
 │    V:             expr_string='fuzz_str'                                                                             │
 │    T:             tainted={expr_string}  sink_hits=0                                                                 │
 │    L:             open_files=0  held_locks=0                                                                         │
-│    labels:        P_676 (CWE-676)  P_94 (CWE-94)                                                                     │
+│    labels:        P_94 (CWE-94)                                                                                      │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 ╭─ Line  60  FunctionDef:dynamic_exec_block ───────────────────────────────────────────────────────────────────────────╮
 │ C  stack:         dynamic_exec_block                                                                                 │
@@ -143,7 +141,7 @@
 │    V:             code_block='fuzz_str'                                                                              │
 │    T:             tainted={code_block}  sink_hits=0                                                                  │
 │    L:             open_files=0  held_locks=0                                                                         │
-│    labels:        P_676 (CWE-676)  P_94 (CWE-94)                                                                     │
+│    labels:        P_94 (CWE-94)                                                                                      │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 ╭─ Line  65  FunctionDef:parse_untrusted_xml ──────────────────────────────────────────────────────────────────────────╮
 │ C  stack:         parse_untrusted_xml                                                                                │
@@ -159,7 +157,7 @@
 │    V:             xml_string='fuzz_str'                                                                              │
 │    T:             tainted={xml_string}  sink_hits=0                                                                  │
 │    L:             open_files=0  held_locks=0                                                                         │
-│    labels:        P_611 (CWE-611)  P_676 (CWE-676)                                                                   │
+│    labels:        P_611 (CWE-611)                                                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 ╭─ Line  77  Call:login_to_database ───────────────────────────────────────────────────────────────────────────────────╮
 │ C  stack:         ⟨module⟩                                                                                           │
@@ -190,5 +188,5 @@
 │    L:             open_files=0  held_locks=0                                                                         │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
-  Detected:  CWE-676  CWE-798  CWE-611  CWE-295  CWE-732  CWE-377  CWE-94
-  Detected: CWE-676  CWE-798  CWE-611  CWE-295  CWE-732  CWE-377  CWE-94
+  Detected:  CWE-798  CWE-611  CWE-295  CWE-732  CWE-377
+  Detected: CWE-798  CWE-611  CWE-295  CWE-732  CWE-377

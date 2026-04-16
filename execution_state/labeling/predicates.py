@@ -59,6 +59,7 @@ from labeling.constants import (
     SQL_FSTRING_RE,
     SQL_KEYWORD_RE,
     UMASK_FUNCTIONS,
+    USER_CONTROLLED_EXPR_RE,
     USER_CONTROLLED_VAR_RE,
     USER_INPUT_FUNCTIONS,
     VULNERABLE_XML_PARSERS,
@@ -682,6 +683,8 @@ class PathTraversalPredicate(Predicate):
             if call.name in self._file_funcs:
                 for arg in call.args:
                     if USER_CONTROLLED_VAR_RE.search(arg):
+                        return 1
+                    if USER_CONTROLLED_EXPR_RE.search(arg):
                         return 1
         return 0
 

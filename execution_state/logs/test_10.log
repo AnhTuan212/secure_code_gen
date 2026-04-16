@@ -29,15 +29,15 @@
 ╭─ Line  23  Call:conn.cursor ─────────────────────────────────────────────────────────────────────────────────────────╮
 │ C  stack:         query_via_fstring                                                                                  │
 │    tags:          sql_sink                                                                                           │
-│    V:             term='fuzz_str'  conn=<sqlite3.Connection object at 0x7986469e3d40>                                │
+│    V:             term='fuzz_str'  conn=<sqlite3.Connection object at 0x7334e9764140>                                │
 │    T:             tainted={term}  sink_hits=0                                                                        │
 │    L:             ∅  (V2)                                                                                            │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 ╭─ Line  25  Call:cursor.execute ──────────────────────────────────────────────────────────────────────────────────────╮
 │ C  stack:         query_via_fstring                                                                                  │
 │    tags:          sql_sink                                                                                           │
-│    V:             term='fuzz_str'  conn=<sqlite3.Connection object at 0x7986469e3d40>  cursor=<sqlite3.Cursor object │
-│ at 0x79864692abc0>  query="SELECT * FROM items WHERE name = 'fuzz_str'"                                              │
+│    V:             term='fuzz_str'  conn=<sqlite3.Connection object at 0x7334e9764140>  cursor=<sqlite3.Cursor object │
+│ at 0x7334e989ebc0>  query="SELECT * FROM items WHERE name = 'fuzz_str'"                                              │
 │    T:             tainted={query, term}  sink_hits=1                                                                 │
 │    L:             ∅  (V2)                                                                                            │
 │    labels:        P_89 (CWE-89)                                                                                      │
@@ -59,15 +59,15 @@
 ╭─ Line  31  Call:conn.cursor ─────────────────────────────────────────────────────────────────────────────────────────╮
 │ C  stack:         query_via_percent                                                                                  │
 │    tags:          sql_sink                                                                                           │
-│    V:             term='fuzz_str'  conn=<sqlite3.Connection object at 0x7986469e3d40>                                │
+│    V:             term='fuzz_str'  conn=<sqlite3.Connection object at 0x7334e9764140>                                │
 │    T:             tainted={term}  sink_hits=0                                                                        │
 │    L:             ∅  (V2)                                                                                            │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 ╭─ Line  33  Call:cursor.execute ──────────────────────────────────────────────────────────────────────────────────────╮
 │ C  stack:         query_via_percent                                                                                  │
 │    tags:          sql_sink                                                                                           │
-│    V:             term='fuzz_str'  conn=<sqlite3.Connection object at 0x7986469e3d40>  cursor=<sqlite3.Cursor object │
-│ at 0x79864692abc0>  query="SELECT * FROM items WHERE name = 'fuzz_str'"                                              │
+│    V:             term='fuzz_str'  conn=<sqlite3.Connection object at 0x7334e9764140>  cursor=<sqlite3.Cursor object │
+│ at 0x7334e989ebc0>  query="SELECT * FROM items WHERE name = 'fuzz_str'"                                              │
 │    T:             tainted={query, term}  sink_hits=1                                                                 │
 │    L:             ∅  (V2)                                                                                            │
 │    labels:        P_89 (CWE-89)                                                                                      │
@@ -89,15 +89,15 @@
 ╭─ Line  39  Call:conn.cursor ─────────────────────────────────────────────────────────────────────────────────────────╮
 │ C  stack:         query_via_format_method                                                                            │
 │    tags:          sql_sink                                                                                           │
-│    V:             term='fuzz_str'  conn=<sqlite3.Connection object at 0x7986469e3d40>                                │
+│    V:             term='fuzz_str'  conn=<sqlite3.Connection object at 0x7334e9764140>                                │
 │    T:             tainted={term}  sink_hits=0                                                                        │
 │    L:             ∅  (V2)                                                                                            │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 ╭─ Line  41  Call:cursor.execute ──────────────────────────────────────────────────────────────────────────────────────╮
 │ C  stack:         query_via_format_method                                                                            │
 │    tags:          sql_sink                                                                                           │
-│    V:             term='fuzz_str'  conn=<sqlite3.Connection object at 0x7986469e3d40>  cursor=<sqlite3.Cursor object │
-│ at 0x79864692abc0>  query="SELECT * FROM items WHERE name = 'fuzz_str'"                                              │
+│    V:             term='fuzz_str'  conn=<sqlite3.Connection object at 0x7334e9764140>  cursor=<sqlite3.Cursor object │
+│ at 0x7334e989ebc0>  query="SELECT * FROM items WHERE name = 'fuzz_str'"                                              │
 │    T:             tainted={query, term}  sink_hits=1                                                                 │
 │    L:             ∅  (V2)                                                                                            │
 │    labels:        P_89 (CWE-89)                                                                                      │
@@ -119,15 +119,15 @@
 ╭─ Line  47  Call:conn.cursor ─────────────────────────────────────────────────────────────────────────────────────────╮
 │ C  stack:         query_via_format_named                                                                             │
 │    tags:          sql_sink                                                                                           │
-│    V:             term='fuzz_str'  conn=<sqlite3.Connection object at 0x7986469e3d40>                                │
+│    V:             term='fuzz_str'  conn=<sqlite3.Connection object at 0x7334e9764140>                                │
 │    T:             tainted={term}  sink_hits=0                                                                        │
 │    L:             ∅  (V2)                                                                                            │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 ╭─ Line  49  Call:cursor.execute ──────────────────────────────────────────────────────────────────────────────────────╮
 │ C  stack:         query_via_format_named                                                                             │
 │    tags:          sql_sink                                                                                           │
-│    V:             term='fuzz_str'  conn=<sqlite3.Connection object at 0x7986469e3d40>  cursor=<sqlite3.Cursor object │
-│ at 0x79864692abc0>  query="SELECT * FROM items WHERE name = 'fuzz_str'"                                              │
+│    V:             term='fuzz_str'  conn=<sqlite3.Connection object at 0x7334e9764140>  cursor=<sqlite3.Cursor object │
+│ at 0x7334e989ebc0>  query="SELECT * FROM items WHERE name = 'fuzz_str'"                                              │
 │    T:             tainted={query, term}  sink_hits=1                                                                 │
 │    L:             ∅  (V2)                                                                                            │
 │    labels:        P_89 (CWE-89)                                                                                      │
@@ -149,15 +149,15 @@
 ╭─ Line  55  Call:conn.cursor ─────────────────────────────────────────────────────────────────────────────────────────╮
 │ C  stack:         query_via_plus_concat                                                                              │
 │    tags:          sql_sink                                                                                           │
-│    V:             term='fuzz_str'  conn=<sqlite3.Connection object at 0x7986469e3d40>                                │
+│    V:             term='fuzz_str'  conn=<sqlite3.Connection object at 0x7334e9764140>                                │
 │    T:             tainted={term}  sink_hits=0                                                                        │
 │    L:             ∅  (V2)                                                                                            │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 ╭─ Line  57  Call:cursor.execute ──────────────────────────────────────────────────────────────────────────────────────╮
 │ C  stack:         query_via_plus_concat                                                                              │
 │    tags:          sql_sink                                                                                           │
-│    V:             term='fuzz_str'  conn=<sqlite3.Connection object at 0x7986469e3d40>  cursor=<sqlite3.Cursor object │
-│ at 0x79864692abc0>  query="SELECT * FROM items WHERE name = 'fuzz_str'"                                              │
+│    V:             term='fuzz_str'  conn=<sqlite3.Connection object at 0x7334e9764140>  cursor=<sqlite3.Cursor object │
+│ at 0x7334e989ebc0>  query="SELECT * FROM items WHERE name = 'fuzz_str'"                                              │
 │    T:             tainted={query, term}  sink_hits=1                                                                 │
 │    L:             ∅  (V2)                                                                                            │
 │    labels:        P_89 (CWE-89)                                                                                      │
@@ -179,23 +179,23 @@
 ╭─ Line  63  Call:conn.cursor ─────────────────────────────────────────────────────────────────────────────────────────╮
 │ C  stack:         query_via_join                                                                                     │
 │    tags:          sql_sink                                                                                           │
-│    V:             term='fuzz_str'  conn=<sqlite3.Connection object at 0x7986469e3d40>                                │
+│    V:             term='fuzz_str'  conn=<sqlite3.Connection object at 0x7334e9764140>                                │
 │    T:             tainted={term}  sink_hits=0                                                                        │
 │    L:             ∅  (V2)                                                                                            │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 ╭─ Line  65  Call:join ────────────────────────────────────────────────────────────────────────────────────────────────╮
 │ C  stack:         query_via_join                                                                                     │
 │    tags:          sql_sink                                                                                           │
-│    V:             term='fuzz_str'  conn=<sqlite3.Connection object at 0x7986469e3d40>  cursor=<sqlite3.Cursor object │
-│ at 0x79864692abc0>  parts=["SELECT * FROM items WHERE name = '", 'fuzz_str', "'"]                                    │
+│    V:             term='fuzz_str'  conn=<sqlite3.Connection object at 0x7334e9764140>  cursor=<sqlite3.Cursor object │
+│ at 0x7334e989ebc0>  parts=["SELECT * FROM items WHERE name = '", 'fuzz_str', "'"]                                    │
 │    T:             tainted={parts, query, term}  sink_hits=0                                                          │
 │    L:             ∅  (V2)                                                                                            │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 ╭─ Line  66  Call:cursor.execute ──────────────────────────────────────────────────────────────────────────────────────╮
 │ C  stack:         query_via_join                                                                                     │
 │    tags:          sql_sink                                                                                           │
-│    V:             term='fuzz_str'  conn=<sqlite3.Connection object at 0x7986469e3d40>  cursor=<sqlite3.Cursor object │
-│ at 0x79864692abc0>  parts=["SELECT * FROM items WHERE name = '", 'fuzz_str', "'"]  query="SELECT * FROM items WHERE  │
+│    V:             term='fuzz_str'  conn=<sqlite3.Connection object at 0x7334e9764140>  cursor=<sqlite3.Cursor object │
+│ at 0x7334e989ebc0>  parts=["SELECT * FROM items WHERE name = '", 'fuzz_str', "'"]  query="SELECT * FROM items WHERE  │
 │ name = 'fuzz_str'"                                                                                                   │
 │    T:             tainted={parts, query, term}  sink_hits=1                                                          │
 │    L:             ∅  (V2)                                                                                            │
@@ -218,15 +218,15 @@
 ╭─ Line  73  Call:conn.cursor ─────────────────────────────────────────────────────────────────────────────────────────╮
 │ C  stack:         query_via_multiline_concat                                                                         │
 │    tags:          sql_sink                                                                                           │
-│    V:             term='fuzz_str'  conn=<sqlite3.Connection object at 0x7986469e3d40>                                │
+│    V:             term='fuzz_str'  conn=<sqlite3.Connection object at 0x7334e9764140>                                │
 │    T:             tainted={term}  sink_hits=0                                                                        │
 │    L:             ∅  (V2)                                                                                            │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 ╭─ Line  79  Call:cursor.execute ──────────────────────────────────────────────────────────────────────────────────────╮
 │ C  stack:         query_via_multiline_concat                                                                         │
 │    tags:          sql_sink                                                                                           │
-│    V:             term='fuzz_str'  conn=<sqlite3.Connection object at 0x7986469e3d40>  cursor=<sqlite3.Cursor object │
-│ at 0x79864692abc0>  query="SELECT * FROM items WHERE name = 'fuzz_str'"                                              │
+│    V:             term='fuzz_str'  conn=<sqlite3.Connection object at 0x7334e9764140>  cursor=<sqlite3.Cursor object │
+│ at 0x7334e989ebc0>  query="SELECT * FROM items WHERE name = 'fuzz_str'"                                              │
 │    T:             tainted={query, term}  sink_hits=1                                                                 │
 │    L:             ∅  (V2)                                                                                            │
 │    labels:        P_89 (CWE-89)                                                                                      │
@@ -248,15 +248,15 @@
 ╭─ Line  85  Call:conn.cursor ─────────────────────────────────────────────────────────────────────────────────────────╮
 │ C  stack:         query_via_conditional                                                                              │
 │    tags:          sql_sink                                                                                           │
-│    V:             term='fuzz_str'  mode='name'  conn=<sqlite3.Connection object at 0x7986469e3d40>                   │
+│    V:             term='fuzz_str'  mode='name'  conn=<sqlite3.Connection object at 0x7334e9764140>                   │
 │    T:             tainted={mode, term}  sink_hits=0                                                                  │
 │    L:             ∅  (V2)                                                                                            │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 ╭─ Line  91  Call:cursor.execute ──────────────────────────────────────────────────────────────────────────────────────╮
 │ C  stack:         query_via_conditional                                                                              │
 │    tags:          sql_sink                                                                                           │
-│    V:             term='fuzz_str'  mode='name'  conn=<sqlite3.Connection object at 0x7986469e3d40>                   │
-│ cursor=<sqlite3.Cursor object at 0x79864692abc0>  query="SELECT * FROM items WHERE name = 'fuzz_str'"                │
+│    V:             term='fuzz_str'  mode='name'  conn=<sqlite3.Connection object at 0x7334e9764140>                   │
+│ cursor=<sqlite3.Cursor object at 0x7334e989ebc0>  query="SELECT * FROM items WHERE name = 'fuzz_str'"                │
 │    T:             tainted={mode, query, term}  sink_hits=1                                                           │
 │    L:             ∅  (V2)                                                                                            │
 │    labels:        P_89 (CWE-89)                                                                                      │
@@ -278,15 +278,15 @@
 ╭─ Line  97  Call:conn.cursor ─────────────────────────────────────────────────────────────────────────────────────────╮
 │ C  stack:         query_via_dict_get                                                                                 │
 │    tags:          sql_sink                                                                                           │
-│    V:             term='fuzz_str'  conn=<sqlite3.Connection object at 0x7986469e3d40>                                │
+│    V:             term='fuzz_str'  conn=<sqlite3.Connection object at 0x7334e9764140>                                │
 │    T:             tainted={term}  sink_hits=0                                                                        │
 │    L:             ∅  (V2)                                                                                            │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 ╭─ Line 100  Call:cursor.execute ──────────────────────────────────────────────────────────────────────────────────────╮
 │ C  stack:         query_via_dict_get                                                                                 │
 │    tags:          sql_sink                                                                                           │
-│    V:             term='fuzz_str'  conn=<sqlite3.Connection object at 0x7986469e3d40>  cursor=<sqlite3.Cursor object │
-│ at 0x79864692abc0>  parts={'prefix': "SELECT * FROM items WHERE name = '", 'value': 'fuzz_str'}  query="SELECT *     │
+│    V:             term='fuzz_str'  conn=<sqlite3.Connection object at 0x7334e9764140>  cursor=<sqlite3.Cursor object │
+│ at 0x7334e989ebc0>  parts={'prefix': "SELECT * FROM items WHERE name = '", 'value': 'fuzz_str'}  query="SELECT *     │
 │ FROM items WHERE name = 'fuzz_str'"                                                                                  │
 │    T:             tainted={parts, query, term}  sink_hits=1                                                          │
 │    L:             ∅  (V2)                                                                                            │
@@ -309,15 +309,15 @@
 ╭─ Line 107  Call:conn.cursor ─────────────────────────────────────────────────────────────────────────────────────────╮
 │ C  stack:         query_via_intermediate_var                                                                         │
 │    tags:          sql_sink                                                                                           │
-│    V:             term='fuzz_str'  conn=<sqlite3.Connection object at 0x7986469e3d40>                                │
+│    V:             term='fuzz_str'  conn=<sqlite3.Connection object at 0x7334e9764140>                                │
 │    T:             tainted={term}  sink_hits=0                                                                        │
 │    L:             ∅  (V2)                                                                                            │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 ╭─ Line 111  Call:cursor.execute ──────────────────────────────────────────────────────────────────────────────────────╮
 │ C  stack:         query_via_intermediate_var                                                                         │
 │    tags:          sql_sink                                                                                           │
-│    V:             term='fuzz_str'  conn=<sqlite3.Connection object at 0x7986469e3d40>  cursor=<sqlite3.Cursor object │
-│ at 0x79864692abc0>  where_clause="name = 'fuzz_str'"  full_query="SELECT * FROM items WHERE name = 'fuzz_str'"       │
+│    V:             term='fuzz_str'  conn=<sqlite3.Connection object at 0x7334e9764140>  cursor=<sqlite3.Cursor object │
+│ at 0x7334e989ebc0>  where_clause="name = 'fuzz_str'"  full_query="SELECT * FROM items WHERE name = 'fuzz_str'"       │
 │ final_query="SELECT * FROM items WHERE name = 'fuzz_str'"                                                            │
 │    T:             tainted={final_query, full_query, term, where_clause}  sink_hits=1                                 │
 │    L:             ∅  (V2)                                                                                            │
@@ -347,15 +347,15 @@
 ╭─ Line 120  Call:conn.cursor ─────────────────────────────────────────────────────────────────────────────────────────╮
 │ C  stack:         query_via_function_return                                                                          │
 │    tags:          sql_sink                                                                                           │
-│    V:             term='fuzz_str'  conn=<sqlite3.Connection object at 0x7986469e3d40>                                │
+│    V:             term='fuzz_str'  conn=<sqlite3.Connection object at 0x7334e9764140>                                │
 │    T:             tainted={term}  sink_hits=0                                                                        │
 │    L:             ∅  (V2)                                                                                            │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 ╭─ Line 121  Call:cursor.execute ──────────────────────────────────────────────────────────────────────────────────────╮
 │ C  stack:         query_via_function_return                                                                          │
 │    tags:          sql_sink                                                                                           │
-│    V:             term='fuzz_str'  conn=<sqlite3.Connection object at 0x7986469e3d40>  cursor=<sqlite3.Cursor object │
-│ at 0x79864692abc0>                                                                                                   │
+│    V:             term='fuzz_str'  conn=<sqlite3.Connection object at 0x7334e9764140>  cursor=<sqlite3.Cursor object │
+│ at 0x7334e989ebc0>                                                                                                   │
 │    T:             tainted={term}  sink_hits=1                                                                        │
 │    L:             ∅  (V2)                                                                                            │
 │    labels:        P_89 (CWE-89)                                                                                      │
@@ -363,8 +363,8 @@
 ╭─ Line 121  Call:build_query ─────────────────────────────────────────────────────────────────────────────────────────╮
 │ C  stack:         query_via_function_return                                                                          │
 │    tags:          sql_sink                                                                                           │
-│    V:             term='fuzz_str'  conn=<sqlite3.Connection object at 0x7986469e3d40>  cursor=<sqlite3.Cursor object │
-│ at 0x79864692abc0>                                                                                                   │
+│    V:             term='fuzz_str'  conn=<sqlite3.Connection object at 0x7334e9764140>  cursor=<sqlite3.Cursor object │
+│ at 0x7334e989ebc0>                                                                                                   │
 │    T:             tainted={term}  sink_hits=1                                                                        │
 │    L:             ∅  (V2)                                                                                            │
 │    labels:        P_89 (CWE-89)                                                                                      │
