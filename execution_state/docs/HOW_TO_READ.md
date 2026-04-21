@@ -7,20 +7,21 @@
 Given a Python snippet, it produces a structured label for every program point:
 ```
 source code  →  [static C-field]  →  [taint T-field]  →  [dynamic V/L-field]
-             →  [Semgrep candidates]  →  [verifier confirmation]  →  CWE labels
+             →  [Semgrep candidates]  →  [merger: verify + taint + lifecycle]  →  CWE labels
 ```
 
-The output is an `AnalysisResult`: a list of per-program-point `Snapshot` objects
-(each carrying C / V / T / L / semgrep_candidates / verified_labels fields) plus:
-- `snippet_labels` — old predicate system, CWE predicate ID → 0/1 for the whole snippet
-- `verified_snippet_labels` — new verifier system, CWE → 1 for every confirmed finding
+The output is an `AnalysisResult` with:
+- `snapshots` — per-program-point `Snapshot` objects (each carrying C / V / T / L / semgrep_candidates)
+- `snippet_labels` — authoritative CWE → 1 dict produced by `pipeline/merger.py`
 
-**Two complementary label systems run in parallel (Phase 1 of migration):**
+**Single label system:**
 
-| System | Detection | Confirmation |
-|--------|-----------|-------------|
-| Old predicates | Custom pattern logic in `labeling/predicates.py` | Static C-field + taint evidence |
-| New verifiers | Semgrep community rules + custom YAML rules | ExecSAE execution-state verifier chains |
+| Stage | Tool | Role |
+|-------|------|------|
+| Detection | Semgrep (community + custom rules) | Finds candidate CWEs per line |
+| Taint-only | TaintPropagator + `T.sinks_reached` | Fills CWEs Semgrep has no rule for |
+| Lifecycle | L-field + `_generate_lifecycle_candidates()` | Fills CWE-401/667 (runtime leaks) |
+| Confirmation | ExecSAE verifier chains | Verifies each candidate with execution-state evidence |
 
 ---
 
@@ -30,14 +31,14 @@ The output is an `AnalysisResult`: a list of per-program-point `Snapshot` object
 execution_state/
 ├── pipeline/            Orchestration — start reading here
 │   ├── full.py          analyze_snippet()         ← TOP-LEVEL ENTRY POINT
-│   ├── static.py        analyze_snippet_static()  ← V1 C-field extraction
+│   ├── merger.py        merge()                   ← 3-pass merge (new)
+│   ├── static.py        analyze_snippet_static()  ← C-field extraction
 │   └── snapshot.py      VField, TField, LField    ← data model for one snapshot
 │
-├── labeling/            CWE detection and verification system
-│   ├── predicates.py    20+ CWE predicate classes ← OLD system (pattern matching)
-│   ├── registry.py      PredicateRegistry (container + batch evaluator)
-│   ├── verifiers.py     Verifier classes           ← NEW system (execution-state checks)
-│   ├── verifier_registry.py  VERIFIER_REGISTRY     ← CWE → verifier chain mapping
+├── labeling/            CWE verification system
+│   ├── verifiers.py     Verifier classes (execution-state checks per CWE)
+│   ├── verifier_registry.py  VERIFIER_REGISTRY  ← CWE → verifier chain mapping
+│   ├── cwe_aliases.py   normalize() — maps Semgrep CWE IDs to ExecSAE IDs
 │   ├── parser.py        Python/C AST → Snippet
 │   ├── snippet.py       Snippet data model (calls, assignments)
 │   └── constants.py     Lookup sets and regex patterns (pure data, skip on first read)
@@ -88,25 +89,24 @@ the function to focus on, and what to look for.
 sequence — it calls into every other module.
 
 Key things to notice:
-- Layer 1 calls `analyze_snippet_static()` → C-field
-- Layer 2 calls `TaintPropagator.visit()` → T-field
+- Layer 1 calls `analyze_snippet_static()` → C-field (`snap.labels = {}` always)
+- Layer 2 calls `TaintPropagator.visit()` → T-field (`snap.T.sinks_reached`)
 - Layer 3 calls `run_dynamic_analysis()` → V-field and L-field
-- Layer 4a calls `_correct_labels_from_taint_evidence()` → old predicate final labels
 - Layer 0 calls `scan_file()` + `_generate_lifecycle_candidates()` → Semgrep candidates
-- Layer 4c calls `verify_candidates()` → new verified labels
+- Layer 4 calls `merger.merge()` → single authoritative `snippet_labels`
 
 ---
 
 ### 2. `pipeline/static.py` — `analyze_snippet_static()`
 
-**V1 static analysis.** Shows how C-field snapshots are built from the AST.
+**Static analysis — C-field only.** Shows how snapshots are built from the AST.
 
 Key things to notice:
-- `_SnapshotExtractor.visit_FunctionDef/Call/Assign` — which program points we emit
+- `_SnapshotExtractor.visit_FunctionDef/Call` — which program points we emit
 - `_semantic_tags_for_name()` — maps function names to security-relevant tags
   (e.g. `hashlib.md5` → `{"weak_crypto_primitive", "hash_function"}`)
-- `Snapshot` dataclass now carries `semgrep_candidates: List[Dict]` and
-  `verified_labels: Dict[str, int]` in addition to C/V/T/L/labels
+- `snap.labels = {}` always — no predicate evaluation; labeling happens in merger
+- `Snapshot` dataclass carries `semgrep_candidates: List[Dict]` (attached by Layer 0)
 
 ---
 
@@ -117,21 +117,33 @@ Key things to notice:
 Each `Snapshot` from `pipeline/static.py` carries:
 - `C` — call context (always populated)
 - `V` — variable values at runtime (populated when `populate_dynamic=True`)
-- `T` — taint state (which variables carry untrusted data, which sinks they reached)
+- `T` — taint state (which variables carry untrusted data; `sinks_reached` = set of `(sink_fn, cwe, line)` tuples)
 - `L` — resource lifecycle (which files are open, which locks are held)
-- `semgrep_candidates` — list of Semgrep findings at this line (populated by Layer 0)
-- `verified_labels` — CWE → 1 for findings confirmed by verifier chain (Layer 4c)
+- `semgrep_candidates` — list of Semgrep/lifecycle findings at this line (populated by Layer 0)
+- `labels` — always `{}` (no predicate system)
+
+### 3b. `pipeline/merger.py` — `merge()`
+
+**Layer 4: produces the authoritative `snippet_labels`.** Read this after `full.py`.
+
+Key things to notice:
+- Pass 1 verifies Semgrep candidates via verifier chains
+- Pass 2 adds taint-only CWEs from `snap.T.sinks_reached` (for CWEs Semgrep has no rule for)
+- Pass 3 confirms lifecycle candidates from L-field (CWE-401/667)
+- CWE IDs are normalized via `labeling/cwe_aliases.normalize()` before verifier lookup
 
 ---
 
-### 4. `semgrep/scanner.py` — `scan_file()`, `batch_scan()`
+### 4. `semgrep/scanner.py` + `labeling/cwe_aliases.py`
 
-**Layer 0: Semgrep integration.** This is the detection half of the new architecture.
+**Layer 0: Semgrep integration + CWE normalization.**
 
 Key things to notice:
 - `scan_file(source)` — writes to temp dir, runs `semgrep scan --json`, parses results
 - `batch_scan(snippets)` — more efficient for dataset processing (one semgrep process)
 - CWE extraction: tries `metadata.cwe` field first, falls back to parsing the rule ID
+- `_normalize_cwe()` (from `labeling/cwe_aliases.py`) applied at parse time —
+  e.g. CWE-95 → CWE-94 so `eval()` detections use ExecSAE's internal ID
 - `_parse_semgrep_output()` — extracts metavar bindings (`$X`, `$CMD`, etc.) for verifiers
 - Default configs: `p/python`, `p/security-audit`, `rules/execsae_custom.yaml`
 
@@ -166,19 +178,7 @@ Key things to notice:
 
 ---
 
-### 7. `labeling/predicates.py` — CWE predicate classes (OLD system)
-
-**What the old system detects.** Kept during Phase 1 for parallel comparison.
-
-Key things to notice:
-- `Predicate` abstract base — every predicate is `__call__(snippet) → 0 or 1`
-- `CallSetPredicate` — simplest pattern: fires when any call in `call_names` is in a lookup set
-- Bespoke predicates (`SQLInjectionPredicate`, `PathTraversalPredicate`, etc.) — more complex logic
-- These run in Layer 1 and Layer 4a/4b, writing to `snap.labels` and `snippet_labels`
-
----
-
-### 8. `taint/propagator.py` — `TaintPropagator`
+### 7. `taint/propagator.py` — `TaintPropagator`
 
 **How tainted data flows through the code.** Core of T-field computation.
 
@@ -190,7 +190,7 @@ Key things to notice:
 
 ---
 
-### 9. `dynamic/tracer.py` — `StateCollector`
+### 8. `dynamic/tracer.py` — `StateCollector`
 
 **How we capture actual variable values at runtime.**
 
@@ -201,7 +201,7 @@ Key things to notice:
 
 ---
 
-### 10. `dynamic/__init__.py` — `run_dynamic_analysis()`
+### 9. `dynamic/__init__.py` — `run_dynamic_analysis()`
 
 **Orchestration of runtime execution.** Short file, read after tracer.py.
 
@@ -217,22 +217,22 @@ Shows how everything in `dynamic/` wires together:
 
 ## Key design decisions to know
 
-**Why two label systems in parallel?**
-The new Semgrep+verifier system is being phased in alongside the old custom predicates
-(Phase 1 of migration). Both run on every `--dynamic` invocation so you can compare
-results side by side. Once Semgrep coverage is validated on all 15 tests, the old
-predicates will be deleted (Phase 2).
+**Why a 3-pass merger instead of a single verifier loop?**
+The three data sources (Semgrep, taint propagator, L-field) have different coverage:
+Semgrep fires on static patterns; the taint propagator finds cross-function flows
+that Semgrep can't statically detect; the L-field finds runtime resource leaks that
+require execution. Separate passes make each source's contribution explicit.
 
-**Why does Layer 0 run AFTER Layers 1–3?**
-Semgrep is the detection step; verifiers need access to fully-populated T, V, and L
-fields to confirm or refute each candidate. Running Layer 0 last ensures all evidence
-is available when `verify_candidates()` executes.
+**Why does Layer 0 (Semgrep) run AFTER Layers 1–3?**
+Semgrep can run at any time (it's a static analysis), but verifier chains in the
+merger need fully-populated T, V, and L fields. Running Semgrep last (in code order)
+means all evidence is ready when `merger.merge()` runs immediately after.
 
 **Why do CWE-401/667 bypass Semgrep?**
 Semgrep is a static pattern tool. It cannot detect "file opened and never closed"
 in general — that requires runtime lifecycle tracking (exactly what L-field provides).
 `_generate_lifecycle_candidates()` reads `snap.L` directly and injects synthetic
-candidates for these CWEs so they flow through the same verifier chain as Semgrep findings.
+candidates with `rule_id = "execsae.lifecycle.*"` so they route to Pass 3 of the merger.
 
 **Why two taint-gate constants?**
 `_UNTRUSTED_TAINT_KINDS` controls which taint kinds promote a sink hit to
@@ -241,15 +241,15 @@ candidates for these CWEs so they flow through the same verifier chain as Semgre
 `file_content` is in `_UNTRUSTED` but not `_EXTERNAL` to prevent internal
 file reads from falsely opening the gate.
 
-**Why `_TAINT_REQUIRED_PREDS`?**
-`P_22` (path traversal) has a static predicate that matches any variable named
-`filename`, `path`, `url`, etc. — too broad. By listing it in
-`_TAINT_REQUIRED_PREDS`, it can only fire at snippet level when `T.sinks_reached`
-has real taint evidence.
+**Why `cwe_aliases.py`?**
+Semgrep's community rules use different CWE IDs than ExecSAE's internal taxonomy
+(e.g. Semgrep maps `eval()` to CWE-95 but ExecSAE uses CWE-94). Normalizing at
+scan time in `scanner.py` means all downstream code (verifier registry, merger) sees
+canonical IDs without special-casing.
 
 **Why synthetic snapshots in `_apply_stub_call_sites()`?**
 If a stubbed call (e.g. `os.system(cmd)`) has no matching snapshot from the
-static pass, a synthetic snapshot is created so taint predicates can still fire on it.
+static pass, a synthetic snapshot is created so taint fields can still be attached to it.
 
 ---
 
@@ -281,27 +281,21 @@ source snippet
     │
     ▼ analyze_snippet_static()              [pipeline/static.py]
     │   → CField per program point
-    │   → per-call predicate labels (snap.labels, V1)
+    │   → snap.labels = {}  (always)
     │
     ▼ TaintPropagator.visit()               [taint/propagator.py]
     │   → taint_by_line, sink_hits
     │
     ▼ _apply_taint_fields()                 [pipeline/full.py]
     │   → snapshot.T populated
+    │   → snap.T.sinks_reached = {(sink_fn, cwe, line), ...}
     │
     ▼ run_dynamic_analysis()                [dynamic/__init__.py]
     │   → snapshot.V populated (actual variable values)
     │   → snapshot.L populated (open files, held locks)
     │
-    ▼ _label_taint_sinks_per_snapshot()    [pipeline/full.py]
-    │   → snap.labels[pred_id] = 1 for each taint-flow predicate that fired
-    │
-    ▼ _correct_labels_from_taint_evidence() [pipeline/full.py]
-    │   → snippet_labels corrected (no taint-flow CWE without snapshot support)
-    │   → OLD SYSTEM OUTPUT: snippet_labels Dict[pred_id, 0|1]
-    │
     ▼ scan_file(source)                     [semgrep/scanner.py]
-    │   → Semgrep candidates per line
+    │   → Semgrep candidates per line (CWE IDs normalized)
     │
     ▼ _attach_semgrep_candidates()          [pipeline/full.py]
     │   → snap.semgrep_candidates = [{cwe, rule_id, metavars, …}]
@@ -309,14 +303,14 @@ source snippet
     ▼ _generate_lifecycle_candidates()      [pipeline/full.py]
     │   → CWE-401/667 candidates from snap.L (appended to semgrep_candidates)
     │
-    ▼ verify_candidates(snapshots, snippet) [pipeline/full.py]
-    │   → snap.verified_labels[cwe] = 1  (confirmed by verifier chain)
-    │   → NEW SYSTEM OUTPUT: verified_snippet_labels Dict[cwe, 1]
+    ▼ merger.merge(snapshots, snippet)      [pipeline/merger.py]
+    │   Pass 1: Semgrep candidates → verifier chains → snippet_labels[cwe] = 1
+    │   Pass 2: T.sinks_reached tuples → snippet_labels[cwe] = 1
+    │   Pass 3: lifecycle candidates → verifier chains → snippet_labels[cwe] = 1
     │
     ▼ AnalysisResult
         → snapshots: List[Snapshot]
-            snap.labels             — old predicate labels (pred_id → 0/1)
-            snap.verified_labels    — new verified labels  (cwe → 1)
-        → snippet_labels: Dict[str, int]       — old system, whole snippet
-        → verified_snippet_labels: Dict[str, int] — new system, whole snippet
+            snap.labels = {}            — always empty
+            snap.semgrep_candidates     — [{cwe, rule_id, …}] at this line
+        → snippet_labels: Dict[str, int]  — authoritative CWE → 1 from merger
 ```

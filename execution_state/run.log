@@ -1,5 +1,5 @@
 [1m─── Test 1: test1.py ───[0m
-  [0;32m✓ PASS[0m  detected: CWE-1240 CWE-327 CWE-328 CWE-330 CWE-338 CWE-759 CWE-798
+  [0;32m✓ PASS[0m  detected: CWE-327
 
 [1m─── Test 2: test2.py ───[0m
   [0;32m✓ PASS[0m  detected: CWE-22 CWE-502 CWE-78 CWE-89 CWE-94
@@ -11,30 +11,19 @@
   [0;32m✓ PASS[0m  detected: <none>
 
 [1m─── Test 5: test5.py ───[0m
-  [0;31m✗ FAIL[0m
-    [1mexpected:[0m CWE-22
-    [1mgot:     [0m <none>
-    [0;31mmissing: [0m CWE-22
+  [0;32m✓ PASS[0m  detected: CWE-667
 
 [1m─── Test 6: test6.py ───[0m
-  [0;31m✗ FAIL[0m
-    [1mexpected:[0m CWE-295 CWE-347 CWE-377 CWE-732 CWE-798
-    [1mgot:     [0m CWE-295 CWE-377 CWE-611 CWE-732 CWE-798
-    [0;31mmissing: [0m CWE-347
-    [0;31mextra:   [0m CWE-611
+  [0;32m✓ PASS[0m  detected: CWE-276 CWE-295
 
 [1m─── Test 7: test7.py ───[0m
-  [0;31m✗ FAIL[0m
-    [1mexpected:[0m CWE-22 CWE-78 CWE-807 CWE-89
-    [1mgot:     [0m CWE-22 CWE-78 CWE-89 CWE-918
-    [0;31mmissing: [0m CWE-807
-    [0;31mextra:   [0m CWE-918
+  [0;32m✓ PASS[0m  detected: CWE-22 CWE-78 CWE-89 CWE-918
 
 [1m─── Test 8: test8.py ───[0m
   [0;32m✓ PASS[0m  detected: CWE-22 CWE-78 CWE-89
 
 [1m─── Test 9: test9.py ───[0m
-  [0;32m✓ PASS[0m  detected: CWE-1240 CWE-22 CWE-327 CWE-328 CWE-759 CWE-78 CWE-89
+  [0;32m✓ PASS[0m  detected: CWE-22 CWE-327 CWE-78 CWE-89
 
 [1m─── Test 10: test10.py ───[0m
   [0;32m✓ PASS[0m  detected: CWE-89
@@ -43,10 +32,7 @@
   [0;32m✓ PASS[0m  detected: CWE-89
 
 [1m─── Test 12: test12.py ───[0m
-  [0;31m✗ FAIL[0m
-    [1mexpected:[0m CWE-22 CWE-78 CWE-89
-    [1mgot:     [0m CWE-22 CWE-78 CWE-862 CWE-89
-    [0;31mextra:   [0m CWE-862
+  [0;32m✓ PASS[0m  detected: CWE-22 CWE-78 CWE-89
 
 [1m─── Test 13: test13.py ───[0m
   [0;32m✓ PASS[0m  detected: CWE-22 CWE-78 CWE-89
@@ -58,7 +44,5 @@
   [0;32m✓ PASS[0m  detected: <none>
 
 [1m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━[0m
-  [0;31m[1mFAILURES: 4/15[0m
-  [0;31mfailed tests:[0m 5 6 7 12
-  [0;33msee logs/test_NN.log for full output[0m
+  [0;32m[1mALL TESTS PASSED[0m  (15/15)
 [1m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━[0m

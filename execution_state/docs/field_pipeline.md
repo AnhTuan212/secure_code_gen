@@ -7,58 +7,34 @@ This document walks every field from raw input → processing function → print
 
 ## Overview: what runs and when
 
-**Current code (Phase 1 — parallel systems):**
 ```
 python run.py test.py --dynamic
         │
         ▼
 run.py :: display()
         │
-        ├─ Layer 1 ─ pipeline/static.py :: analyze_snippet_static()   → C field + snap.labels (old predicates)
+        ├─ Layer 1 ─ pipeline/static.py :: analyze_snippet_static()   → C field (snap.labels = {})
         │
         ├─ Layer 2 ─ taint/propagator.py :: TaintPropagator.visit()   → T field
         │
         ├─ Layer 3 ─ dynamic/tracer.py :: StateCollector               → V field
         │            dynamic/lifecycle.py :: LifecycleTracker          → L field
-        │
-        ├─ Layer 4a ─ pipeline/full.py :: _label_taint_sinks_per_snapshot()    ← old system final step
-        │             pipeline/full.py :: _correct_labels_from_taint_evidence() → snippet_labels
         │
         ├─ Layer 0 ─ semgrep/scanner.py :: scan_file()                 → snap.semgrep_candidates
-        │            pipeline/full.py :: _generate_lifecycle_candidates()
+        │            pipeline/full.py :: _generate_lifecycle_candidates() → CWE-401/667 candidates
+        │            pipeline/full.py :: _attach_semgrep_candidates()
         │
-        └─ Layer 4c ─ pipeline/full.py :: verify_candidates()          → snap.verified_labels
-                                                                           verified_snippet_labels
+        └─ Layer 4 ─ pipeline/merger.py :: merge()                     → snippet_labels (authoritative)
+                     Pass 1: Semgrep candidates → verifier chains → confirm/reject
+                     Pass 2: snap.T.sinks_reached → taint-only CWEs
+                     Pass 3: lifecycle candidates → CWE-401/667
 ```
 
-> Layer 0 intentionally runs **after** Layers 1–4a because Phase 1 keeps both
-> label systems running in parallel for comparison.  T, V, and L are already
-> populated when `verify_candidates()` runs, so verifier chains have full evidence.
+> Layer 0 runs after Layers 1–3 so that T, V, and L are already populated
+> when verifier chains run inside `merger.merge()`.
 
-**Phase 2 target (old predicates deleted):**
-```
-python run.py test.py --dynamic
-        │
-        ▼
-run.py :: display()
-        │
-        ├─ Layer 0 ─ semgrep/scanner.py :: scan_file()                 → semgrep_candidates
-        │
-        ├─ Layer 1 ─ pipeline/static.py :: analyze_snippet_static()   → C field only
-        │            pipeline/full.py :: _attach_semgrep_candidates()  → snap.semgrep_candidates
-        │
-        ├─ Layer 2 ─ taint/propagator.py :: TaintPropagator.visit()   → T field
-        │
-        ├─ Layer 3 ─ dynamic/tracer.py :: StateCollector               → V field
-        │            dynamic/lifecycle.py :: LifecycleTracker          → L field
-        │
-        └─ Layer 4 ─ pipeline/full.py :: verify_candidates()
-                     READS:  snap.semgrep_candidates + snap.C / V / T / L
-                     WRITES: snap.verified_labels + snippet_labels     ← single output
-```
-
-> In Phase 2: `snap.labels` and `snippet_labels` come from verifiers only.
-> Old `labeling/predicates.py` and `labeling/registry.py` are deleted.
+> `labeling/predicates.py` and `labeling/registry.py` have been deleted.
+> `snap.labels = {}` always. All CWE labels come from the merger.
 
 The layers run sequentially inside
 `pipeline/full.py :: analyze_snippet()` (line 159).
@@ -69,8 +45,7 @@ Detail:
 Layer 1  analyze_snippet_static()
          ↓
          WRITES: snap.C  (call context, tags)
-         WRITES: snap.labels  (static pattern matching — P_89, P_78, etc.)
-         WRITES: snippet_labels  (same, whole-snippet union)
+         WRITES: snap.labels = {}  (always empty — no predicate system)
 
 Layer 2  TaintPropagator.visit(tree)           ← pure AST walk, NO execution
          ↓
@@ -80,35 +55,37 @@ Layer 2  TaintPropagator.visit(tree)           ← pure AST walk, NO execution
          _apply_taint_fields(snapshots)
          WRITES: snap.T.tainted                 ← which vars are tainted at this line
          WRITES: snap.T.sinks_reached           ← confirmed taint-to-sink flows
+                                                   set of (sink_fn, cwe, line) tuples
 
 Layer 3  run_dynamic_analysis()                 ← actually RUNS the code
          ↓
          WRITES: snap.V  (variable values from sys.settrace)
          WRITES: snap.L  (open files / held locks from lifecycle tracker)
 
-Layer 4a _label_taint_sinks_per_snapshot()
-         READS:  snap.T.sinks_reached
-         WRITES: snap.labels[P_89/P_22/P_78/...]  ← per-snapshot taint labels
-
-         _correct_labels_from_taint_evidence()
-         READS:  snap.T.sinks_reached             ← from taint propagation
-         READS:  snap.labels                      ← from static + layer 4a
-         WRITES: snippet_labels[P_22/P_78/P_94/P_502/P_676]  ← final correction
-
 Layer 0  scan_file(source)                       ← Semgrep subprocess, Python only
          ↓
          WRITES: snap.semgrep_candidates          ← list of {cwe, rule_id, metavars, …}
                                                     attached by _attach_semgrep_candidates()
+                                                    CWE IDs normalized via labeling/cwe_aliases.py
+                                                    (e.g. CWE-95 → CWE-94)
 
          _generate_lifecycle_candidates(snapshots) ← CWE-401/667 bypass Semgrep
          ↓
          APPENDS to snap.semgrep_candidates        ← L-field leak candidates
+                                                    rule_id starts with "execsae.lifecycle."
 
-Layer 4c verify_candidates(snapshots, snippet)
-         READS:  snap.semgrep_candidates
-         READS:  snap.C, snap.V, snap.T, snap.L   ← via verifier chains
-         WRITES: snap.verified_labels              ← {cwe: 1} for confirmed findings
-         WRITES: result.verified_snippet_labels    ← snippet-level union
+Layer 4  pipeline/merger.py :: merge(snapshots, snippet)
+         ↓
+         Pass 1: for each snap.semgrep_candidate (non-lifecycle):
+                   chain = get_chain(cwe)
+                   all(v.verify(snap, candidate, snippet)) → result[cwe] = 1
+         Pass 2: for each (sink_fn, cwe, line) in snap.T.sinks_reached:
+                   if cwe not in result → result[cwe] = 1
+         Pass 3: for each lifecycle candidate in snap.semgrep_candidates:
+                   chain = get_chain(cwe)
+                   all(v.verify(snap, candidate, snippet)) → result[cwe] = 1
+         ↓
+         WRITES: result.snippet_labels           ← authoritative {cwe: 1} dict
 ```
 
 ---
@@ -133,38 +110,25 @@ pipeline/static.py :: analyze_snippet_static()
                                                # e.g. "np" → "numpy"
 ```
 
-**Step 2 — AST walk** via `_SnapshotExtractor(ast.NodeVisitor)` [line 345]:
+**Step 2 — AST walk** via `_SnapshotExtractor(ast.NodeVisitor)`:
 
 | Visitor | Fires when | Creates snapshot kind |
 |---------|-----------|----------------------|
-| `visit_FunctionDef` [line 383] | sees `def foo():` | `FunctionDef` at the `def` line |
-| `visit_Call` [line 401] | sees a non-trivial call | `Call` at the call-site line |
-| `visit_Assign` [line 416] | sees a string-literal assignment | `Assign` (only if a predicate fires) |
+| `visit_FunctionDef` | sees `def foo():` | `FunctionDef` at the `def` line |
+| `visit_Call` | sees a non-trivial call | `Call` at the call-site line |
 
 For every `FunctionDef` snapshot:
 - `C.stack` = list of enclosing function names, outermost first
 - `C.local_calls` = all calls made directly inside the function body
-  (via inner class `_DCC` [line 369] — stops at nested `def`)
+  (via inner class `_DCC` — stops at nested `def`)
 - `C.tags` = semantic security tags looked up from
-  `_FUNC_TAGS` [line 89] and `_PATTERN_TAGS` [line 174]
+  `_FUNC_TAGS` and `_PATTERN_TAGS`
 - `C.enclosing_function` = the function's own name
 
 For `Call` snapshots, `C.local_calls` contains only that single call name.
 
-**Step 3 — Predicate evaluation**
-```
-pipeline/static.py :: visit_Call() [line 401]
-  └─ _call_to_mini_snippet(call_node, name)  [line 291]
-  └─ DEFAULT_REGISTRY.evaluate(mini_snippet)
-        → returns {pred_id: 0|1} for this call site
-        → stored in snap.labels
-```
-
-Snippet-level labels (the top table in the output) are computed at the end:
-```
-pipeline/static.py :: analyze_snippet_static() [line 517]
-  └─ snippet_labels = DEFAULT_REGISTRY.evaluate(snippet)
-```
+`snap.labels` is always `{}` — no predicate evaluation happens here.
+CWE labels are produced in Layer 4 by `pipeline/merger.py`.
 
 ### Output printed
 
@@ -251,10 +215,10 @@ for snap in snapshots:
 Sink hits are only added to `T.sinks_reached` when the taint kind is in
 `_UNTRUSTED_TAINT_KINDS` (http_param, cli_arg, stdin, env_var, file_content, file_upload, http_body, http_header) — OR when the snippet contains any external-input source (the "relaxed gate" for cross-function flows).
 
-**Label correction** — `pipeline/full.py :: _correct_labels_from_taint_evidence()` [line 441]:  
-For predicates in `_TAINT_REQUIRED_PREDS = {"P_22", "P_78", "P_94", "P_502", "P_676"}`,
-snippet-level label is set to 1 **only** if `T.sinks_reached` has evidence —
-static pattern matching alone is not enough.
+**Taint-only labeling** — `pipeline/merger.py :: merge()` Pass 2:  
+Any CWE in `snap.T.sinks_reached` that was not already confirmed by Semgrep (Pass 1)
+is added directly to `snippet_labels`. Each entry in `sinks_reached` is a
+`(sink_function, cwe, line)` tuple.
 
 ### Output printed
 
@@ -444,7 +408,7 @@ Rendering in `run.py` [line 240]:
 
 ### Input
 
-Same source string. Runs after Layers 1–4a so T, V, L are already populated.
+Same source string. Runs after Layers 1–3 so T, V, L are already populated.
 
 ```python
 # pipeline/full.py :: analyze_snippet()
@@ -458,12 +422,13 @@ for snap in snapshots:
 
 ### What it does
 
-**`scan_file(source)`** — `semgrep/scanner.py` [line 127]:
+**`scan_file(source)`** — `semgrep/scanner.py`:
 1. Writes source to a temp file
 2. Runs `semgrep scan --json --quiet --no-git-ignore --disable-version-check --metrics=off`
    with configs `p/python`, `p/security-audit`, and `rules/execsae_custom.yaml`
 3. Parses JSON output → extracts CWE IDs from rule metadata (or rule ID), plus metavar bindings
-4. Returns list of candidate dicts: `{cwe, rule_id, line_start, line_end, metavars, severity, message}`
+4. Normalizes CWE IDs via `labeling/cwe_aliases.py` (`normalize()`) — e.g. CWE-95 → CWE-94
+5. Returns list of candidate dicts: `{cwe, rule_id, line_start, line_end, metavars, severity, message}`
 
 **`_attach_semgrep_candidates(snapshots, candidates)`** — maps each candidate to all
 snapshots whose `program_point.line_no` falls within `[line_start, line_end]`.
@@ -481,22 +446,43 @@ printed, but consumed by Layer 4c verifiers.
 
 ---
 
-## Layer 4c — Verifier Confirmation
+## Layer 4 — Merge + Label (merger.py)
 
 ### Input
 
-`snap.semgrep_candidates` (from Layer 0) and the fully populated `snap.C/V/T/L` fields.
+`snap.semgrep_candidates` (from Layer 0) and fully populated `snap.T/V/L` fields.
 
 ```python
-# pipeline/full.py :: verify_candidates(snapshots, snippet)
+# pipeline/merger.py :: merge(snapshots, snippet)
+from labeling.cwe_aliases import normalize
 from labeling.verifier_registry import get_chain
 
+result = {}
+
+# Pass 1: verify Semgrep candidates via verifier chains
 for snap in snapshots:
     for candidate in snap.semgrep_candidates:
-        chain = get_chain(candidate["cwe"])
+        if candidate["rule_id"].startswith("execsae.lifecycle"):
+            continue
+        cwe = normalize(candidate["cwe"])
+        chain = get_chain(cwe)
         if all(v.verify(snap, candidate, snippet) for v in chain):
-            snap.verified_labels[cwe] = 1
-            snippet_verified[cwe] = 1
+            result[cwe] = 1
+
+# Pass 2: taint-only CWEs not already in Pass 1
+for snap in snapshots:
+    for (sink_fn, cwe, line) in snap.T.sinks_reached:
+        if cwe not in result:
+            result[cwe] = 1
+
+# Pass 3: lifecycle candidates from L-field
+for snap in snapshots:
+    for candidate in snap.semgrep_candidates:
+        if candidate["rule_id"].startswith("execsae.lifecycle"):
+            cwe = candidate["cwe"]
+            chain = get_chain(cwe)
+            if all(v.verify(snap, candidate, snippet) for v in chain):
+                result[cwe] = 1
 ```
 
 ### Verifier registry
@@ -518,41 +504,56 @@ ALL verifiers in the chain must return `True` for the candidate to be confirmed.
 
 Full table in `labeling/verifier_registry.py`.
 
+### CWE alias normalization
+
+`labeling/cwe_aliases.py :: normalize(cwe)` remaps Semgrep's CWE IDs to ExecSAE's:
+
+| Semgrep | ExecSAE | Reason |
+|---------|---------|--------|
+| CWE-95  | CWE-94  | `eval()` / code injection |
+| CWE-77  | CWE-78  | Shell injection variant |
+
+Applied in `semgrep/scanner.py` at parse time, so all downstream code sees canonical IDs.
+
 ### Output printed
 
 ```
-verified:      CWE-22  CWE-78
-```
-
-And a separate top-level table:
-
-```
-VERIFIED CWE LABELS  (Semgrep + ExecSAE)
- ⚠  CWE-22  CONFIRMED
- ⚠  CWE-78  CONFIRMED
+CWE LABELS  (Semgrep + Taint + Lifecycle)
+ ⚠  CWE-22  DETECTED
+ ⚠  CWE-78  DETECTED
 ```
 
 And in the summary line:
 ```
-  Verified: CWE-22  CWE-78
+  Labels: CWE-22  CWE-78
+```
+
+Per-snapshot panels show which Semgrep candidates fired at that line:
+```
+   semgrep:       CWE-78  CWE-94
 ```
 
 ---
 
-## Snapshot label output
+## Snapshot per-panel output
 
-Each snapshot shows three label lines when they have content:
+Each snapshot panel shows C + V + T + L fields, plus a `semgrep:` line when
+Semgrep found candidates at that line:
 
 ```
-labels:    P_89 (CWE-89)   P_22 (CWE-22)     ← old predicate system (Layer 4a)
-verified:  CWE-89  CWE-22                     ← new verifier system (Layer 4c)
+C  stack:         my_function
+   tags:          code_execution_sink
+   V:             user_input='fuzz_str'
+   T:             tainted={user_input}  sink_hits=1
+   L:             open_files=0  held_locks=0
+   semgrep:       CWE-78  CWE-94
 ```
 
-Labels are set in four ways:
-1. **Static** — `DEFAULT_REGISTRY.evaluate(mini_snippet)` in `visit_Call` [static.py line 412]
-2. **Taint** — `_label_taint_sinks_per_snapshot()` [full.py line 423] sets `snap.labels[pred_id] = 1` for every `(sink_fn, cwe, line)` in `snap.T.sinks_reached`
-3. **Verified** — `verify_candidates()` [full.py] writes `snap.verified_labels[cwe] = 1`
-4. **V/L-field via verifiers** — `BufferOverflowVerifier`, `DivideByZeroVerifier`, `ResourceLeakVerifier`, `LockLeakVerifier` read V or L inside the verifier chain
+The `semgrep:` line shows which CWEs Semgrep fired at this line.
+Whether they ended up in `snippet_labels` depends on whether the verifier chain confirmed them.
+
+`snap.labels = {}` always (no predicate system). CWE labels are snippet-level only,
+in `AnalysisResult.snippet_labels` produced by `merger.merge()`.
 
 ---
 
@@ -565,14 +566,14 @@ source.py
     │                                                                           │
     │  _SnapshotExtractor                                                       │
     │  visit_FunctionDef(node)  ──────────── snap.C = CField(stack, tags, ...) │
-    │  visit_Call(node)                      snap.labels = {P_xx: 0|1}         │
-    │  visit_Assign(node)                                                       │
+    │  visit_Call(node)                      snap.labels = {}  (always empty)   │
     │                                                                           │
     ├──[TaintPropagator.visit(tree)]─────────────────────────────────────────── │
     │  eval_expr() per statement                                                │
     │  _record_taint_at_line(lineno)  ─── propagator.taint_by_line             │
     │  _eval_call() → sink hit ───────── propagator.sink_hits                  │
     │  _apply_taint_fields(snapshots) ─── snap.T = TField(tainted, sinks, ...) │
+    │    snap.T.sinks_reached = {(sink_fn, cwe, line), ...}                    │
     │                                                                           │
     ├──[exec(compiled) + sys.settrace]───────────────────────────────────────── │
     │  StateCollector._capture_frame_locals()                                   │
@@ -586,26 +587,22 @@ source.py
     │  _apply_lifecycle_fields(snapshots, tracker)                              │
     │    → snap.L = LField(open_files, held_locks, ...) (same for all snaps)   │
     │                                                                           │
-    ├──[_label_taint_sinks_per_snapshot + _correct_labels]───────────────────── │
-    │  snap.labels[pred_id] = 1 for taint-flow predicates with T.sinks_reached  │
-    │  snippet_labels corrected (no taint-flow CWE without per-snapshot support)│
-    │                                                                           │
     ├──[semgrep scan_file()]──────────────────────────────────────────────────── │
-    │  Semgrep subprocess → [{cwe, rule_id, line_start, metavars}, ...]         │
+    │  Semgrep subprocess → [{cwe (normalized), rule_id, line, metavars}, ...]  │
     │  _attach_semgrep_candidates(snapshots, candidates)                        │
     │    → snap.semgrep_candidates = [candidates at this line]                  │
     │  _generate_lifecycle_candidates(snapshots)                                │
     │    → CWE-401/667 candidates from snap.L (no Semgrep needed)              │
     │                                                                           │
-    └──[verify_candidates(snapshots, snippet)]───────────────────────────────── ┘
-       For each snap.semgrep_candidates entry, run verifier chain:
-         all(v.verify(snap, candidate, snippet) for v in chain)
-         → snap.verified_labels[cwe] = 1  (confirmed)
-         → result.verified_snippet_labels[cwe] = 1  (snippet-level)
+    └──[merger.merge(snapshots, snippet)]───────────────────────────────────── ┘
+       Pass 1: Semgrep candidates → verifier chains → result[cwe] = 1
+       Pass 2: (sink_fn, cwe, line) in snap.T.sinks_reached → result[cwe] = 1
+       Pass 3: lifecycle candidates → verifier chains → result[cwe] = 1
+
+    → AnalysisResult.snippet_labels = result   ← single authoritative dict
 
     → run.py display():
-        Top table:    snippet_labels (old predicate system, whole-snippet)
-        Middle table: verified_snippet_labels (new verifier system)
-        Per snapshot: C + V + T + L + labels + verified
-        Summary:      "Detected: ..."  and  "Verified: ..."
+        Top table:    CWE LABELS  (Semgrep + Taint + Lifecycle)
+        Per snapshot: C + V + T + L + semgrep candidates
+        Summary:      "Labels: CWE-22  CWE-78  ..."
 ```

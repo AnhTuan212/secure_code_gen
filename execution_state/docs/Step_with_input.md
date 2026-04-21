@@ -158,23 +158,6 @@ visit_FunctionDef(node=FunctionDef(name='leak_file_handle', lineno=18))
     _ast_call_to_name → "open"
     "open" not in _TRIVIAL_CALLS → proceed
 
-    _call_to_mini_snippet(node, "open")   [line 291]
-      args = ["filename", "'r'"]         (ast.unparse of each arg)
-      string_args = ["r"]                (only Constant string args)
-      keyword_args = {}
-      FunctionCall(name="open", args=["filename","'r'"], ...)
-
-    Snippet(source="open", calls=[FunctionCall(...)], call_names={"open"})
-    DEFAULT_REGISTRY.evaluate(mini_snippet)
-      → runs all 23 predicates on {"open"} call
-      → PathTraversalPredicate.__call__:
-            "open" in FILE_OPEN_FUNCTIONS  → True
-            arg "filename": USER_CONTROLLED_VAR_RE.search("filename") → False
-                            USER_CONTROLLED_EXPR_RE.search("filename") → False
-            → 0  (doesn't fire — "filename" alone is not strong enough)
-      → all other predicates → 0
-      → labels = {all predicates: 0}
-
     CField(
       stack=["leak_file_handle"],
       local_calls=["open"],
@@ -182,7 +165,8 @@ visit_FunctionDef(node=FunctionDef(name='leak_file_handle', lineno=18))
          "open" in _FUNC_TAGS → frozenset({"filesystem_sink"})
          → tags = {"filesystem_sink"}
     )
-    Snapshot(pp=ProgramPoint(20,0,"Call","open"), C, labels={all:0})
+    Snapshot(pp=ProgramPoint(20,0,"Call","open"), C, labels={})
+    ← labels always empty; labeling happens in merger.py
 ```
 
 ---
@@ -191,12 +175,10 @@ visit_FunctionDef(node=FunctionDef(name='leak_file_handle', lineno=18))
 
 ```
   visit_Call(node=Call(func=Attribute(Name('f'),'read'), lineno=21))
-    _ast_call_to_name → "f.read"    (f is Name, attr is 'read')
+    _ast_call_to_name → "f.read"
     "f.read" not in _TRIVIAL_CALLS
-    mini_snippet → Snippet(call_names={"f.read"})
-    DEFAULT_REGISTRY.evaluate → labels = {all: 0}
     tags = {} ("f.read" not in _FUNC_TAGS, no pattern match)
-    Snapshot(pp=ProgramPoint(21,11,"Call","f.read"), C, labels={all:0})
+    Snapshot(pp=ProgramPoint(21,11,"Call","f.read"), C, labels={})
 ```
 
 The extractor pops "leak_file_handle" from the stack after generic_visit:
@@ -286,20 +268,9 @@ pipeline/static.py :: analyze_snippet_static()   [line 476]
   → final: ~18 snapshots, sorted by line number
 ```
 
-#### 1-D  Snippet-level labels
-
-```
-pipeline/static.py :: analyze_snippet_static()   [line 517]
-  snippet = parse_snippet(source, "python")      [labeling/parser.py]
-  snippet_labels = DEFAULT_REGISTRY.evaluate(snippet)
-  → evaluates all 23 predicates on the WHOLE file as one snippet
-  → no dangerous patterns in test5 → all = 0
-  snippet_labels = {P_327:0, P_328:0, ..., P_22:0, ...}
-```
-
 **After Layer 1, each snapshot has:**
 - `C` populated (stack, tags, local_calls)
-- `labels` populated (mostly zeros for test5)
+- `labels = {}` (always — labeling happens in merger)
 - `V = None`, `T = None`, `L = None`
 
 ---
@@ -853,58 +824,6 @@ pipeline/full.py :: _apply_lifecycle_fields(snapshots, tracker)   [line 344]
 
 ---
 
-# LAYER 4a — Re-label taint sinks per snapshot
-
-```
-pipeline/full.py :: _label_taint_sinks_per_snapshot(snapshots)   [line 423]
-
-  For each snapshot:
-    t = snap.T
-    if t is None or not t.populated: continue
-    for (sink_fn, cwe, line) in t.sinks_reached:
-      ...
-  
-  t.sinks_reached = set() on ALL snapshots (no sink hits from Layer 2)
-  → nothing changes
-  → snap.labels unchanged
-```
-
----
-
-# LAYER 4b — Correct snippet-level labels
-
-```
-pipeline/full.py :: _correct_labels_from_taint_evidence(v1_result)   [line 441]
-
-  fired_in_snapshot = set()
-  for snap in snapshots:
-    for pid, val in snap.labels.items():
-      if val == 1: fired_in_snapshot.add(pid)
-  → fired_in_snapshot = set()   (no predicate fired in any snapshot for test5)
-
-  taint_sink_fired = set()
-  for snap in snapshots:
-    for (sink_fn, cwe, line) in snap.T.sinks_reached:  (all empty)
-  → taint_sink_fired = set()
-
-  taint_pred_ids = {"P_89","P_22","P_78","P_94","P_502","P_918","P_611","P_79","P_676"}
-
-  for pid in taint_pred_ids:
-    if pid in _TAINT_REQUIRED_PREDS:  → P_22, P_78, P_94, P_502, P_676
-      snippet_labels[pid] = 1 if pid in taint_sink_fired else 0
-      → snippet_labels[P_22] = 0   (no taint evidence)
-      → same for P_78, P_94, P_502, P_676
-    elif pid in fired_in_snapshot:
-      snippet_labels[pid] = 1
-    else:
-      snippet_labels[pid] = 0
-  
-  Final snippet_labels: all zeros
-  → "No CWE predicates fired"
-```
-
----
-
 # LAYER 0 — Semgrep Scan
 
 ```
@@ -974,29 +893,42 @@ for snap in snapshots:
 
 ---
 
-# LAYER 4c — Verifier Confirmation
+# LAYER 4 — Merge + Label
 
 ```
-pipeline/full.py :: verify_candidates(snapshots, snippet)
+pipeline/merger.py :: merge(snapshots, snippet)
 
-  snippet_verified = {}
+  result = {}
 
-  For each snap in snapshots:
-    for candidate in snap.semgrep_candidates:   ← [{"cwe":"CWE-667", ...}]
-      cwe = "CWE-667"
-      chain = get_chain("CWE-667")   → [LockLeakVerifier()]
+  Pass 1: Semgrep candidates (non-lifecycle)
+    For each snap in snapshots:
+      for candidate in snap.semgrep_candidates:
+        if rule_id starts with "execsae.lifecycle": skip → handle in Pass 3
+        cwe = normalize("CWE-667") = "CWE-667"   (no alias for this CWE)
+        chain = get_chain("CWE-667")   → [LockLeakVerifier()]
+        But candidate.rule_id = "execsae.lifecycle.lock-leak" → skipped in Pass 1
 
-      LockLeakVerifier.verify(snap, candidate, snippet):
-        l = snap.L
-        if l is None or not l.populated: return False
-        return len(l.held_locks) > 0
-        → l.populated = True
-        → len({"id1"}) = 1 > 0
-        → True
+  Pass 2: T.sinks_reached
+    For each snap in snapshots:
+      snap.T.sinks_reached = set()   (no taint sources in test5 → all empty)
+    → no additions
 
-      all([True]) → True  ← candidate confirmed!
-      snap.verified_labels["CWE-667"] = 1
-      snippet_verified["CWE-667"] = 1
+  Pass 3: lifecycle candidates
+    For each snap in snapshots:
+      for candidate in snap.semgrep_candidates:
+        if rule_id == "execsae.lifecycle.lock-leak":
+          cwe = "CWE-667"
+          chain = get_chain("CWE-667")   → [LockLeakVerifier()]
+
+          LockLeakVerifier.verify(snap, candidate, snippet):
+            l = snap.L
+            if l is None or not l.populated: return False
+            return len(l.held_locks) > 0
+            → l.populated = True, len({"id1"}) = 1 > 0
+            → True
+
+          all([True]) → True  ← confirmed!
+          result["CWE-667"] = 1
 
   return {"CWE-667": 1}
 ```
@@ -1007,7 +939,7 @@ result = AnalysisResult(
     taint_sink_hits=[],
     dynamic_ran=True,
     warnings=[],
-    verified_snippet_labels={"CWE-667": 1},
+    snippet_labels={"CWE-667": 1},
 )
 ```
 
@@ -1018,14 +950,9 @@ result = AnalysisResult(
 ```
 run.py :: display()
 
-  Top table — STATIC CWE LABELS (old predicate system):
-    meta = DEFAULT_REGISTRY.evaluate_with_metadata(result.snippet)
-    for r in meta: r["label"] = result.snippet_labels.get(r["predicate_id"])
-    all labels = 0 → "✓  No unsafe predicates fired."
-
-  Middle table — VERIFIED CWE LABELS (Semgrep + ExecSAE):
-    verified = v2_result.verified_snippet_labels = {"CWE-667": 1}
-    → prints table row: ⚠  CWE-667  CONFIRMED
+  CWE LABELS table (Semgrep + Taint + Lifecycle):
+    labels = v2_result.snippet_labels = {"CWE-667": 1}
+    → prints table row: ⚠  CWE-667  DETECTED
 
   Per-snapshot panels:
     for snap in result.snapshots:
@@ -1035,8 +962,7 @@ run.py :: display()
         V: snap.V is None → "∅  (V2)"
         T: snap.T.populated=False → "∅  (V2)"
         L: "open_files=0  held_locks=1"
-        labels:   (none from old predicates)
-        verified: CWE-667   ← from snap.verified_labels
+        semgrep: (lifecycle candidates don't show here — rule_id prefix filtered)
 
       Line 20 Call:open
         C.stack="leak_file_handle"  C.tags={"filesystem_sink"}
@@ -1046,17 +972,14 @@ run.py :: display()
             sys.settrace fires BEFORE the line executes, so only vars assigned
             on PREVIOUS lines appear in V. f is assigned AT line 20 → not in V yet.)
         L: "open_files=0  held_locks=1"
-        verified: CWE-667
 
       Line 34 Call:threading.Lock
         V: "shared_state={'key': 'value'}"
         T: "tainted={shared_state}  sink_hits=0"
         L: "open_files=0  held_locks=1"
-        verified: CWE-667
 
   Summary:
-    old predicates: "✓  No CWE predicates fired."
-    new verifiers:  "Verified: CWE-667"
+    Labels: CWE-667
 ```
 
 ---
@@ -1069,15 +992,17 @@ run.py :: display()
 | **V** | Populated on Call snapshots only | `_apply_value_fields` uses exact line match; FunctionDef at `def` line never executed |
 | **T** | Tainted vars visible, sinks_reached=∅ | `param` taint blocked by untrusted-source filter; no cli_arg/http_param sources in test5 |
 | **L** | Same global state on all snapshots | Single `LField` stamped on all snapshots after full execution |
-| **semgrep_candidates** | `[{"cwe":"CWE-667"}]` on all snaps | Lifecycle candidates injected by `_generate_lifecycle_candidates()` |
-| **verified_labels** | `{"CWE-667": 1}` on all snaps | `LockLeakVerifier` confirmed `held_locks=1` |
+| **semgrep_candidates** | `[{"cwe":"CWE-667","rule_id":"execsae.lifecycle.lock-leak"}]` on all snaps | Lifecycle candidates injected by `_generate_lifecycle_candidates()` |
+| **snippet_labels** | `{"CWE-667": 1}` | `merger.merge()` Pass 3 → `LockLeakVerifier` confirmed `held_locks=1` |
 
-## Old vs new label system — test5.py
+## Label system — test5.py
 
-| CWE | Old predicates (`snippet_labels`) | New verifiers (`verified_snippet_labels`) | Correct? |
-|-----|-----------------------------------|-------------------------------------------|---------|
-| CWE-401 (resource leak) | 0 (no predicate) | 0 (open_files=0 at end-state) | ✓ (all open() calls failed with OSError) |
-| CWE-667 (improper locking) | 0 (no predicate) | **1 (confirmed)** | ✓ `leak_lock()` acquires lock but never releases |
-| CWE-22 | 0 (no taint source) | 0 (no taint source) | ✓ correct |
+| CWE | `snippet_labels` | How detected | Correct? |
+|-----|------------------|-------------|---------|
+| CWE-401 (resource leak) | 0 | `open_files=0` at end-state — all open() calls failed with OSError | ✓ |
+| CWE-667 (improper locking) | **1** | Pass 3 lifecycle → `LockLeakVerifier` → `held_locks=1` | ✓ `leak_lock()` acquires lock, never releases |
+| CWE-22 | 0 | No taint source (param-only taint blocked) | ✓ correct |
 
-**Key improvement:** CWE-667 is now correctly detected via the `_generate_lifecycle_candidates()` + `LockLeakVerifier` path. The old predicate system had no mechanism for detecting runtime lock leaks.
+**Why CWE-667 works:** The runtime L-field captures the leaked lock that static analysis cannot see.
+`_generate_lifecycle_candidates()` converts the runtime state into a candidate dict;
+merger Pass 3 runs `LockLeakVerifier` which reads `snap.L.held_locks` directly.

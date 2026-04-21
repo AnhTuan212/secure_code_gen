@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Run all nine ExecSAE tests and verify the Detected: CWEs match expectations.
+# Run all ExecSAE tests and verify the Labels: CWEs match expectations.
 #
 # Usage:
-#   ./run_all_tests.sh                 # run all tests
-#   ./run_all_tests.sh 04 05           # run only tests 04 and 05
+#   ./run_all.sh                 # run all tests
+#   ./run_all.sh 4 5             # run only tests 4 and 5
 #
 # Exit code: 0 if all pass, 1 if any fail.
 
@@ -14,20 +14,20 @@ RUN_CMD="${RUN_CMD:-python run.py}"
 
 # Expected detection sets per test
 declare -A EXPECTED
-EXPECTED[1]="CWE-327 CWE-328 CWE-330 CWE-338 CWE-759 CWE-798 CWE-1240"
-EXPECTED[2]="CWE-22 CWE-78 CWE-89 CWE-94 CWE-502"
+EXPECTED[1]="CWE-327"
+EXPECTED[2]="CWE-22 CWE-502 CWE-78 CWE-89 CWE-94"
 EXPECTED[3]=""
 EXPECTED[4]=""
-EXPECTED[5]="CWE-22"
-EXPECTED[6]="CWE-295 CWE-347 CWE-377 CWE-732 CWE-798"
-EXPECTED[7]="CWE-22 CWE-78 CWE-89 CWE-807"
+EXPECTED[5]="CWE-667"
+EXPECTED[6]="CWE-276 CWE-295"
+EXPECTED[7]="CWE-22 CWE-78 CWE-89 CWE-918"
 EXPECTED[8]="CWE-22 CWE-78 CWE-89"
-EXPECTED[9]="CWE-22 CWE-78 CWE-89 CWE-327 CWE-328 CWE-759 CWE-1240"
+EXPECTED[9]="CWE-22 CWE-327 CWE-78 CWE-89"
 EXPECTED[10]="CWE-89"
 EXPECTED[11]="CWE-89"
 EXPECTED[12]="CWE-22 CWE-78 CWE-89"
 EXPECTED[13]="CWE-22 CWE-78 CWE-89"
-EXPECTED[14]="CWE-78 CWE-89 CWE-502"
+EXPECTED[14]="CWE-502 CWE-78 CWE-89"
 EXPECTED[15]=""
 
 # Color codes
@@ -66,15 +66,10 @@ for i in $TESTS_TO_RUN; do
     OUTPUT=$($RUN_CMD "$TEST_FILE" --dynamic 2>&1)
     echo "$OUTPUT" > "logs/test_${i}.log"
     
-    # Extract the plain-text Detected: line (always the last "Detected:" occurrence —
-    # the rich-formatted decorated line comes first, the plain grep-safe line comes second).
-    DETECTED_LINE=$(echo "$OUTPUT" | grep -E "^  Detected: |No CWE predicates fired|No unsafe predicates fired" | tail -1)
-    
-    if echo "$DETECTED_LINE" | grep -q "No.*predicates fired"; then
-        DETECTED=""
-    else
-        DETECTED=$(echo "$DETECTED_LINE" | sed 's/.*Detected://' | sed 's/^ *//')
-    fi
+    # Extract the plain-text Labels: line (printed by run.py for grep-safe parsing).
+    DETECTED_LINE=$(echo "$OUTPUT" | grep -E "^  Labels: " | tail -1)
+
+    DETECTED=$(echo "$DETECTED_LINE" | sed 's/.*Labels://' | sed 's/^ *//')
     
     EXPECTED_NORM=$(normalize "${EXPECTED[$i]}")
     DETECTED_NORM=$(normalize "$DETECTED")

@@ -24,8 +24,13 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 from typing import Dict, List
+
+# Allow imports from repo root when this module is loaded directly.
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+from labeling.cwe_aliases import normalize as _normalize_cwe
 
 CWE_ID_RE = re.compile(r"CWE-(\d+)", re.IGNORECASE)
 
@@ -87,7 +92,7 @@ def _parse_semgrep_output(raw_output: str, id_map: Dict[str, str]) -> Dict[str, 
 
         for cwe_id in cwe_ids:
             by_snippet[sid].append({
-                "cwe":        cwe_id,
+                "cwe":        _normalize_cwe(cwe_id),
                 "rule_id":    r.get("check_id", ""),
                 "line_start": r["start"]["line"],
                 "line_end":   r["end"]["line"],

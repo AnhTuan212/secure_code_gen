@@ -3,22 +3,18 @@ pipeline/full.py — V2 labeling pipeline entry point.
 
 `analyze_snippet(source, language, populate_dynamic, specs_dir)`
 
-Layers:
-  1. Static AST analysis — calls analyze_snippet_static() to get
-     C-field snapshots (same as V1).
-  2. Shadow taint propagation — runs TaintPropagator over the AST and
-     merges TField into each snapshot.
-  3. Dynamic V/L capture (optional, requires populate_dynamic=True) —
-     runs the snippet under sys.settrace + lifecycle hooks and merges
-     VField and LField into snapshots.
-  4. Predicate evaluation — re-evaluates taint-flow predicates using the
-     populated T field, then corrects snippet-level labels.
+Stages:
+  1. Semgrep (Layer 0) — static pattern detection → semgrep_candidates
+  2. Static AST analysis (Layer 1) — C-field snapshots via analyze_snippet_static()
+  3. Shadow taint propagation (Layer 2) — TaintPropagator → snap.T
+  4. Dynamic V/L capture (Layer 3, optional) — sys.settrace → snap.V, snap.L
+  5. Merge + Label (Layer 4) — merger.merge() produces authoritative snippet_labels
 
-Returns a AnalysisResult that extends the V1 result with populated
-V/T/L fields.
+Returns an AnalysisResult with a single authoritative snippet_labels dict.
 
 Reading guide — start here, then follow imports:
   analyze_snippet()              ← top-level entry point (this file)
+  pipeline.merger.merge()        ← 3-pass merge (Semgrep → taint → lifecycle)
   analyze_snippet_static()       ← pipeline/static.py (V1 C-field)
   TaintPropagator.visit()        ← taint/propagator.py (taint flow)
   StateCollector.make_trace_callback() ← dynamic/tracer.py (runtime capture)
@@ -31,7 +27,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List, Optional
 
-from labeling.verifier_registry import get_chain
+from pipeline.merger import merge as _merger_merge
 
 # V1 static analysis
 from pipeline.static import (
@@ -49,22 +45,6 @@ from taint.specs import load_taint_specs
 
 # Dynamic instrumentation
 from dynamic import list_defined_functions, run_dynamic_analysis
-
-# ---------------------------------------------------------------------------
-# CWE → predicate-ID mapping for taint-flow predicates
-# These predicates cannot fire from static C-field alone; they need T.sinks_reached.
-# ---------------------------------------------------------------------------
-_CWE_TO_PRED: Dict[str, str] = {
-    "CWE-89":  "P_89",
-    "CWE-22":  "P_22",
-    "CWE-78":  "P_78",
-    "CWE-94":  "P_94",
-    "CWE-502": "P_502",
-    "CWE-918": "P_918",
-    "CWE-611": "P_611",
-    "CWE-79":  "P_79",
-    "CWE-676": "P_676",   # os.exec* sinks defined in taint_specs.yaml
-}
 
 # Taint kinds that represent actual untrusted external input.
 # Bare 'param' taint is intentionally excluded — function parameters that
@@ -93,22 +73,6 @@ _EXTERNAL_INPUT_KINDS: frozenset = frozenset({
     "cli_arg",    "env_var",   "stdin",
 })
 
-# Predicates where static pattern-matching alone is insufficient evidence —
-# they MUST have T.sinks_reached support to fire at snippet level.
-#
-# P_22  (path traversal):  USER_CONTROLLED_VAR_RE matches many benign variable
-#        names — without taint evidence these are false positives.
-# P_78  (command injection): os.system / subprocess can be called safely with
-#        literal commands — taint confirms user data reaches the shell.
-# P_94  (code injection):    eval/exec can be called with literal expressions —
-#        taint confirms user data reaches the code evaluator.
-# P_502 (deserialization):   deserializers can be called with hardcoded data —
-#        taint confirms untrusted bytes/stream are being deserialized.
-# P_676 (dangerous function): os.exec* can be called with literal paths —
-#        taint confirms user data reaches the process-replacement call.
-_TAINT_REQUIRED_PREDS: frozenset = frozenset({
-    "P_22", "P_78", "P_94", "P_502", "P_676",
-})
 
 
 # ---------------------------------------------------------------------------
@@ -127,18 +91,14 @@ class AnalysisResult:
     taint_sink_hits: List[Dict]       # raw sink hit records from TaintPropagator
     dynamic_ran: bool                 # True if sys.settrace execution succeeded
     warnings: List[str] = field(default_factory=list)
-    # Layer 4c: snippet-level labels from Semgrep + verifier chain {cwe: 1}
-    verified_snippet_labels: Dict[str, int] = field(default_factory=dict)
+    # Authoritative CWE labels from merger (Semgrep + taint + lifecycle) {cwe: 1}
+    snippet_labels: Dict[str, int] = field(default_factory=dict)
 
     # --- convenience pass-throughs ---
 
     @property
     def snapshots(self) -> List[Snapshot]:
         return self.v1.snapshots
-
-    @property
-    def snippet_labels(self) -> Dict[str, int]:
-        return self.v1.snippet_labels
 
     @property
     def snippet(self):
@@ -183,7 +143,7 @@ def analyze_snippet(
     warnings: List[str] = []
     dynamic_ran = False
 
-    # ── Layer 1: V1 static analysis (C-field + static predicates) ─────────
+    # ── Layer 1: V1 static analysis (C-field) ────────────────────────────
     v1_result = analyze_snippet_static(source, language)
 
     if language != "python":
@@ -242,31 +202,18 @@ def analyze_snippet(
     for snap in v1_result.snapshots:
         snap.semgrep_candidates.extend(lifecycle_candidates)
 
-    # ── Layer 4: Re-evaluate taint-flow predicate labels per snapshot ──────
-    # The V1 static labels were computed before T was populated, so predicates
-    # like P_89 that check T.sinks_reached are stuck at 0. Re-run taint-flow
-    # predicates now so that e.g. cursor.execute gets P_89=1 in its per-line
-    # label dict.
-    _label_taint_sinks_per_snapshot(v1_result.snapshots)
-
-    # ── Layer 4b: Correct snippet-level labels using per-snapshot evidence ──
-    # Static predicates (e.g. SQLInjectionPredicate) can fire on raw keyword
-    # matches (e.g. SQL_KEYWORD_RE sees "update" in "encryptor.update(...)").
-    # After taint propagation we know which taint-flow predicates *actually*
-    # fired at the per-snapshot level. Override snippet_labels so the top-level
-    # CWE table can never show a taint-flow predicate that has zero per-snapshot
-    # support, eliminating false positives from overly broad static heuristics.
-    _correct_labels_from_taint_evidence(v1_result)
-
-    # ── Layer 4c (new): Verify Semgrep candidates against C/V/T/L state ────
-    verified_snippet_labels = verify_candidates(v1_result.snapshots, v1_result.snippet)
+    # ── Layer 4: Merge + Label ─────────────────────────────────────────────
+    # Pass 1: verify Semgrep candidates via verifier chains (T/V/L evidence)
+    # Pass 2: add taint-only CWEs from snap.T.sinks_reached
+    # Pass 3: add lifecycle CWEs from L-field candidates
+    snippet_labels = _merger_merge(v1_result.snapshots, v1_result.snippet)
 
     return AnalysisResult(
         v1=v1_result,
         taint_sink_hits=propagator.sink_hits if propagator else [],
         dynamic_ran=dynamic_ran,
         warnings=warnings,
-        verified_snippet_labels=verified_snippet_labels,
+        snippet_labels=snippet_labels,
     )
 
 
@@ -441,84 +388,7 @@ def _apply_stub_call_sites(
 
 
 # ---------------------------------------------------------------------------
-# Label correction helpers (Layer 4)
-# ---------------------------------------------------------------------------
-
-def _label_taint_sinks_per_snapshot(snapshots: List[Snapshot]) -> None:
-    """
-    After T-field merge, update snap.labels for every taint-flow predicate.
-
-    The V1 static labels were computed before T was populated, so predicates
-    like P_89 that check T.sinks_reached are stuck at 0. This pass fires
-    them correctly at the per-snapshot level.
-    """
-    for snap in snapshots:
-        t = snap.T
-        if t is None or not getattr(t, "populated", False):
-            continue
-        for (sink_fn, cwe, _line) in t.sinks_reached:
-            pred_id = _CWE_TO_PRED.get(cwe)
-            if pred_id:
-                snap.labels[pred_id] = 1
-
-
-def _correct_labels_from_taint_evidence(v1_result: "InstrumentationResult") -> None:
-    """
-    Override snippet-level labels for taint-flow predicates using per-snapshot
-    ground truth.
-
-    Static predicates (e.g. SQLInjectionPredicate) match raw keywords and can
-    fire on safe code — for example, SQL_KEYWORD_RE (case-insensitive) sees
-    "update" inside "encryptor.update(plaintext)" and falsely fires P_89.
-
-    After taint propagation has populated snap.T and _label_taint_sinks_per_snapshot
-    has updated per-snapshot labels, we know exactly which taint-flow predicates
-    have real evidence.  This function:
-      1. Collects every predicate_id that fires in at least one snapshot (via
-         snap.labels — set by static predicates and _label_taint_sinks_per_snapshot).
-      2. Separately collects predicate IDs with T.sinks_reached evidence.
-      3. For each taint-flow predicate (those listed in _CWE_TO_PRED):
-         - If it's in _TAINT_REQUIRED_PREDS: only set to 1 when T.sinks_reached
-           evidence exists — static pattern matching alone is insufficient.
-           (P_22: USER_CONTROLLED_VAR_RE matches many benign variable names.)
-         - Otherwise: set to 1 if fired in any snapshot (static OR taint),
-           zero out if no snapshot evidence.
-    Non-taint-flow predicates (crypto, RNG, etc.) are left unchanged.
-    """
-    # Collect predicate IDs that have per-snapshot evidence (static + taint).
-    fired_in_snapshot: set = set()
-    for snap in v1_result.snapshots:
-        for pid, val in snap.labels.items():
-            if val == 1:
-                fired_in_snapshot.add(pid)
-
-    # Collect predicate IDs with T.sinks_reached evidence specifically.
-    taint_sink_fired: set = set()
-    for snap in v1_result.snapshots:
-        t = snap.T
-        if t is None or not getattr(t, "populated", False):
-            continue
-        for (_sink_fn, cwe, _line) in t.sinks_reached:
-            pid = _CWE_TO_PRED.get(cwe)
-            if pid:
-                taint_sink_fired.add(pid)
-
-    # Taint-flow predicates managed by T.sinks_reached.
-    taint_pred_ids = set(_CWE_TO_PRED.values())
-
-    for pid in taint_pred_ids:
-        if pid in _TAINT_REQUIRED_PREDS:
-            # These predicates require taint evidence — static alone is noise.
-            v1_result.snippet_labels[pid] = 1 if pid in taint_sink_fired else 0
-        elif pid in fired_in_snapshot:
-            v1_result.snippet_labels[pid] = 1
-        else:
-            # Zero out even if the static heuristic fired — it was a false positive.
-            v1_result.snippet_labels[pid] = 0
-
-
-# ---------------------------------------------------------------------------
-# Layer 0 + Layer 4 (new): Semgrep scan → verifier confirmation
+# Layer 0 helpers: Semgrep candidate attachment + lifecycle generation
 # ---------------------------------------------------------------------------
 
 def _attach_semgrep_candidates(
@@ -577,21 +447,3 @@ def _generate_lifecycle_candidates(snapshots: List[Snapshot]) -> List[Dict]:
     return candidates
 
 
-def verify_candidates(
-    snapshots: List[Snapshot],
-    snippet,
-) -> Dict[str, int]:
-    """Layer 4 (new): run verifier chains on each Semgrep candidate per snapshot.
-
-    Returns a snippet-level dict {cwe: 1} for every CWE confirmed by at
-    least one snapshot, and writes snap.verified_labels on each snapshot.
-    """
-    snippet_verified: Dict[str, int] = {}
-    for snap in snapshots:
-        for candidate in snap.semgrep_candidates:
-            cwe = candidate.get("cwe", "")
-            chain = get_chain(cwe)
-            if all(v.verify(snap, candidate, snippet) for v in chain):
-                snap.verified_labels[cwe] = 1
-                snippet_verified[cwe] = 1
-    return snippet_verified

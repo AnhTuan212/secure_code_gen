@@ -2,9 +2,8 @@
 run.py — ExecSAE CLI entry point.
 
 Usage:
-    python run.py [file.py]            # V1: static C-field + CWE labels
-    python run.py [file.py] --dynamic  # V2: adds taint + runtime execution
-    python run.py --show-safe          # also show predicates that didn't fire
+    python run.py [file.py]            # V1: static C-field only
+    python run.py [file.py] --dynamic  # V2: adds taint + runtime + Semgrep labels
 
 The display logic lives here; the analysis logic lives in pipeline/.
 """
@@ -21,7 +20,6 @@ from rich.panel import Panel
 from rich.table import Table
 from rich.text import Text
 
-from labeling import DEFAULT_REGISTRY
 from pipeline.static import analyze_snippet_static
 
 console = Console()
@@ -72,22 +70,6 @@ def _render_tags(tags: Set[str]) -> Text:
     return txt
 
 
-def _render_labels(labels: Dict[str, int]) -> Text:
-    """Show 'predicate_id (CWE-xxx)' for every fired predicate."""
-    unsafe = {k: v for k, v in labels.items() if v == 1}
-    if not unsafe:
-        return Text("")
-    txt = Text()
-    for i, pred_id in enumerate(sorted(unsafe)):
-        if i:
-            txt.append("  ")
-        meta = DEFAULT_REGISTRY.metadata(pred_id)
-        cwe = meta["cwe"] if meta else ""
-        badge = f"{pred_id} ({cwe})" if cwe else pred_id
-        txt.append(badge, style="bold red")
-    return txt
-
-
 # ---------------------------------------------------------------------------
 # Main display function
 # ---------------------------------------------------------------------------
@@ -101,8 +83,8 @@ def display(
     """
     Run analysis and print the full report.
 
-    dynamic=False → V1 static only (default).
-    dynamic=True  → V2: static + taint propagation + sys.settrace execution.
+    dynamic=False → V1 static only (C-field; no labels).
+    dynamic=True  → V2: Semgrep + taint + dynamic → authoritative Labels.
     """
     v2_result = None
     if dynamic:
@@ -121,11 +103,11 @@ def display(
 
     # ── Header ────────────────────────────────────────────────────────
     console.print()
-    console.rule("[bold white]ExecSAE · Static Analysis[/]", style="bold blue")
+    console.rule("[bold white]ExecSAE · Analysis[/]", style="bold blue")
     console.print(
         f"  language=[cyan]{language}[/]   "
         f"program_points=[cyan]{len(result.snapshots)}[/]   "
-        f"predicates=[cyan]{len(result.snippet_labels)}[/]",
+        f"mode=[cyan]{'dynamic' if dynamic else 'static'}[/]",
         highlight=False,
     )
     if result.metadata.get("warnings"):
@@ -133,68 +115,29 @@ def display(
             console.print(f"  [yellow]⚠  {w}[/]")
     console.print()
 
-    # ── Static CWE labels (snippet level) ─────────────────────────────
-    console.rule("[bold]STATIC CWE LABELS[/]", style="dim")
-    console.print()
-
-    cwe_tbl = Table(box=box.ROUNDED, show_header=True,
-                    header_style="bold", padding=(0, 1))
-    cwe_tbl.add_column("",          width=2)
-    cwe_tbl.add_column("ID",        style="bold dim", no_wrap=True)
-    cwe_tbl.add_column("CWE",       no_wrap=True)
-    cwe_tbl.add_column("Description")
-    cwe_tbl.add_column("THEA %",    justify="right", style="dim", no_wrap=True)
-    cwe_tbl.add_column("Label",     no_wrap=True)
-
-    meta = DEFAULT_REGISTRY.evaluate_with_metadata(result.snippet)
-    # When V2 ran, taint-flow predicates were corrected against per-snapshot
-    # evidence in _correct_labels_from_taint_evidence().  Override the static
-    # predicate labels with the taint-aware snippet_labels so the top table
-    # never shows a CWE that has no per-snapshot support.
-    if dynamic:
-        for r in meta:
-            r["label"] = result.snippet_labels.get(r["predicate_id"], r["label"])
-
-    shown = 0
-    for r in meta:
-        unsafe = r["label"] == 1
-        if not unsafe and not show_safe_cwes:
-            continue
-        shown += 1
-        icon   = Text("⚠", style="bold red")   if unsafe else Text("✓", style="dim green")
-        result_ = Text("UNSAFE", style="bold red") if unsafe else Text("safe", style="dim green")
-        thea   = f"{r['thea_score_pct']:.1f}%" if r["thea_score_pct"] is not None else "—"
-        cwe_tbl.add_row(icon, r["predicate_id"], r["cwe"], r["description"], thea, result_)
-
-    if shown == 0:
-        console.print("  [dim green]✓  No unsafe predicates fired.[/]")
-    else:
-        console.print(cwe_tbl)
-
-    # ── Verified CWE labels (Semgrep + ExecSAE verifier chains) ──────
+    # ── CWE labels (Semgrep + taint + lifecycle) ───────────────────────
     if v2_result is not None:
+        console.rule("[bold]CWE LABELS  (Semgrep + Taint + Lifecycle)[/]", style="dim blue")
         console.print()
-        console.rule("[bold]VERIFIED CWE LABELS  (Semgrep + ExecSAE)[/]", style="dim blue")
-        console.print()
-        verified = v2_result.verified_snippet_labels
-        if verified:
-            vtbl = Table(box=box.ROUNDED, show_header=True,
+        labels = v2_result.snippet_labels
+        if labels:
+            ltbl = Table(box=box.ROUNDED, show_header=True,
                          header_style="bold", padding=(0, 1))
-            vtbl.add_column("",   width=2)
-            vtbl.add_column("CWE", no_wrap=True)
-            vtbl.add_column("Verdict", no_wrap=True)
-            for cwe in sorted(verified):
-                vtbl.add_row(
+            ltbl.add_column("",    width=2)
+            ltbl.add_column("CWE", no_wrap=True)
+            ltbl.add_column("Verdict", no_wrap=True)
+            for cwe in sorted(labels):
+                ltbl.add_row(
                     Text("⚠", style="bold red"),
                     cwe,
-                    Text("CONFIRMED", style="bold red"),
+                    Text("DETECTED", style="bold red"),
                 )
-            console.print(vtbl)
+            console.print(ltbl)
         else:
-            console.print("  [dim green]✓  No Semgrep candidates confirmed.[/]")
+            console.print("  [dim green]✓  No CWEs detected.[/]")
+        console.print()
 
     # ── Per-program-point snapshots ────────────────────────────────────
-    console.print()
     has_dynamic = any(
         getattr(s.V, "populated", False) or
         getattr(s.T, "populated", False) or
@@ -209,10 +152,8 @@ def display(
         console.print("  [dim](no program points extracted)[/]")
     else:
         for snap in result.snapshots:
-            pp       = snap.program_point
-            c        = snap.C
-            lbl_text = _render_labels(snap.labels)
-            has_lbl  = any(v == 1 for v in snap.labels.values())
+            pp = snap.program_point
+            c  = snap.C
 
             kind_color = "bold cyan" if pp.kind == "FunctionDef" else "bold white"
             title = Text.assemble(
@@ -269,40 +210,36 @@ def display(
                 )
             else:
                 body.append("∅  (V2)", style="dim")
-            if has_lbl:
-                body.append("\n")
-                body.append("   labels:        ", style="bold")
-                body.append(lbl_text)
-            if snap.verified_labels:
-                body.append("\n")
-                body.append("   verified:      ", style="bold blue")
-                body.append(
-                    "  ".join(sorted(snap.verified_labels.keys())),
-                    style="bold blue",
-                )
 
-            border = "red" if has_lbl else ("yellow" if c.tags else "dim")
+            # Show Semgrep candidates at this line (for debugging/tracing)
+            if snap.semgrep_candidates:
+                cwe_list = "  ".join(
+                    c["cwe"] for c in snap.semgrep_candidates
+                    if not c.get("rule_id", "").startswith("execsae.lifecycle")
+                )
+                if cwe_list:
+                    body.append("\n")
+                    body.append("   semgrep:       ", style="bold blue")
+                    body.append(cwe_list, style="blue")
+
+            border = "yellow" if c.tags else "dim"
             console.print(Panel(body, title=title, title_align="left",
                                 border_style=border, padding=(0, 1)))
 
     # ── Summary ───────────────────────────────────────────────────────
     console.print()
-    unsafe_meta = [r for r in meta if r["label"] == 1]
-    if unsafe_meta:
-        rich_parts = "  ".join(f"[bold red]{r['cwe']}[/]" for r in unsafe_meta)
-        console.print(f"  [bold]Detected:[/]  {rich_parts}")
-        # Plain-text summary on a single line — used by test runners that grep
-        # for "Detected:" and must not be broken by rich's line-wrapping.
-        cwe_plain = "  ".join(r["cwe"] for r in unsafe_meta)
-        print(f"  Detected: {cwe_plain}", flush=True)
+    if v2_result is not None:
+        labels = v2_result.snippet_labels
+        if labels:
+            rich_parts = "  ".join(f"[bold red]{cwe}[/]" for cwe in sorted(labels))
+            console.print(f"  [bold]Labels:[/]  {rich_parts}")
+            # Plain-text summary — used by test runners that grep for "Labels:"
+            cwe_plain = "  ".join(sorted(labels))
+            print(f"  Labels: {cwe_plain}", flush=True)
+        else:
+            console.print("  [bold green]✓  No CWEs detected.[/]")
     else:
-        console.print("  [bold green]✓  No CWE predicates fired.[/]")
-
-    if v2_result is not None and v2_result.verified_snippet_labels:
-        verified_plain = "  ".join(sorted(v2_result.verified_snippet_labels))
-        console.print(f"  [bold blue]Verified:[/]  "
-                      + "  ".join(f"[blue]{c}[/]" for c in sorted(v2_result.verified_snippet_labels)))
-        print(f"  Verified: {verified_plain}", flush=True)
+        console.print("  [dim](run with --dynamic for CWE labels)[/]")
     console.print()
 
 
@@ -316,8 +253,8 @@ def main() -> None:
         prog="python run.py",
         description=(
             "ExecSAE instrumentation pipeline.  "
-            "V1 (default): static C-field + CWE labels.  "
-            "V2 (--dynamic): adds taint propagation + sys.settrace V/L fields."
+            "V1 (default): static C-field only.  "
+            "V2 (--dynamic): adds Semgrep detection + taint + sys.settrace V/L fields."
         ),
     )
     p.add_argument("file", nargs="?",
@@ -325,10 +262,10 @@ def main() -> None:
     p.add_argument("-l", "--language", default="python",
                    choices=["python", "c", "cpp"])
     p.add_argument("--show-safe", action="store_true",
-                   help="Also show predicates that did not fire.")
+                   help="(no-op; kept for backwards compatibility)")
     p.add_argument("--dynamic", action="store_true",
-                   help="Enable V2: run taint propagation + sys.settrace execution "
-                        "to populate V, T, L fields.")
+                   help="Enable V2: run Semgrep + taint propagation + sys.settrace execution "
+                        "to populate V, T, L fields and produce CWE labels.")
     args = p.parse_args()
 
     if args.file and args.file != "-":

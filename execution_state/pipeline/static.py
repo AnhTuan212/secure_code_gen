@@ -2,14 +2,14 @@
 pipeline/static.py — V1 static analysis pipeline.
 
 Stages:
-  Stage 1  PARSE        Build AST; extract calls, assignments, string literals.
-  Stage 2  C-FIELD      Walk each program point and build:
-                          C.stack          — enclosing FunctionDef names
-                          C.tags           — semantic tags from lookup table
-                          C.local_calls    — calls at this program point
-  Stage 4  PREDICATES   Evaluate each CWE predicate on each snapshot.
+  Stage 1  PARSE     Build AST; extract calls, assignments, string literals.
+  Stage 2  C-FIELD   Walk each program point and build:
+                       C.stack          — enclosing FunctionDef names
+                       C.tags           — semantic tags from lookup table
+                       C.local_calls    — calls at this program point
 
 (Stage 3 — dynamic V/L capture — lives in pipeline/full.py.)
+(Stage 4 — labeling — replaced by Semgrep + merger in pipeline/full.py.)
 
 Public API:
     from pipeline.static import analyze_snippet_static, InstrumentationResult
@@ -26,8 +26,8 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Set
 
-from labeling import DEFAULT_REGISTRY, parse_snippet
-from labeling.snippet import Assignment, FunctionCall, Snippet
+from labeling import parse_snippet
+from labeling.snippet import Snippet
 
 
 # ---------------------------------------------------------------------------
@@ -291,61 +291,6 @@ def _ast_call_to_name(
     return name
 
 
-def _call_to_mini_snippet(call_node: ast.Call, name: str) -> Snippet:
-    """Build a single-call Snippet so predicates can be run on this call site."""
-    args: List[str] = []
-    string_args: List[str] = []
-    for arg in call_node.args:
-        try:
-            args.append(ast.unparse(arg))
-        except Exception:
-            args.append("<arg>")
-        if isinstance(arg, ast.Constant) and isinstance(arg.value, str):
-            string_args.append(arg.value)
-    kw: Dict[str, str] = {}
-    for k in call_node.keywords:
-        if k.arg:
-            try:
-                kw[k.arg] = ast.unparse(k.value)
-            except Exception:
-                kw[k.arg] = "<value>"
-    fc = FunctionCall(
-        name=name, args=args, string_args=string_args,
-        keyword_args=kw, line_no=call_node.lineno,
-    )
-    return Snippet(
-        source=name,
-        language="python",
-        calls=[fc],
-        assignments=[],
-        call_names=frozenset({name}),
-        string_literals=string_args,
-        raw_text_lower=name.lower(),
-    )
-
-
-def _assign_to_mini_snippet(
-    target_name: str, str_value: str, line_no: int,
-) -> Snippet:
-    """Build a single-assignment Snippet for evaluating credential predicates."""
-    a = Assignment(
-        target=target_name,
-        value=repr(str_value),
-        is_string_literal=True,
-        string_value=str_value,
-        line_no=line_no,
-    )
-    return Snippet(
-        source=f'{target_name} = "{str_value}"',
-        language="python",
-        calls=[],
-        assignments=[a],
-        call_names=frozenset(),
-        string_literals=[str_value],
-        raw_text_lower=f"{target_name.lower()} = {str_value.lower()}",
-    )
-
-
 class _SnapshotExtractor(ast.NodeVisitor):
     """
     Walks a Python AST and emits one Snapshot per significant program point:
@@ -411,29 +356,8 @@ class _SnapshotExtractor(ast.NodeVisitor):
                 tags=_semantic_tags_for_names(list(self._stack) + [name]),
                 enclosing_function=self._stack[-1] if self._stack else None,
             )
-            pp     = ProgramPoint(node.lineno, node.col_offset, "Call", name)
-            mini   = _call_to_mini_snippet(node, name)
-            labels = DEFAULT_REGISTRY.evaluate(mini)
-            self.snapshots.append(Snapshot(program_point=pp, C=c, labels=labels))
-        self.generic_visit(node)
-
-    def visit_Assign(self, node: ast.Assign) -> None:
-        if isinstance(node.value, ast.Constant) and isinstance(node.value.value, str):
-            for target in node.targets:
-                if isinstance(target, ast.Name):
-                    mini   = _assign_to_mini_snippet(
-                        target.id, node.value.value, node.lineno,
-                    )
-                    labels = DEFAULT_REGISTRY.evaluate(mini)
-                    if any(v == 1 for v in labels.values()):
-                        c = CField(
-                            stack=list(self._stack),
-                            local_calls=[],
-                            tags=_semantic_tags_for_names(list(self._stack)),
-                            enclosing_function=self._stack[-1] if self._stack else None,
-                        )
-                        pp = ProgramPoint(node.lineno, node.col_offset, "Assign", target.id)
-                        self.snapshots.append(Snapshot(pp, c, labels=labels))
+            pp = ProgramPoint(node.lineno, node.col_offset, "Call", name)
+            self.snapshots.append(Snapshot(program_point=pp, C=c, labels={}))
         self.generic_visit(node)
 
 
@@ -446,15 +370,15 @@ def analyze_snippet_static(
     language: str = "python",
 ) -> InstrumentationResult:
     """
-    V1 static analysis: Stages 1, 2, 4.
+    V1 static analysis: Stages 1 + 2 (C-field extraction).
 
     Returns InstrumentationResult with:
-      - snippet          — parsed Snippet (Stage 1)
-      - snapshots        — per-program-point Snapshots with C field + labels
-      - snippet_labels   — snippet-level union of all labels
+      - snippet       — parsed Snippet (Stage 1); passed to verifiers in merger
+      - snapshots     — per-program-point Snapshots with C field (labels={})
+      - snippet_labels — always {} here; set by merger in pipeline/full.py
       - metadata
 
-    V, T, L are None on every Snapshot — populated by V2 in pipeline/full.py.
+    V, T, L are None on every Snapshot — populated by pipeline/full.py.
     """
     # Stage 1: parse
     snippet = parse_snippet(source, language)
@@ -517,8 +441,8 @@ def analyze_snippet_static(
     deduped.sort(key=lambda s: (s.program_point.line_no, s.program_point.col_offset))
     snapshots = deduped
 
-    # Snippet-level labels (whole snippet, used as fallback + summary)
-    snippet_labels = DEFAULT_REGISTRY.evaluate(snippet)
+    # Snippet-level labels are produced by merger in pipeline/full.py (Semgrep + taint + lifecycle)
+    snippet_labels: Dict[str, int] = {}
 
     return InstrumentationResult(
         snippet=snippet,
