@@ -905,47 +905,158 @@ pipeline/full.py :: _correct_labels_from_taint_evidence(v1_result)   [line 441]
 
 ---
 
+# LAYER 0 — Semgrep Scan
+
+```
+pipeline/full.py :: analyze_snippet()   [after Layer 4b]
+  from semgrep.scanner import scan_file
+  semgrep_candidates = scan_file(source)   [semgrep/scanner.py line 127]
+
+  scan_file():
+    scan_dir = tempfile.mkdtemp()
+    write source → scan_dir/snippet.py
+    cmd = ["semgrep", "scan", "--json", "--quiet", "--no-git-ignore",
+           "--disable-version-check", "--metrics=off",
+           "--config", "p/python",
+           "--config", "p/security-audit",
+           "--config", "rules/execsae_custom.yaml",
+           scan_dir]
+    raw = subprocess.run(cmd, ...).stdout
+    return _parse_semgrep_output(raw, {"snippet.py": "snippet"}).get("snippet", [])
+```
+
+For test5.py, Semgrep does NOT detect CWE-22/78/89 because there are no
+dangerous sinks with tainted arguments at the static source level.
+It also cannot detect runtime lock leaks (CWE-667) from source patterns alone.
+
+```
+semgrep_candidates = []   (empty for test5.py)
+```
+
+**Lifecycle candidates** bypass Semgrep for CWE-401/667:
+
+```
+pipeline/full.py :: _generate_lifecycle_candidates(snapshots)
+
+  For each snap in snapshots:
+    l = snap.L
+    if l is None or not l.populated: continue
+    ln = snap.program_point.line_no
+
+    l.open_files = set()        → empty → NO CWE-401 candidate
+    l.held_locks = {"id1"}      → non-empty → CWE-667 candidate at this line
+
+    candidates.append({
+        "cwe": "CWE-667",
+        "rule_id": "execsae.lifecycle.lock-leak",
+        "line_start": ln, "line_end": ln,
+        "severity": "WARNING",
+        "metavars": {},
+        "message": "Lock acquired but never released.",
+    })
+
+  Result: one CWE-667 candidate per snapshot that has held_locks > 0.
+  Since all snapshots share the same LField, ALL snapshots get a CWE-667 candidate.
+```
+
+**Attach to snapshots:**
+
+```
+pipeline/full.py :: _attach_semgrep_candidates(snapshots, semgrep_candidates=[])
+  by_line = {}   (empty — no Semgrep findings)
+  for snap in snapshots:
+    snap.semgrep_candidates = []   (from Semgrep)
+
+for snap in snapshots:
+    snap.semgrep_candidates.extend(lifecycle_candidates)
+    → snap.semgrep_candidates = [{"cwe":"CWE-667", ...}]   for all snapshots
+```
+
+---
+
+# LAYER 4c — Verifier Confirmation
+
+```
+pipeline/full.py :: verify_candidates(snapshots, snippet)
+
+  snippet_verified = {}
+
+  For each snap in snapshots:
+    for candidate in snap.semgrep_candidates:   ← [{"cwe":"CWE-667", ...}]
+      cwe = "CWE-667"
+      chain = get_chain("CWE-667")   → [LockLeakVerifier()]
+
+      LockLeakVerifier.verify(snap, candidate, snippet):
+        l = snap.L
+        if l is None or not l.populated: return False
+        return len(l.held_locks) > 0
+        → l.populated = True
+        → len({"id1"}) = 1 > 0
+        → True
+
+      all([True]) → True  ← candidate confirmed!
+      snap.verified_labels["CWE-667"] = 1
+      snippet_verified["CWE-667"] = 1
+
+  return {"CWE-667": 1}
+```
+
+```
+result = AnalysisResult(
+    v1=v1_result,
+    taint_sink_hits=[],
+    dynamic_ran=True,
+    warnings=[],
+    verified_snippet_labels={"CWE-667": 1},
+)
+```
+
+---
+
 # OUTPUT RENDERING
 
 ```
-run.py :: display()   [line 152]
+run.py :: display()
 
-  Top table — STATIC CWE LABELS:
+  Top table — STATIC CWE LABELS (old predicate system):
     meta = DEFAULT_REGISTRY.evaluate_with_metadata(result.snippet)
     for r in meta: r["label"] = result.snippet_labels.get(r["predicate_id"])
     all labels = 0 → "✓  No unsafe predicates fired."
 
+  Middle table — VERIFIED CWE LABELS (Semgrep + ExecSAE):
+    verified = v2_result.verified_snippet_labels = {"CWE-667": 1}
+    → prints table row: ⚠  CWE-667  CONFIRMED
+
   Per-snapshot panels:
-    for snap in result.snapshots (18 snapshots, sorted by line_no):
+    for snap in result.snapshots:
 
       Line 18 FunctionDef:leak_file_handle
         C.stack="leak_file_handle"  C.tags=∅
         V: snap.V is None → "∅  (V2)"
         T: snap.T.populated=False → "∅  (V2)"
-        L: snap.L.populated=True → f"open_files={len({})}  held_locks={len({'id1'})}"
-                                  → "open_files=0  held_locks=1"
-        labels: none fired → no labels line
+        L: "open_files=0  held_locks=1"
+        labels:   (none from old predicates)
+        verified: CWE-667   ← from snap.verified_labels
 
       Line 20 Call:open
         C.stack="leak_file_handle"  C.tags={"filesystem_sink"}
-        V: snap.V.populated=True  → "filename=5"
-        T: snap.T.populated=True  → "tainted={filename, f}  sink_hits=0"
-           (f was tainted at line 20 by propagator before exception)
-           Wait — f assignment happens AT line 20 (before exception in _TrackedFile).
-           Actually f is not yet set when tracer fires at line 20 (f= hasn't executed).
-           The propagator (static) marks f as tainted, but the runtime tracer
-           captures BEFORE the line executes, so only "filename" is in locals.
-           T comes from taint propagator (static), V comes from tracer (runtime).
-           So T.tainted may show f even though V doesn't.
+        V: "filename=5"
+        T: "tainted={filename, f}  sink_hits=0"
+           (T comes from taint propagator (static); V comes from runtime tracer.
+            sys.settrace fires BEFORE the line executes, so only vars assigned
+            on PREVIOUS lines appear in V. f is assigned AT line 20 → not in V yet.)
         L: "open_files=0  held_locks=1"
+        verified: CWE-667
 
       Line 34 Call:threading.Lock
         V: "shared_state={'key': 'value'}"
         T: "tainted={shared_state}  sink_hits=0"
         L: "open_files=0  held_locks=1"
+        verified: CWE-667
 
   Summary:
-    unsafe_meta = []  → "✓  No CWE predicates fired."
+    old predicates: "✓  No CWE predicates fired."
+    new verifiers:  "Verified: CWE-667"
 ```
 
 ---
@@ -957,18 +1068,16 @@ run.py :: display()   [line 152]
 | **C** | Populated on all snapshots | Static AST walk always runs |
 | **V** | Populated on Call snapshots only | `_apply_value_fields` uses exact line match; FunctionDef at `def` line never executed |
 | **T** | Tainted vars visible, sinks_reached=∅ | `param` taint blocked by untrusted-source filter; no cli_arg/http_param sources in test5 |
-| **L** | Same global state on all snapshots | Single `LField` object stamped on all 18 snapshots after full execution |
+| **L** | Same global state on all snapshots | Single `LField` stamped on all snapshots after full execution |
+| **semgrep_candidates** | `[{"cwe":"CWE-667"}]` on all snaps | Lifecycle candidates injected by `_generate_lifecycle_candidates()` |
+| **verified_labels** | `{"CWE-667": 1}` on all snaps | `LockLeakVerifier` confirmed `held_locks=1` |
 
-## Why no predicates fire
+## Old vs new label system — test5.py
 
-| Predicate | Why not fired |
-|-----------|--------------|
-| P_401 (resource leak) | No L-field predicate evaluation pass exists yet |
-| P_667 (improper locking) | No L-field predicate evaluation pass exists yet |
-| P_772 (missing release) | No L-field predicate evaluation pass exists yet |
-| P_22 | `open(filename)` — `filename` is `param`-tainted only; no untrusted source in snippet |
+| CWE | Old predicates (`snippet_labels`) | New verifiers (`verified_snippet_labels`) | Correct? |
+|-----|-----------------------------------|-------------------------------------------|---------|
+| CWE-401 (resource leak) | 0 (no predicate) | 0 (open_files=0 at end-state) | ✓ (all open() calls failed with OSError) |
+| CWE-667 (improper locking) | 0 (no predicate) | **1 (confirmed)** | ✓ `leak_lock()` acquires lock but never releases |
+| CWE-22 | 0 (no taint source) | 0 (no taint source) | ✓ correct |
 
-The L-field correctly captures `held_locks=1` (from `leak_lock`) and `open_files=0`
-(all `open()` calls failed with OSError). The missing piece is **Layer 4d**:
-`_evaluate_l_field_predicates()` which would read `snap.L` and set
-`snap.labels["P_401"]=1` / `snap.labels["P_667"]=1` on the appropriate FunctionDef snapshots.
+**Key improvement:** CWE-667 is now correctly detected via the `_generate_lifecycle_candidates()` + `LockLeakVerifier` path. The old predicate system had no mechanism for detecting runtime lock leaks.

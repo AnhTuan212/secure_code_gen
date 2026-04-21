@@ -64,12 +64,16 @@ class CField:
 @dataclass
 class Snapshot:
     """One program point with its (V1) static state."""
-    program_point: ProgramPoint
-    C:             CField
-    V:             None = None    # deferred to V2
-    T:             None = None    # deferred to V2
-    L:             None = None    # deferred to V2
-    labels:        Dict[str, int] = field(default_factory=dict)
+    program_point:      ProgramPoint
+    C:                  CField
+    V:                  None = None    # deferred to V2
+    T:                  None = None    # deferred to V2
+    L:                  None = None    # deferred to V2
+    labels:             Dict[str, int] = field(default_factory=dict)
+    # Layer 0: Semgrep candidates for this line, attached by _attach_semgrep_candidates()
+    semgrep_candidates: List[Dict]     = field(default_factory=list)
+    # Layer 4: verified labels (Semgrep candidate confirmed by C/V/T/L state)
+    verified_labels:    Dict[str, int] = field(default_factory=dict)
 
 
 @dataclass

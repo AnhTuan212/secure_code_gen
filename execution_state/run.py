@@ -104,6 +104,7 @@ def display(
     dynamic=False → V1 static only (default).
     dynamic=True  → V2: static + taint propagation + sys.settrace execution.
     """
+    v2_result = None
     if dynamic:
         try:
             from pipeline.full import analyze_snippet
@@ -169,6 +170,28 @@ def display(
         console.print("  [dim green]✓  No unsafe predicates fired.[/]")
     else:
         console.print(cwe_tbl)
+
+    # ── Verified CWE labels (Semgrep + ExecSAE verifier chains) ──────
+    if v2_result is not None:
+        console.print()
+        console.rule("[bold]VERIFIED CWE LABELS  (Semgrep + ExecSAE)[/]", style="dim blue")
+        console.print()
+        verified = v2_result.verified_snippet_labels
+        if verified:
+            vtbl = Table(box=box.ROUNDED, show_header=True,
+                         header_style="bold", padding=(0, 1))
+            vtbl.add_column("",   width=2)
+            vtbl.add_column("CWE", no_wrap=True)
+            vtbl.add_column("Verdict", no_wrap=True)
+            for cwe in sorted(verified):
+                vtbl.add_row(
+                    Text("⚠", style="bold red"),
+                    cwe,
+                    Text("CONFIRMED", style="bold red"),
+                )
+            console.print(vtbl)
+        else:
+            console.print("  [dim green]✓  No Semgrep candidates confirmed.[/]")
 
     # ── Per-program-point snapshots ────────────────────────────────────
     console.print()
@@ -250,6 +273,13 @@ def display(
                 body.append("\n")
                 body.append("   labels:        ", style="bold")
                 body.append(lbl_text)
+            if snap.verified_labels:
+                body.append("\n")
+                body.append("   verified:      ", style="bold blue")
+                body.append(
+                    "  ".join(sorted(snap.verified_labels.keys())),
+                    style="bold blue",
+                )
 
             border = "red" if has_lbl else ("yellow" if c.tags else "dim")
             console.print(Panel(body, title=title, title_align="left",
@@ -267,6 +297,12 @@ def display(
         print(f"  Detected: {cwe_plain}", flush=True)
     else:
         console.print("  [bold green]✓  No CWE predicates fired.[/]")
+
+    if v2_result is not None and v2_result.verified_snippet_labels:
+        verified_plain = "  ".join(sorted(v2_result.verified_snippet_labels))
+        console.print(f"  [bold blue]Verified:[/]  "
+                      + "  ".join(f"[blue]{c}[/]" for c in sorted(v2_result.verified_snippet_labels)))
+        print(f"  Verified: {verified_plain}", flush=True)
     console.print()
 
 

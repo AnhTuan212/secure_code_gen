@@ -31,6 +31,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List, Optional
 
+from labeling.verifier_registry import get_chain
+
 # V1 static analysis
 from pipeline.static import (
     InstrumentationResult,
@@ -125,6 +127,8 @@ class AnalysisResult:
     taint_sink_hits: List[Dict]       # raw sink hit records from TaintPropagator
     dynamic_ran: bool                 # True if sys.settrace execution succeeded
     warnings: List[str] = field(default_factory=list)
+    # Layer 4c: snippet-level labels from Semgrep + verifier chain {cwe: 1}
+    verified_snippet_labels: Dict[str, int] = field(default_factory=dict)
 
     # --- convenience pass-throughs ---
 
@@ -222,6 +226,22 @@ def analyze_snippet(
         except Exception as exc:
             warnings.append(f"Dynamic instrumentation failed: {exc}")
 
+    # ── Layer 0: Semgrep scan (runs after dynamic so L/T/V are available) ────
+    semgrep_candidates: List[Dict] = []
+    if language == "python":
+        try:
+            from semgrep.scanner import scan_file as _semgrep_scan
+            semgrep_candidates = _semgrep_scan(source)
+        except Exception as exc:
+            warnings.append(f"Semgrep scan failed: {exc}")
+    _attach_semgrep_candidates(v1_result.snapshots, semgrep_candidates)
+
+    # L-field lifecycle candidates (CWE-401/667) bypass Semgrep — generated
+    # from runtime L-field state instead.
+    lifecycle_candidates = _generate_lifecycle_candidates(v1_result.snapshots)
+    for snap in v1_result.snapshots:
+        snap.semgrep_candidates.extend(lifecycle_candidates)
+
     # ── Layer 4: Re-evaluate taint-flow predicate labels per snapshot ──────
     # The V1 static labels were computed before T was populated, so predicates
     # like P_89 that check T.sinks_reached are stuck at 0. Re-run taint-flow
@@ -238,11 +258,15 @@ def analyze_snippet(
     # support, eliminating false positives from overly broad static heuristics.
     _correct_labels_from_taint_evidence(v1_result)
 
+    # ── Layer 4c (new): Verify Semgrep candidates against C/V/T/L state ────
+    verified_snippet_labels = verify_candidates(v1_result.snapshots, v1_result.snippet)
+
     return AnalysisResult(
         v1=v1_result,
         taint_sink_hits=propagator.sink_hits if propagator else [],
         dynamic_ran=dynamic_ran,
         warnings=warnings,
+        verified_snippet_labels=verified_snippet_labels,
     )
 
 
@@ -491,3 +515,83 @@ def _correct_labels_from_taint_evidence(v1_result: "InstrumentationResult") -> N
         else:
             # Zero out even if the static heuristic fired — it was a false positive.
             v1_result.snippet_labels[pid] = 0
+
+
+# ---------------------------------------------------------------------------
+# Layer 0 + Layer 4 (new): Semgrep scan → verifier confirmation
+# ---------------------------------------------------------------------------
+
+def _attach_semgrep_candidates(
+    snapshots: List[Snapshot],
+    semgrep_candidates: List[Dict],
+) -> None:
+    """Map Layer 0 Semgrep findings to snapshots whose line falls in [line_start, line_end]."""
+    by_line: Dict[int, List[Dict]] = {}
+    for candidate in semgrep_candidates:
+        for ln in range(candidate["line_start"], candidate["line_end"] + 1):
+            by_line.setdefault(ln, []).append(candidate)
+    for snap in snapshots:
+        snap.semgrep_candidates = by_line.get(snap.program_point.line_no, [])
+
+
+def _generate_lifecycle_candidates(snapshots: List[Snapshot]) -> List[Dict]:
+    """Generate CWE-401/667 candidates from L-field end-state (Semgrep can't detect this).
+
+    Scans all snapshots for an L field with populated open_files / held_locks
+    and emits one candidate per relevant snapshot line.
+    """
+    candidates: List[Dict] = []
+    seen_lines_401: set = set()
+    seen_lines_667: set = set()
+    for snap in snapshots:
+        l = snap.L
+        if l is None or not getattr(l, "populated", False):
+            continue
+        ln = snap.program_point.line_no
+        if l.open_files and ln not in seen_lines_401:
+            candidates.append({
+                "cwe": "CWE-401",
+                "rule_id": "execsae.lifecycle.resource-leak",
+                "line_start": ln,
+                "line_end": ln,
+                "col_start": 0,
+                "col_end": 0,
+                "severity": "WARNING",
+                "metavars": {},
+                "message": "Resource opened but never closed.",
+            })
+            seen_lines_401.add(ln)
+        if l.held_locks and ln not in seen_lines_667:
+            candidates.append({
+                "cwe": "CWE-667",
+                "rule_id": "execsae.lifecycle.lock-leak",
+                "line_start": ln,
+                "line_end": ln,
+                "col_start": 0,
+                "col_end": 0,
+                "severity": "WARNING",
+                "metavars": {},
+                "message": "Lock acquired but never released.",
+            })
+            seen_lines_667.add(ln)
+    return candidates
+
+
+def verify_candidates(
+    snapshots: List[Snapshot],
+    snippet,
+) -> Dict[str, int]:
+    """Layer 4 (new): run verifier chains on each Semgrep candidate per snapshot.
+
+    Returns a snippet-level dict {cwe: 1} for every CWE confirmed by at
+    least one snapshot, and writes snap.verified_labels on each snapshot.
+    """
+    snippet_verified: Dict[str, int] = {}
+    for snap in snapshots:
+        for candidate in snap.semgrep_candidates:
+            cwe = candidate.get("cwe", "")
+            chain = get_chain(cwe)
+            if all(v.verify(snap, candidate, snippet) for v in chain):
+                snap.verified_labels[cwe] = 1
+                snippet_verified[cwe] = 1
+    return snippet_verified

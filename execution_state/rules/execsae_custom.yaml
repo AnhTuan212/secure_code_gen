@@ -1,0 +1,72 @@
+rules:
+  # ── CWE-185: Incorrect Regular Expression ─────────────────────────────────
+  - id: execsae-cwe-185-catastrophic-regex
+    patterns:
+      - pattern: re.compile($PATTERN, ...)
+      - metavariable-regex:
+          metavariable: $PATTERN
+          regex: '.*(\.\*|\.\+).*(\.\*|\.\+).*|.*(\(\.\*\)|\(\.\+\)).*\1.*'
+    message: >
+      Potentially catastrophic regular expression — nested quantifiers may cause
+      exponential backtracking (ReDoS). CWE-185.
+    languages: [python]
+    severity: WARNING
+    metadata:
+      cwe: CWE-185
+
+  # ── CWE-290: Authentication Bypass ────────────────────────────────────────
+  - id: execsae-cwe-290-auth-returns-true
+    pattern: |
+      def $FUNC(...):
+          ...
+          return True
+    pattern-where-python: '"auth" in $FUNC or "login" in $FUNC or "verify" in $FUNC or "check" in $FUNC'
+    message: >
+      Authentication function unconditionally returns True — likely an auth bypass.
+      CWE-290.
+    languages: [python]
+    severity: ERROR
+    metadata:
+      cwe: CWE-290
+
+  - id: execsae-cwe-290-password-equals-empty
+    patterns:
+      - pattern-either:
+          - pattern: $PWD == ""
+          - pattern: $PWD == None
+      - metavariable-regex:
+          metavariable: $PWD
+          regex: '(?i).*(password|passwd|token|secret).*'
+    message: >
+      Password or token compared to empty string or None — authentication bypass.
+      CWE-290.
+    languages: [python]
+    severity: ERROR
+    metadata:
+      cwe: CWE-290
+
+  # ── CWE-807: Reliance on Untrusted Input in Security Decision ─────────────
+  - id: execsae-cwe-807-user-input-in-auth
+    patterns:
+      - pattern-either:
+          - pattern: |
+              $X = request.args.get(...)
+              ...
+              if $X:
+                  ...
+          - pattern: |
+              $X = request.form.get(...)
+              ...
+              if $X == ...:
+                  ...
+      - pattern-either:
+          - pattern: is_admin = ...
+          - pattern: is_authenticated = ...
+          - pattern: has_permission = ...
+    message: >
+      User-controlled HTTP input flows directly into a security decision
+      without sanitization. CWE-807.
+    languages: [python]
+    severity: WARNING
+    metadata:
+      cwe: CWE-807
