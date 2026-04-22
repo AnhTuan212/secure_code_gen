@@ -1,0 +1,36 @@
+Ground truth entries : 1230
+Test files matched   : 1230
+Batch size           : 300
+Workers              : 4
+
+  1230 files → 5 batch(es), 4 worker(s)
+
+  Batch 2/5 (files 301–600) — done (300 files, 72 findings)
+  Batch 1/5 (files 1–300) — done (300 files, 142 findings)
+  Batch 3/5 (files 601–900) — done (300 files, 81 findings)
+  Batch 4/5 (files 901–1200) — done (300 files, 65 findings)
+  Batch 5/5 (files 1201–1230) — done (30 files, 13 findings)
+
+Results saved to: semgrep_results.csv
+
+─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  OVERALL + PER-CATEGORY METRICS  (Semgrep-only)
+─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  OVERALL                 TP=  80  TN= 688  FP=  90  FN= 372  Acc=0.624  Prec=0.471  Rec=0.177  F1=0.257  FPR=0.116
+
+  cmdi                    TP=   7  TN=   0  FP=   7  FN=   6  Acc=0.350  Prec=0.500  Rec=0.538  F1=0.519  FPR=1.000
+  codeinj                 TP=  20  TN=   0  FP=  33  FN=   0  Acc=0.377  Prec=0.377  Rec=1.000  F1=0.548  FPR=1.000
+  deserialization         TP=  18  TN=  24  FP=  12  FN=   0  Acc=0.778  Prec=0.600  Rec=1.000  F1=0.750  FPR=0.333
+  hash                    TP=   0  TN=  80  FP=   0  FN=  71  Acc=0.530  Prec=0.000  Rec=0.000  F1=0.000  FPR=0.000
+  ldapi                   TP=   0  TN=  13  FP=   0  FN=  16  Acc=0.448  Prec=0.000  Rec=0.000  F1=0.000  FPR=0.000
+  pathtraver              TP=   2  TN= 101  FP=   2  FN=  63  Acc=0.613  Prec=0.500  Rec=0.031  F1=0.058  FPR=0.019
+  redirect                TP=   1  TN=  20  FP=   1  FN=  12  Acc=0.618  Prec=0.500  Rec=0.077  F1=0.133  FPR=0.048
+  securecookie            TP=  24  TN=   0  FP=  15  FN=   0  Acc=0.615  Prec=0.615  Rec=1.000  F1=0.762  FPR=1.000
+  sqli                    TP=   0  TN=  11  FP=   0  FN=   5  Acc=0.688  Prec=0.000  Rec=0.000  F1=0.000  FPR=0.000
+  trustbound              TP=   0  TN=  19  FP=   0  FN=  18  Acc=0.514  Prec=0.000  Rec=0.000  F1=0.000  FPR=0.000
+  weakrand                TP=   0  TN= 227  FP=   0  FN=  99  Acc=0.696  Prec=0.000  Rec=0.000  F1=0.000  FPR=0.000
+  xpathi                  TP=   0  TN= 135  FP=   0  FN=  51  Acc=0.726  Prec=0.000  Rec=0.000  F1=0.000  FPR=0.000
+  xss                     TP=   0  TN=  58  FP=   0  FN=  31  Acc=0.652  Prec=0.000  Rec=0.000  F1=0.000  FPR=0.000
+  xxe                     TP=   8  TN=   0  FP=  20  FN=   0  Acc=0.286  Prec=0.286  Rec=1.000  F1=0.444  FPR=1.000
+─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+

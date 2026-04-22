@@ -42,6 +42,7 @@ class TaintPropagator(ast.NodeVisitor):
         sources: List[Dict],
         sinks: List[Dict],
         sanitizers: List[Dict],
+        detectors=None,
     ) -> None:
         self.sources    = sources
         self.sinks      = sinks
@@ -51,6 +52,11 @@ class TaintPropagator(ast.NodeVisitor):
         self.sink_hits: List[Dict] = []
         # line_no → {var_name: TaintValue} (only tainted variables)
         self.taint_by_line: Dict[int, Dict[str, TaintValue]] = {}
+
+        if detectors is None:
+            from taint.special_sinks import all_detectors
+            detectors = all_detectors()
+        self.detectors = list(detectors)
 
     # ------------------------------------------------------------------ env
 
@@ -254,21 +260,49 @@ class TaintPropagator(ast.NodeVisitor):
         if node.args.kwarg:
             new_env.set(node.args.kwarg.arg, TaintValue(taints={param_kind}))
 
+        for d in self.detectors:
+            d.on_enter_function(node, self)
         self.env_stack.append(new_env)
         for stmt in node.body:
             self.visit(stmt)
         self.env_stack.pop()
+        for d in self.detectors:
+            d.on_exit_function(node, self)
 
     visit_AsyncFunctionDef = visit_FunctionDef
 
     def visit_Return(self, node: ast.Return) -> None:
         if node.value is not None:
-            self.eval_expr(node.value)
+            ret_taint = self.eval_expr(node.value)
+            for d in self.detectors:
+                hit = d.on_return(node, self, ret_taint)
+                if hit:
+                    self.sink_hits.append(hit)
         self._record_taint_at_line(node.lineno)
 
     def visit_Expr(self, node: ast.Expr) -> None:
         self.eval_expr(node.value)
         self._record_taint_at_line(node.lineno)
+
+    def _visit_branches(self, branches) -> None:
+        """Visit each branch starting from the current env state, then merge.
+
+        Over-approximate: a variable is tainted after a conditional if ANY
+        branch taints it.  Without this, `case _: x = 'clean'` would silently
+        clear taint assigned in earlier branches.
+        """
+        pre = dict(self.env.bindings)
+        merged = dict(pre)
+        for stmts in branches:
+            self.env.bindings = dict(pre)       # reset to pre-branch state
+            for stmt in stmts:
+                self.visit(stmt)
+            for name, val in self.env.bindings.items():
+                if name in merged:
+                    merged[name] = merged[name].merge(val)
+                else:
+                    merged[name] = val
+        self.env.bindings = merged
 
     def visit_If(self, node: ast.If) -> None:
         self.eval_expr(node.test)
@@ -313,6 +347,22 @@ class TaintPropagator(ast.NodeVisitor):
             self.visit(stmt)
         for stmt in getattr(node, "finalbody", []):
             self.visit(stmt)
+
+    def visit_Match(self, node) -> None:
+        # Python 3.10+ structural pattern matching.
+        # Over-approximate: all branches are considered reachable; taint from any
+        # branch is preserved via _visit_branches merge semantics.
+        self.eval_expr(node.subject)
+        branches = []
+        for case in node.cases:
+            branch = []
+            if case.guard is not None:
+                # Wrap guard eval as a synthetic Expr so _visit_branches can call visit()
+                branch.append(ast.Expr(value=case.guard))
+            branch.extend(case.body)
+            branches.append(branch)
+        self._visit_branches(branches)
+        self._record_taint_at_line(node.lineno)
 
     def visit_Import(self, _node) -> None:
         pass  # imports don't carry taint

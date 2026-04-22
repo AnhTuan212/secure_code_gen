@@ -25,7 +25,7 @@ from __future__ import annotations
 import ast
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Set
 
 from pipeline.merger import merge as _merger_merge
 
@@ -91,8 +91,11 @@ class AnalysisResult:
     taint_sink_hits: List[Dict]       # raw sink hit records from TaintPropagator
     dynamic_ran: bool                 # True if sys.settrace execution succeeded
     warnings: List[str] = field(default_factory=list)
-    # Authoritative CWE labels from merger (Semgrep + taint + lifecycle) {cwe: 1}
+    # Authoritative CWE labels from merger (Semgrep + taint + dynamic) {cwe: 1}
     snippet_labels: Dict[str, int] = field(default_factory=dict)
+    # Provenance for each label: {cwe: {source, rule_id, line, sink_fn}}
+    # source is one of: "semgrep" | "taint" | "dynamic"
+    label_sources: Dict[str, dict] = field(default_factory=dict)
 
     # --- convenience pass-throughs ---
 
@@ -206,7 +209,28 @@ def analyze_snippet(
     # Pass 1: verify Semgrep candidates via verifier chains (T/V/L evidence)
     # Pass 2: add taint-only CWEs from snap.T.sinks_reached
     # Pass 3: add lifecycle CWEs from L-field candidates
-    snippet_labels = _merger_merge(v1_result.snapshots, v1_result.snippet)
+    snippet_labels, label_sources = _merger_merge(v1_result.snapshots, v1_result.snippet)
+
+    # Pass 4: direct-label sink hits that landed off-snapshot (e.g. return statements).
+    # These come from SpecialSinkDetectors and carry a concrete source kind — no nearest-
+    # snapshot fallback needed; just promote them straight to snippet_labels.
+    if propagator:
+        snapshot_lines: Set[int] = {s.program_point.line_no for s in v1_result.snapshots}
+        for hit in propagator.sink_hits:
+            if hit["line"] in snapshot_lines:
+                continue  # already handled via snap.T.sinks_reached in merger Pass 2
+            cwe = hit.get("cwe", "")
+            if not cwe or cwe in snippet_labels:
+                continue
+            taint_kinds = hit.get("tainted_with", set())
+            if taint_kinds & _UNTRUSTED_TAINT_KINDS:
+                snippet_labels[cwe] = 1
+                label_sources[cwe] = {
+                    "source":  "taint",
+                    "rule_id": "",
+                    "line":    hit["line"],
+                    "sink_fn": hit.get("sink_function", ""),
+                }
 
     return AnalysisResult(
         v1=v1_result,
@@ -214,6 +238,7 @@ def analyze_snippet(
         dynamic_ran=dynamic_ran,
         warnings=warnings,
         snippet_labels=snippet_labels,
+        label_sources=label_sources,
     )
 
 

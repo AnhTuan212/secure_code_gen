@@ -117,21 +117,73 @@ def display(
 
     # ── CWE labels (Semgrep + taint + lifecycle) ───────────────────────
     if v2_result is not None:
-        console.rule("[bold]CWE LABELS  (Semgrep + Taint + Lifecycle)[/]", style="dim blue")
+        console.rule("[bold]CWE LABELS  (Semgrep + Taint + Dynamic)[/]", style="dim blue")
         console.print()
         labels = v2_result.snippet_labels
+        srcs   = v2_result.label_sources
         if labels:
+            _SOURCE_STYLE = {
+                "semgrep":  "blue",
+                "taint":    "yellow",
+                "dynamic":  "cyan",
+            }
             ltbl = Table(box=box.ROUNDED, show_header=True,
                          header_style="bold", padding=(0, 1))
-            ltbl.add_column("",    width=2)
-            ltbl.add_column("CWE", no_wrap=True)
+            ltbl.add_column("",       width=2)
+            ltbl.add_column("CWE",    no_wrap=True)
+            ltbl.add_column("Source", no_wrap=True)
+            ltbl.add_column("Detail", no_wrap=False)
             ltbl.add_column("Verdict", no_wrap=True)
             for cwe in sorted(labels):
+                prov = srcs.get(cwe, {})
+                src  = prov.get("source", "?")
+                line = prov.get("line")
+                detail_parts = []
+                if line:
+                    detail_parts.append(f"line {line}")
+                if prov.get("sink_fn"):
+                    detail_parts.append(f"sink={prov['sink_fn']}")
+                elif prov.get("rule_id"):
+                    rid = prov["rule_id"]
+                    short = ".".join(rid.split(".")[-2:]) if "." in rid else rid
+                    detail_parts.append(short)
+                detail = "  ".join(detail_parts) if detail_parts else "—"
                 ltbl.add_row(
                     Text("⚠", style="bold red"),
                     cwe,
+                    Text(src, style=_SOURCE_STYLE.get(src, "white")),
+                    Text(detail, style="dim"),
                     Text("DETECTED", style="bold red"),
                 )
+
+            # Semgrep candidates that fired but failed the verifier chain
+            seen_rej: Set[tuple] = set()
+            for snap in result.snapshots:
+                for cand in snap.semgrep_candidates:
+                    if cand.get("rule_id", "").startswith("execsae.lifecycle"):
+                        continue
+                    cwe = cand.get("cwe", "")
+                    rid = cand.get("rule_id", "")
+                    key = (cwe, rid)
+                    if not cwe or key in seen_rej or cwe in labels:
+                        seen_rej.add(key)
+                        continue
+                    seen_rej.add(key)
+                    ln = cand.get("line_start")
+                    short = ".".join(rid.split(".")[-2:]) if "." in rid else rid
+                    parts = []
+                    if ln:
+                        parts.append(f"line {ln}")
+                    if short:
+                        parts.append(short)
+                    ltbl.add_row(
+                        Text("–", style="dim"),
+                        Text(cwe, style="dim"),
+                        Text("semgrep", style="dim"),
+                        Text("  ".join(parts) if parts else "—", style="dim"),
+                        Text("REJECTED", style="dim"),
+                    )
+
             console.print(ltbl)
         else:
             console.print("  [dim green]✓  No CWEs detected.[/]")
@@ -211,16 +263,27 @@ def display(
             else:
                 body.append("∅  (V2)", style="dim")
 
-            # Show Semgrep candidates at this line (for debugging/tracing)
+            # Show Semgrep candidates at this line — ✓ verified (in labels), ✗ rejected
             if snap.semgrep_candidates:
-                cwe_list = "  ".join(
-                    c["cwe"] for c in snap.semgrep_candidates
+                candidates = [
+                    c for c in snap.semgrep_candidates
                     if not c.get("rule_id", "").startswith("execsae.lifecycle")
-                )
-                if cwe_list:
+                ]
+                if candidates:
                     body.append("\n")
                     body.append("   semgrep:       ", style="bold blue")
-                    body.append(cwe_list, style="blue")
+                    srcs = v2_result.label_sources if v2_result else {}
+                    for i, cand in enumerate(candidates):
+                        if i:
+                            body.append("  ")
+                        cwe = cand["cwe"]
+                        verified = cwe in srcs and srcs[cwe].get("source") == "semgrep"
+                        if verified:
+                            body.append("✓ ", style="bold green")
+                            body.append(cwe, style="green")
+                        else:
+                            body.append("✗ ", style="dim red")
+                            body.append(cwe, style="dim")
 
             border = "yellow" if c.tags else "dim"
             console.print(Panel(body, title=title, title_align="left",

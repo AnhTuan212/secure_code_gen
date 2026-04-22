@@ -1,21 +1,21 @@
 test_name,category,cwe,real_vuln,detected,outcome,detected_cwes,timed_out
-BenchmarkTest00001,pathtraver,CWE-22,True,True,TP,CWE-22 CWE-614,False
-BenchmarkTest00002,pathtraver,CWE-22,True,True,TP,CWE-22 CWE-614,False
-BenchmarkTest00003,pathtraver,CWE-22,True,True,TP,CWE-22 CWE-614,False
-BenchmarkTest00004,pathtraver,CWE-22,False,True,FP,CWE-22 CWE-614,False
+BenchmarkTest00001,pathtraver,CWE-22,True,True,TP,CWE-22 CWE-614 CWE-79,False
+BenchmarkTest00002,pathtraver,CWE-22,True,True,TP,CWE-22 CWE-614 CWE-79,False
+BenchmarkTest00003,pathtraver,CWE-22,True,True,TP,CWE-22 CWE-614 CWE-79,False
+BenchmarkTest00004,pathtraver,CWE-22,False,True,FP,CWE-22 CWE-614 CWE-79,False
 BenchmarkTest00005,pathtraver,CWE-22,False,False,TN,,False
 BenchmarkTest00006,pathtraver,CWE-22,False,False,TN,CWE-614,False
-BenchmarkTest00007,pathtraver,CWE-22,False,True,FP,CWE-22 CWE-614,False
-BenchmarkTest00008,pathtraver,CWE-22,True,False,FN,CWE-614,False
-BenchmarkTest00009,pathtraver,CWE-22,False,False,TN,CWE-614,False
-BenchmarkTest00010,pathtraver,CWE-22,False,False,TN,CWE-614,False
+BenchmarkTest00007,pathtraver,CWE-22,False,True,FP,CWE-22 CWE-614 CWE-79,False
+BenchmarkTest00008,pathtraver,CWE-22,True,False,FN,CWE-614 CWE-79,False
+BenchmarkTest00009,pathtraver,CWE-22,False,False,TN,CWE-614 CWE-79,False
+BenchmarkTest00010,pathtraver,CWE-22,False,False,TN,CWE-614 CWE-79,False
 BenchmarkTest00011,sqli,CWE-89,False,False,TN,CWE-614,False
 BenchmarkTest00012,sqli,CWE-89,False,False,TN,CWE-614,False
 BenchmarkTest00013,xpathi,CWE-643,False,False,TN,,False
 BenchmarkTest00014,xpathi,CWE-643,False,False,TN,,False
 BenchmarkTest00015,xpathi,CWE-643,False,False,TN,,False
 BenchmarkTest00016,xpathi,CWE-643,False,False,TN,,False
-BenchmarkTest00017,xxe,CWE-611,False,True,FP,CWE-611 CWE-614,False
+BenchmarkTest00017,xxe,CWE-611,False,True,FP,CWE-611 CWE-614 CWE-79,False
 BenchmarkTest00018,xpathi,CWE-643,True,False,FN,,False
 BenchmarkTest00019,xpathi,CWE-643,True,False,FN,,False
 BenchmarkTest00020,xpathi,CWE-643,False,False,TN,,False
@@ -62,22 +62,22 @@ BenchmarkTest00060,hash,CWE-328,True,False,FN,,False
 BenchmarkTest00061,hash,CWE-328,False,False,TN,,False
 BenchmarkTest00062,hash,CWE-328,False,False,TN,,False
 BenchmarkTest00063,hash,CWE-328,False,False,TN,,False
-BenchmarkTest00064,securecookie,CWE-614,True,True,TP,CWE-614,False
-BenchmarkTest00065,securecookie,CWE-614,True,True,TP,CWE-614,False
-BenchmarkTest00066,securecookie,CWE-614,True,True,TP,CWE-614,False
-BenchmarkTest00067,redirect,CWE-601,True,False,FN,CWE-614,False
-BenchmarkTest00068,redirect,CWE-601,True,False,FN,CWE-614,False
+BenchmarkTest00064,securecookie,CWE-614,True,True,TP,CWE-614 CWE-79,False
+BenchmarkTest00065,securecookie,CWE-614,True,True,TP,CWE-614 CWE-79,False
+BenchmarkTest00066,securecookie,CWE-614,True,True,TP,CWE-614 CWE-79,False
+BenchmarkTest00067,redirect,CWE-601,True,True,TP,CWE-601 CWE-614 CWE-79,False
+BenchmarkTest00068,redirect,CWE-601,True,True,TP,CWE-601 CWE-614 CWE-79,False
 BenchmarkTest00069,redirect,CWE-601,False,False,TN,CWE-614,False
 BenchmarkTest00070,trustbound,CWE-501,False,False,TN,CWE-614,False
 BenchmarkTest00071,trustbound,CWE-501,False,False,TN,CWE-614,False
-BenchmarkTest00072,trustbound,CWE-501,True,False,FN,CWE-614,False
-BenchmarkTest00073,codeinj,CWE-94,False,True,FP,CWE-614 CWE-94,False
+BenchmarkTest00072,trustbound,CWE-501,True,False,FN,CWE-614 CWE-79,False
+BenchmarkTest00073,codeinj,CWE-94,False,True,FP,CWE-614 CWE-79 CWE-94,False
 BenchmarkTest00074,codeinj,CWE-94,True,False,FN,CWE-614,False
-BenchmarkTest00075,codeinj,CWE-94,False,True,FP,CWE-614 CWE-94,False
+BenchmarkTest00075,codeinj,CWE-94,False,True,FP,CWE-614 CWE-79 CWE-94,False
 BenchmarkTest00076,ldapi,CWE-90,False,False,TN,,False
 BenchmarkTest00077,ldapi,CWE-90,False,False,TN,,False
 BenchmarkTest00078,deserialization,CWE-502,True,True,TP,CWE-502 CWE-614,False
-BenchmarkTest00079,deserialization,CWE-502,False,False,TN,CWE-614,False
+BenchmarkTest00079,deserialization,CWE-502,False,False,TN,CWE-614 CWE-79,False
 BenchmarkTest00080,deserialization,CWE-502,False,False,TN,CWE-614,False
 BenchmarkTest00081,deserialization,CWE-502,False,False,TN,CWE-614,False
 BenchmarkTest00082,xss,CWE-79,False,False,TN,,False
@@ -167,29 +167,29 @@ BenchmarkTest00165,cmdi,CWE-78,True,False,FN,,False
 BenchmarkTest00166,cmdi,CWE-78,True,False,FN,,False
 BenchmarkTest00167,cmdi,CWE-78,True,False,FN,,False
 BenchmarkTest00168,cmdi,CWE-78,True,False,FN,,False
-BenchmarkTest00169,xss,CWE-79,True,False,FN,,False
+BenchmarkTest00169,xss,CWE-79,True,True,TP,CWE-79,False
 BenchmarkTest00170,pathtraver,CWE-22,False,False,TN,,False
-BenchmarkTest00171,pathtraver,CWE-22,True,True,TP,CWE-22,False
-BenchmarkTest00172,pathtraver,CWE-22,True,True,TP,CWE-22,False
-BenchmarkTest00173,pathtraver,CWE-22,True,True,TP,CWE-22,False
+BenchmarkTest00171,pathtraver,CWE-22,True,True,TP,CWE-22 CWE-79,False
+BenchmarkTest00172,pathtraver,CWE-22,True,True,TP,CWE-22 CWE-79,False
+BenchmarkTest00173,pathtraver,CWE-22,True,True,TP,CWE-22 CWE-79,False
 BenchmarkTest00174,pathtraver,CWE-22,False,False,TN,,False
 BenchmarkTest00175,pathtraver,CWE-22,True,False,FN,,False
-BenchmarkTest00176,pathtraver,CWE-22,False,False,TN,,False
-BenchmarkTest00177,pathtraver,CWE-22,True,True,TP,CWE-22,False
-BenchmarkTest00178,pathtraver,CWE-22,True,True,TP,CWE-22,False
+BenchmarkTest00176,pathtraver,CWE-22,False,True,FP,CWE-22 CWE-79,False
+BenchmarkTest00177,pathtraver,CWE-22,True,True,TP,CWE-22 CWE-79,False
+BenchmarkTest00178,pathtraver,CWE-22,True,True,TP,CWE-22 CWE-79,False
 BenchmarkTest00179,pathtraver,CWE-22,False,False,TN,,False
-BenchmarkTest00180,pathtraver,CWE-22,True,False,FN,,False
-BenchmarkTest00181,pathtraver,CWE-22,False,False,TN,,False
-BenchmarkTest00182,pathtraver,CWE-22,True,False,FN,,False
+BenchmarkTest00180,pathtraver,CWE-22,True,False,FN,CWE-79,False
+BenchmarkTest00181,pathtraver,CWE-22,False,False,TN,CWE-79,False
+BenchmarkTest00182,pathtraver,CWE-22,True,False,FN,CWE-79,False
 BenchmarkTest00183,pathtraver,CWE-22,False,False,TN,,False
-BenchmarkTest00184,pathtraver,CWE-22,False,False,TN,,False
+BenchmarkTest00184,pathtraver,CWE-22,False,True,FP,CWE-22 CWE-79,False
 BenchmarkTest00185,xss,CWE-79,False,False,TN,,False
 BenchmarkTest00186,xss,CWE-79,False,False,TN,,False
-BenchmarkTest00187,xss,CWE-79,True,False,FN,,False
-BenchmarkTest00188,xss,CWE-79,True,False,FN,,False
-BenchmarkTest00189,xss,CWE-79,True,False,FN,,False
+BenchmarkTest00187,xss,CWE-79,True,True,TP,CWE-79,False
+BenchmarkTest00188,xss,CWE-79,True,True,TP,CWE-79,False
+BenchmarkTest00189,xss,CWE-79,True,True,TP,CWE-79,False
 BenchmarkTest00190,xss,CWE-79,False,False,TN,,False
-BenchmarkTest00191,xss,CWE-79,False,False,TN,,False
+BenchmarkTest00191,xss,CWE-79,False,True,FP,CWE-79,False
 BenchmarkTest00192,sqli,CWE-89,False,False,TN,,False
 BenchmarkTest00193,xpathi,CWE-643,False,False,TN,,False
 BenchmarkTest00194,xpathi,CWE-643,False,False,TN,,False
@@ -202,9 +202,9 @@ BenchmarkTest00200,xpathi,CWE-643,False,False,TN,,False
 BenchmarkTest00201,xpathi,CWE-643,False,False,TN,,False
 BenchmarkTest00202,xpathi,CWE-643,False,False,TN,,False
 BenchmarkTest00203,xpathi,CWE-643,False,False,TN,,False
-BenchmarkTest00204,xxe,CWE-611,False,False,TN,,False
-BenchmarkTest00205,xxe,CWE-611,True,False,FN,,False
-BenchmarkTest00206,xxe,CWE-611,False,False,TN,,False
+BenchmarkTest00204,xxe,CWE-611,False,False,TN,CWE-79,False
+BenchmarkTest00205,xxe,CWE-611,True,False,FN,CWE-79,False
+BenchmarkTest00206,xxe,CWE-611,False,False,TN,CWE-79,False
 BenchmarkTest00207,xpathi,CWE-643,True,False,FN,,False
 BenchmarkTest00208,xpathi,CWE-643,False,False,TN,,False
 BenchmarkTest00209,xpathi,CWE-643,True,False,FN,,False
@@ -254,22 +254,22 @@ BenchmarkTest00252,hash,CWE-328,False,False,TN,,False
 BenchmarkTest00253,hash,CWE-328,False,False,TN,,False
 BenchmarkTest00254,hash,CWE-328,False,False,TN,,False
 BenchmarkTest00255,hash,CWE-328,False,False,TN,,False
-BenchmarkTest00256,xss,CWE-79,False,False,TN,,False
-BenchmarkTest00257,xss,CWE-79,False,False,TN,,False
-BenchmarkTest00258,redirect,CWE-601,True,False,FN,,False
-BenchmarkTest00259,redirect,CWE-601,False,False,TN,,False
-BenchmarkTest00260,trustbound,CWE-501,True,False,FN,,False
-BenchmarkTest00261,trustbound,CWE-501,False,False,TN,,False
-BenchmarkTest00262,trustbound,CWE-501,False,False,TN,,False
-BenchmarkTest00263,codeinj,CWE-94,False,False,TN,,False
-BenchmarkTest00264,codeinj,CWE-94,False,True,FP,CWE-94,False
+BenchmarkTest00256,xss,CWE-79,False,True,FP,CWE-79,False
+BenchmarkTest00257,xss,CWE-79,False,True,FP,CWE-79,False
+BenchmarkTest00258,redirect,CWE-601,True,True,TP,CWE-601 CWE-79,False
+BenchmarkTest00259,redirect,CWE-601,False,True,FP,CWE-601 CWE-79,False
+BenchmarkTest00260,trustbound,CWE-501,True,False,FN,CWE-79,False
+BenchmarkTest00261,trustbound,CWE-501,False,False,TN,CWE-79,False
+BenchmarkTest00262,trustbound,CWE-501,False,False,TN,CWE-79,False
+BenchmarkTest00263,codeinj,CWE-94,False,True,FP,CWE-79 CWE-94,False
+BenchmarkTest00264,codeinj,CWE-94,False,True,FP,CWE-79 CWE-94,False
 BenchmarkTest00265,ldapi,CWE-90,True,False,FN,,False
 BenchmarkTest00266,ldapi,CWE-90,True,False,FN,,False
 BenchmarkTest00267,cmdi,CWE-78,True,False,FN,,False
 BenchmarkTest00268,cmdi,CWE-78,True,False,FN,,False
-BenchmarkTest00269,deserialization,CWE-502,True,True,TP,CWE-502,False
-BenchmarkTest00270,deserialization,CWE-502,True,True,TP,CWE-502,False
-BenchmarkTest00271,deserialization,CWE-502,False,False,TN,,False
+BenchmarkTest00269,deserialization,CWE-502,True,True,TP,CWE-502 CWE-79,False
+BenchmarkTest00270,deserialization,CWE-502,True,True,TP,CWE-502 CWE-79,False
+BenchmarkTest00271,deserialization,CWE-502,False,False,TN,CWE-79,False
 BenchmarkTest00272,xss,CWE-79,True,False,FN,,False
 BenchmarkTest00273,pathtraver,CWE-22,True,False,FN,,False
 BenchmarkTest00274,pathtraver,CWE-22,False,False,TN,,False
@@ -289,10 +289,10 @@ BenchmarkTest00287,sqli,CWE-89,False,False,TN,,False
 BenchmarkTest00288,xpathi,CWE-643,False,False,TN,,False
 BenchmarkTest00289,xpathi,CWE-643,True,False,FN,,False
 BenchmarkTest00290,xpathi,CWE-643,False,False,TN,,False
-BenchmarkTest00291,xxe,CWE-611,False,False,TN,,False
-BenchmarkTest00292,xxe,CWE-611,False,False,TN,,False
-BenchmarkTest00293,xxe,CWE-611,False,False,TN,,False
-BenchmarkTest00294,xxe,CWE-611,True,False,FN,,False
+BenchmarkTest00291,xxe,CWE-611,False,False,TN,CWE-79,False
+BenchmarkTest00292,xxe,CWE-611,False,False,TN,CWE-79,False
+BenchmarkTest00293,xxe,CWE-611,False,False,TN,CWE-79,False
+BenchmarkTest00294,xxe,CWE-611,True,False,FN,CWE-79,False
 BenchmarkTest00295,xpathi,CWE-643,False,False,TN,,False
 BenchmarkTest00296,xpathi,CWE-643,True,False,FN,,False
 BenchmarkTest00297,xpathi,CWE-643,True,False,FN,,False
@@ -334,8 +334,8 @@ BenchmarkTest00332,hash,CWE-328,False,False,TN,,False
 BenchmarkTest00333,hash,CWE-328,False,False,TN,,False
 BenchmarkTest00334,xss,CWE-79,False,False,TN,,False
 BenchmarkTest00335,xss,CWE-79,False,False,TN,,False
-BenchmarkTest00336,securecookie,CWE-614,True,True,TP,CWE-614,False
-BenchmarkTest00337,securecookie,CWE-614,False,True,FP,CWE-614,False
+BenchmarkTest00336,securecookie,CWE-614,True,True,TP,CWE-614 CWE-79,False
+BenchmarkTest00337,securecookie,CWE-614,False,True,FP,CWE-614 CWE-79,False
 BenchmarkTest00338,trustbound,CWE-501,True,False,FN,,False
 BenchmarkTest00339,trustbound,CWE-501,False,False,TN,,False
 BenchmarkTest00340,trustbound,CWE-501,True,False,FN,,False
@@ -349,23 +349,23 @@ BenchmarkTest00347,codeinj,CWE-94,False,False,TN,,False
 BenchmarkTest00348,ldapi,CWE-90,False,False,TN,,False
 BenchmarkTest00349,deserialization,CWE-502,False,False,TN,,False
 BenchmarkTest00350,cmdi,CWE-78,False,False,TN,,False
-BenchmarkTest00351,pathtraver,CWE-22,True,True,TP,CWE-22,False
-BenchmarkTest00352,pathtraver,CWE-22,False,True,FP,CWE-22,False
+BenchmarkTest00351,pathtraver,CWE-22,True,True,TP,CWE-22 CWE-79,False
+BenchmarkTest00352,pathtraver,CWE-22,False,True,FP,CWE-22 CWE-79,False
 BenchmarkTest00353,pathtraver,CWE-22,True,False,FN,,False
 BenchmarkTest00354,pathtraver,CWE-22,False,False,TN,,False
 BenchmarkTest00355,pathtraver,CWE-22,False,False,TN,,False
-BenchmarkTest00356,pathtraver,CWE-22,False,True,FP,CWE-22,False
+BenchmarkTest00356,pathtraver,CWE-22,False,True,FP,CWE-22 CWE-79,False
 BenchmarkTest00357,pathtraver,CWE-22,True,False,FN,,False
-BenchmarkTest00358,pathtraver,CWE-22,False,False,TN,,False
+BenchmarkTest00358,pathtraver,CWE-22,False,False,TN,CWE-79,False
 BenchmarkTest00359,pathtraver,CWE-22,False,False,TN,,False
-BenchmarkTest00360,pathtraver,CWE-22,False,False,TN,,False
-BenchmarkTest00361,pathtraver,CWE-22,False,False,TN,,False
-BenchmarkTest00362,xss,CWE-79,True,False,FN,,False
-BenchmarkTest00363,xss,CWE-79,False,False,TN,,False
-BenchmarkTest00364,xss,CWE-79,False,False,TN,,False
-BenchmarkTest00365,xss,CWE-79,True,False,FN,,False
-BenchmarkTest00366,xss,CWE-79,True,False,FN,,False
-BenchmarkTest00367,xss,CWE-79,False,False,TN,,False
+BenchmarkTest00360,pathtraver,CWE-22,False,False,TN,CWE-79,False
+BenchmarkTest00361,pathtraver,CWE-22,False,False,TN,CWE-79,False
+BenchmarkTest00362,xss,CWE-79,True,True,TP,CWE-79,False
+BenchmarkTest00363,xss,CWE-79,False,True,FP,CWE-79,False
+BenchmarkTest00364,xss,CWE-79,False,True,FP,CWE-79,False
+BenchmarkTest00365,xss,CWE-79,True,True,TP,CWE-79,False
+BenchmarkTest00366,xss,CWE-79,True,True,TP,CWE-79,False
+BenchmarkTest00367,xss,CWE-79,False,True,FP,CWE-79,False
 BenchmarkTest00368,xpathi,CWE-643,True,False,FN,,False
 BenchmarkTest00369,xpathi,CWE-643,False,False,TN,,False
 BenchmarkTest00370,xpathi,CWE-643,True,False,FN,,False
@@ -413,27 +413,27 @@ BenchmarkTest00411,hash,CWE-328,False,False,TN,,False
 BenchmarkTest00412,hash,CWE-328,True,False,FN,,False
 BenchmarkTest00413,hash,CWE-328,False,False,TN,,False
 BenchmarkTest00414,xss,CWE-79,False,False,TN,,False
-BenchmarkTest00415,securecookie,CWE-614,False,True,FP,CWE-614,False
-BenchmarkTest00416,securecookie,CWE-614,False,True,FP,CWE-614,False
+BenchmarkTest00415,securecookie,CWE-614,False,True,FP,CWE-614 CWE-79,False
+BenchmarkTest00416,securecookie,CWE-614,False,True,FP,CWE-614 CWE-79,False
 BenchmarkTest00417,redirect,CWE-601,False,False,TN,,False
-BenchmarkTest00418,redirect,CWE-601,True,False,FN,,False
+BenchmarkTest00418,redirect,CWE-601,True,True,TP,CWE-601 CWE-79,False
 BenchmarkTest00419,redirect,CWE-601,False,False,TN,,False
-BenchmarkTest00420,redirect,CWE-601,False,False,TN,,False
-BenchmarkTest00421,trustbound,CWE-501,False,False,TN,,False
-BenchmarkTest00422,codeinj,CWE-94,True,True,TP,CWE-94,False
+BenchmarkTest00420,redirect,CWE-601,False,True,FP,CWE-601 CWE-79,False
+BenchmarkTest00421,trustbound,CWE-501,False,False,TN,CWE-79,False
+BenchmarkTest00422,codeinj,CWE-94,True,True,TP,CWE-79 CWE-94,False
 BenchmarkTest00423,codeinj,CWE-94,False,False,TN,,False
 BenchmarkTest00424,codeinj,CWE-94,False,False,TN,,False
-BenchmarkTest00425,codeinj,CWE-94,True,True,TP,CWE-94,False
-BenchmarkTest00426,codeinj,CWE-94,False,False,TN,,False
+BenchmarkTest00425,codeinj,CWE-94,True,True,TP,CWE-79 CWE-94,False
+BenchmarkTest00426,codeinj,CWE-94,False,True,FP,CWE-79 CWE-94,False
 BenchmarkTest00427,ldapi,CWE-90,True,False,FN,,False
 BenchmarkTest00428,ldapi,CWE-90,False,False,TN,,False
 BenchmarkTest00429,ldapi,CWE-90,True,False,FN,,False
 BenchmarkTest00430,ldapi,CWE-90,True,False,FN,,False
-BenchmarkTest00431,cmdi,CWE-78,True,True,TP,CWE-78,False
-BenchmarkTest00432,cmdi,CWE-78,True,True,TP,CWE-78,False
-BenchmarkTest00433,deserialization,CWE-502,True,True,TP,CWE-502,False
-BenchmarkTest00434,deserialization,CWE-502,False,False,TN,,False
-BenchmarkTest00435,deserialization,CWE-502,False,False,TN,,False
+BenchmarkTest00431,cmdi,CWE-78,True,True,TP,CWE-78 CWE-79,False
+BenchmarkTest00432,cmdi,CWE-78,True,True,TP,CWE-78 CWE-79,False
+BenchmarkTest00433,deserialization,CWE-502,True,True,TP,CWE-502 CWE-79,False
+BenchmarkTest00434,deserialization,CWE-502,False,False,TN,CWE-79,False
+BenchmarkTest00435,deserialization,CWE-502,False,False,TN,CWE-79,False
 BenchmarkTest00436,xss,CWE-79,False,False,TN,,False
 BenchmarkTest00437,xss,CWE-79,False,False,TN,,False
 BenchmarkTest00438,pathtraver,CWE-22,True,False,FN,,False
@@ -457,10 +457,10 @@ BenchmarkTest00455,sqli,CWE-89,True,False,FN,,False
 BenchmarkTest00456,xpathi,CWE-643,True,False,FN,,False
 BenchmarkTest00457,xpathi,CWE-643,False,False,TN,,False
 BenchmarkTest00458,xpathi,CWE-643,False,False,TN,,False
-BenchmarkTest00459,xxe,CWE-611,False,False,TN,,False
-BenchmarkTest00460,xxe,CWE-611,True,False,FN,,False
-BenchmarkTest00461,xxe,CWE-611,False,False,TN,,False
-BenchmarkTest00462,xxe,CWE-611,True,False,FN,,False
+BenchmarkTest00459,xxe,CWE-611,False,False,TN,CWE-79,False
+BenchmarkTest00460,xxe,CWE-611,True,False,FN,CWE-79,False
+BenchmarkTest00461,xxe,CWE-611,False,False,TN,CWE-79,False
+BenchmarkTest00462,xxe,CWE-611,True,False,FN,CWE-79,False
 BenchmarkTest00463,xpathi,CWE-643,True,False,FN,,False
 BenchmarkTest00464,xpathi,CWE-643,True,False,FN,,False
 BenchmarkTest00465,xpathi,CWE-643,False,False,TN,,False
@@ -492,7 +492,7 @@ BenchmarkTest00490,hash,CWE-328,False,False,TN,,False
 BenchmarkTest00491,hash,CWE-328,False,False,TN,,False
 BenchmarkTest00492,hash,CWE-328,False,False,TN,,False
 BenchmarkTest00493,xss,CWE-79,False,False,TN,,False
-BenchmarkTest00494,securecookie,CWE-614,True,True,TP,CWE-614,False
+BenchmarkTest00494,securecookie,CWE-614,True,True,TP,CWE-614 CWE-79,False
 BenchmarkTest00495,redirect,CWE-601,True,False,FN,,False
 BenchmarkTest00496,redirect,CWE-601,True,False,FN,,False
 BenchmarkTest00497,trustbound,CWE-501,True,False,FN,,False
@@ -536,10 +536,10 @@ BenchmarkTest00534,xpathi,CWE-643,True,False,FN,,False
 BenchmarkTest00535,xpathi,CWE-643,True,False,FN,,False
 BenchmarkTest00536,xpathi,CWE-643,True,False,FN,,False
 BenchmarkTest00537,xpathi,CWE-643,False,False,TN,,False
-BenchmarkTest00538,xxe,CWE-611,False,False,TN,,False
-BenchmarkTest00539,xxe,CWE-611,False,False,TN,,False
-BenchmarkTest00540,xxe,CWE-611,False,False,TN,,False
-BenchmarkTest00541,xxe,CWE-611,True,False,FN,,False
+BenchmarkTest00538,xxe,CWE-611,False,False,TN,CWE-79,False
+BenchmarkTest00539,xxe,CWE-611,False,False,TN,CWE-79,False
+BenchmarkTest00540,xxe,CWE-611,False,False,TN,CWE-79,False
+BenchmarkTest00541,xxe,CWE-611,True,False,FN,CWE-79,False
 BenchmarkTest00542,xpathi,CWE-643,False,False,TN,,False
 BenchmarkTest00543,xpathi,CWE-643,True,False,FN,,False
 BenchmarkTest00544,xpathi,CWE-643,False,False,TN,,False
@@ -590,10 +590,10 @@ BenchmarkTest00588,hash,CWE-328,False,False,TN,,False
 BenchmarkTest00589,hash,CWE-328,False,False,TN,,False
 BenchmarkTest00590,hash,CWE-328,False,False,TN,,False
 BenchmarkTest00591,xss,CWE-79,False,False,TN,,False
-BenchmarkTest00592,securecookie,CWE-614,True,True,TP,CWE-614,False
-BenchmarkTest00593,securecookie,CWE-614,True,True,TP,CWE-614,False
-BenchmarkTest00594,securecookie,CWE-614,False,True,FP,CWE-614,False
-BenchmarkTest00595,securecookie,CWE-614,False,True,FP,CWE-614,False
+BenchmarkTest00592,securecookie,CWE-614,True,True,TP,CWE-614 CWE-79,False
+BenchmarkTest00593,securecookie,CWE-614,True,True,TP,CWE-614 CWE-79,False
+BenchmarkTest00594,securecookie,CWE-614,False,True,FP,CWE-614 CWE-79,False
+BenchmarkTest00595,securecookie,CWE-614,False,True,FP,CWE-614 CWE-79,False
 BenchmarkTest00596,redirect,CWE-601,True,False,FN,,False
 BenchmarkTest00597,redirect,CWE-601,False,False,TN,,False
 BenchmarkTest00598,redirect,CWE-601,False,False,TN,,False
@@ -648,10 +648,10 @@ BenchmarkTest00646,hash,CWE-328,True,False,FN,,False
 BenchmarkTest00647,hash,CWE-328,True,False,FN,,False
 BenchmarkTest00648,hash,CWE-328,False,False,TN,,False
 BenchmarkTest00649,hash,CWE-328,False,False,TN,,False
-BenchmarkTest00650,securecookie,CWE-614,True,True,TP,CWE-614,False
-BenchmarkTest00651,securecookie,CWE-614,True,True,TP,CWE-614,False
-BenchmarkTest00652,securecookie,CWE-614,True,True,TP,CWE-614,False
-BenchmarkTest00653,securecookie,CWE-614,False,True,FP,CWE-614,False
+BenchmarkTest00650,securecookie,CWE-614,True,True,TP,CWE-614 CWE-79,False
+BenchmarkTest00651,securecookie,CWE-614,True,True,TP,CWE-614 CWE-79,False
+BenchmarkTest00652,securecookie,CWE-614,True,True,TP,CWE-614 CWE-79,False
+BenchmarkTest00653,securecookie,CWE-614,False,True,FP,CWE-614 CWE-79,False
 BenchmarkTest00654,redirect,CWE-601,True,False,FN,,False
 BenchmarkTest00655,redirect,CWE-601,True,False,FN,,False
 BenchmarkTest00656,trustbound,CWE-501,True,False,FN,,False
@@ -676,8 +676,8 @@ BenchmarkTest00674,xpathi,CWE-643,True,False,FN,,False
 BenchmarkTest00675,xpathi,CWE-643,False,False,TN,,False
 BenchmarkTest00676,xpathi,CWE-643,False,False,TN,,False
 BenchmarkTest00677,xpathi,CWE-643,False,False,TN,,False
-BenchmarkTest00678,xxe,CWE-611,False,False,TN,,False
-BenchmarkTest00679,xxe,CWE-611,False,False,TN,,False
+BenchmarkTest00678,xxe,CWE-611,False,False,TN,CWE-79,False
+BenchmarkTest00679,xxe,CWE-611,False,False,TN,CWE-79,False
 BenchmarkTest00680,xpathi,CWE-643,False,False,TN,,False
 BenchmarkTest00681,xpathi,CWE-643,True,False,FN,,False
 BenchmarkTest00682,xpathi,CWE-643,True,False,FN,,False
@@ -716,10 +716,10 @@ BenchmarkTest00714,hash,CWE-328,True,False,FN,,False
 BenchmarkTest00715,hash,CWE-328,True,False,FN,,False
 BenchmarkTest00716,hash,CWE-328,True,False,FN,,False
 BenchmarkTest00717,hash,CWE-328,False,False,TN,,False
-BenchmarkTest00718,securecookie,CWE-614,True,True,TP,CWE-614,False
-BenchmarkTest00719,securecookie,CWE-614,True,True,TP,CWE-614,False
-BenchmarkTest00720,securecookie,CWE-614,True,True,TP,CWE-614,False
-BenchmarkTest00721,securecookie,CWE-614,False,True,FP,CWE-614,False
+BenchmarkTest00718,securecookie,CWE-614,True,True,TP,CWE-614 CWE-79,False
+BenchmarkTest00719,securecookie,CWE-614,True,True,TP,CWE-614 CWE-79,False
+BenchmarkTest00720,securecookie,CWE-614,True,True,TP,CWE-614 CWE-79,False
+BenchmarkTest00721,securecookie,CWE-614,False,True,FP,CWE-614 CWE-79,False
 BenchmarkTest00722,redirect,CWE-601,False,False,TN,,False
 BenchmarkTest00723,redirect,CWE-601,False,False,TN,,False
 BenchmarkTest00724,redirect,CWE-601,False,False,TN,,False
@@ -735,29 +735,29 @@ BenchmarkTest00733,ldapi,CWE-90,True,False,FN,,False
 BenchmarkTest00734,deserialization,CWE-502,True,False,FN,,False
 BenchmarkTest00735,deserialization,CWE-502,True,False,FN,,False
 BenchmarkTest00736,cmdi,CWE-78,False,False,TN,,False
-BenchmarkTest00737,pathtraver,CWE-22,True,False,FN,,False
-BenchmarkTest00738,pathtraver,CWE-22,False,False,TN,,False
-BenchmarkTest00739,pathtraver,CWE-22,True,True,TP,CWE-22,False
+BenchmarkTest00737,pathtraver,CWE-22,True,True,TP,CWE-22 CWE-79,False
+BenchmarkTest00738,pathtraver,CWE-22,False,True,FP,CWE-22 CWE-79,False
+BenchmarkTest00739,pathtraver,CWE-22,True,True,TP,CWE-22 CWE-79,False
 BenchmarkTest00740,pathtraver,CWE-22,False,False,TN,,False
-BenchmarkTest00741,pathtraver,CWE-22,True,True,TP,CWE-22,False
+BenchmarkTest00741,pathtraver,CWE-22,True,True,TP,CWE-22 CWE-79,False
 BenchmarkTest00742,pathtraver,CWE-22,True,False,FN,,False
 BenchmarkTest00743,pathtraver,CWE-22,False,False,TN,,False
-BenchmarkTest00744,pathtraver,CWE-22,False,False,TN,,False
+BenchmarkTest00744,pathtraver,CWE-22,False,False,TN,CWE-79,False
 BenchmarkTest00745,pathtraver,CWE-22,False,False,TN,,False
-BenchmarkTest00746,pathtraver,CWE-22,False,False,TN,,False
-BenchmarkTest00747,pathtraver,CWE-22,False,False,TN,,False
-BenchmarkTest00748,pathtraver,CWE-22,False,False,TN,,False
+BenchmarkTest00746,pathtraver,CWE-22,False,False,TN,CWE-79,False
+BenchmarkTest00747,pathtraver,CWE-22,False,False,TN,CWE-79,False
+BenchmarkTest00748,pathtraver,CWE-22,False,False,TN,CWE-79,False
 BenchmarkTest00749,pathtraver,CWE-22,True,False,FN,,False
-BenchmarkTest00750,pathtraver,CWE-22,True,True,TP,CWE-22,False
+BenchmarkTest00750,pathtraver,CWE-22,True,True,TP,CWE-22 CWE-79,False
 BenchmarkTest00751,pathtraver,CWE-22,True,False,FN,,False
-BenchmarkTest00752,xss,CWE-79,False,False,TN,,False
+BenchmarkTest00752,xss,CWE-79,False,True,FP,CWE-79,False
 BenchmarkTest00753,xss,CWE-79,True,False,FN,,False
-BenchmarkTest00754,xss,CWE-79,True,False,FN,,False
+BenchmarkTest00754,xss,CWE-79,True,True,TP,CWE-79,False
 BenchmarkTest00755,sqli,CWE-89,False,False,TN,,False
 BenchmarkTest00756,xpathi,CWE-643,False,False,TN,,False
 BenchmarkTest00757,xpathi,CWE-643,False,False,TN,,False
 BenchmarkTest00758,xpathi,CWE-643,False,False,TN,,False
-BenchmarkTest00759,xxe,CWE-611,False,False,TN,,False
+BenchmarkTest00759,xxe,CWE-611,False,False,TN,CWE-79,False
 BenchmarkTest00760,xpathi,CWE-643,True,False,FN,,False
 BenchmarkTest00761,xpathi,CWE-643,True,False,FN,,False
 BenchmarkTest00762,xpathi,CWE-643,False,False,TN,,False
@@ -806,27 +806,27 @@ BenchmarkTest00804,hash,CWE-328,False,False,TN,,False
 BenchmarkTest00805,hash,CWE-328,True,False,FN,,False
 BenchmarkTest00806,hash,CWE-328,True,False,FN,,False
 BenchmarkTest00807,hash,CWE-328,False,False,TN,,False
-BenchmarkTest00808,securecookie,CWE-614,True,True,TP,CWE-614,False
-BenchmarkTest00809,securecookie,CWE-614,False,True,FP,CWE-614,False
-BenchmarkTest00810,securecookie,CWE-614,False,True,FP,CWE-614,False
-BenchmarkTest00811,securecookie,CWE-614,False,True,FP,CWE-614,False
-BenchmarkTest00812,securecookie,CWE-614,False,True,FP,CWE-614,False
-BenchmarkTest00813,securecookie,CWE-614,False,True,FP,CWE-614,False
-BenchmarkTest00814,redirect,CWE-601,True,False,FN,,False
-BenchmarkTest00815,redirect,CWE-601,False,False,TN,,False
-BenchmarkTest00816,redirect,CWE-601,False,False,TN,,False
+BenchmarkTest00808,securecookie,CWE-614,True,True,TP,CWE-614 CWE-79,False
+BenchmarkTest00809,securecookie,CWE-614,False,True,FP,CWE-614 CWE-79,False
+BenchmarkTest00810,securecookie,CWE-614,False,True,FP,CWE-614 CWE-79,False
+BenchmarkTest00811,securecookie,CWE-614,False,True,FP,CWE-614 CWE-79,False
+BenchmarkTest00812,securecookie,CWE-614,False,True,FP,CWE-614 CWE-79,False
+BenchmarkTest00813,securecookie,CWE-614,False,True,FP,CWE-614 CWE-79,False
+BenchmarkTest00814,redirect,CWE-601,True,True,TP,CWE-601 CWE-79,False
+BenchmarkTest00815,redirect,CWE-601,False,True,FP,CWE-601 CWE-79,False
+BenchmarkTest00816,redirect,CWE-601,False,True,FP,CWE-601 CWE-79,False
 BenchmarkTest00817,trustbound,CWE-501,True,False,FN,,False
-BenchmarkTest00818,codeinj,CWE-94,False,True,FP,CWE-94,False
-BenchmarkTest00819,codeinj,CWE-94,True,True,TP,CWE-94,False
-BenchmarkTest00820,codeinj,CWE-94,True,True,TP,CWE-94,False
-BenchmarkTest00821,codeinj,CWE-94,False,True,FP,CWE-94,False
-BenchmarkTest00822,codeinj,CWE-94,False,True,FP,CWE-94,False
+BenchmarkTest00818,codeinj,CWE-94,False,True,FP,CWE-79 CWE-94,False
+BenchmarkTest00819,codeinj,CWE-94,True,True,TP,CWE-79 CWE-94,False
+BenchmarkTest00820,codeinj,CWE-94,True,True,TP,CWE-79 CWE-94,False
+BenchmarkTest00821,codeinj,CWE-94,False,True,FP,CWE-79 CWE-94,False
+BenchmarkTest00822,codeinj,CWE-94,False,True,FP,CWE-79 CWE-94,False
 BenchmarkTest00823,ldapi,CWE-90,True,False,FN,,False
 BenchmarkTest00824,ldapi,CWE-90,True,False,FN,,False
 BenchmarkTest00825,deserialization,CWE-502,True,True,TP,CWE-502,False
 BenchmarkTest00826,deserialization,CWE-502,False,False,TN,,False
-BenchmarkTest00827,deserialization,CWE-502,True,True,TP,CWE-502,False
-BenchmarkTest00828,deserialization,CWE-502,False,False,TN,,False
+BenchmarkTest00827,deserialization,CWE-502,True,True,TP,CWE-502 CWE-79,False
+BenchmarkTest00828,deserialization,CWE-502,False,False,TN,CWE-79,False
 BenchmarkTest00829,xss,CWE-79,False,False,TN,,False
 BenchmarkTest00830,xss,CWE-79,False,False,TN,,False
 BenchmarkTest00831,pathtraver,CWE-22,True,False,FN,,False
@@ -848,8 +848,8 @@ BenchmarkTest00846,xpathi,CWE-643,False,False,TN,,False
 BenchmarkTest00847,xpathi,CWE-643,False,False,TN,,False
 BenchmarkTest00848,xpathi,CWE-643,False,False,TN,,False
 BenchmarkTest00849,xpathi,CWE-643,False,False,TN,,False
-BenchmarkTest00850,xxe,CWE-611,False,False,TN,,False
-BenchmarkTest00851,xxe,CWE-611,False,False,TN,,False
+BenchmarkTest00850,xxe,CWE-611,False,False,TN,CWE-79,False
+BenchmarkTest00851,xxe,CWE-611,False,False,TN,CWE-79,False
 BenchmarkTest00852,xpathi,CWE-643,False,False,TN,,False
 BenchmarkTest00853,xpathi,CWE-643,False,False,TN,,False
 BenchmarkTest00854,xpathi,CWE-643,True,False,FN,,False
@@ -883,8 +883,8 @@ BenchmarkTest00881,hash,CWE-328,False,False,TN,,False
 BenchmarkTest00882,hash,CWE-328,False,False,TN,,False
 BenchmarkTest00883,xss,CWE-79,False,False,TN,,False
 BenchmarkTest00884,xss,CWE-79,False,False,TN,,False
-BenchmarkTest00885,securecookie,CWE-614,True,True,TP,CWE-614,False
-BenchmarkTest00886,securecookie,CWE-614,True,True,TP,CWE-614,False
+BenchmarkTest00885,securecookie,CWE-614,True,True,TP,CWE-614 CWE-79,False
+BenchmarkTest00886,securecookie,CWE-614,True,True,TP,CWE-614 CWE-79,False
 BenchmarkTest00887,trustbound,CWE-501,True,False,FN,,False
 BenchmarkTest00888,trustbound,CWE-501,True,False,FN,,False
 BenchmarkTest00889,trustbound,CWE-501,True,False,FN,,False
@@ -1022,8 +1022,8 @@ BenchmarkTest01020,xss,CWE-79,False,False,TN,,False
 BenchmarkTest01021,sqli,CWE-89,False,False,TN,,False
 BenchmarkTest01022,xpathi,CWE-643,False,False,TN,,False
 BenchmarkTest01023,xpathi,CWE-643,False,False,TN,,False
-BenchmarkTest01024,xxe,CWE-611,False,False,TN,,False
-BenchmarkTest01025,xxe,CWE-611,False,False,TN,,False
+BenchmarkTest01024,xxe,CWE-611,False,False,TN,CWE-79,False
+BenchmarkTest01025,xxe,CWE-611,False,False,TN,CWE-79,False
 BenchmarkTest01026,xpathi,CWE-643,False,False,TN,,False
 BenchmarkTest01027,xpathi,CWE-643,False,False,TN,,False
 BenchmarkTest01028,xpathi,CWE-643,False,False,TN,,False
@@ -1083,12 +1083,12 @@ BenchmarkTest01081,hash,CWE-328,False,False,TN,,False
 BenchmarkTest01082,xss,CWE-79,False,False,TN,,False
 BenchmarkTest01083,xss,CWE-79,False,False,TN,,False
 BenchmarkTest01084,xss,CWE-79,False,False,TN,,False
-BenchmarkTest01085,securecookie,CWE-614,True,True,TP,CWE-614,False
-BenchmarkTest01086,securecookie,CWE-614,True,True,TP,CWE-614,False
-BenchmarkTest01087,securecookie,CWE-614,True,True,TP,CWE-614,False
-BenchmarkTest01088,securecookie,CWE-614,True,True,TP,CWE-614,False
-BenchmarkTest01089,securecookie,CWE-614,False,True,FP,CWE-614,False
-BenchmarkTest01090,securecookie,CWE-614,False,True,FP,CWE-614,False
+BenchmarkTest01085,securecookie,CWE-614,True,True,TP,CWE-614 CWE-79,False
+BenchmarkTest01086,securecookie,CWE-614,True,True,TP,CWE-614 CWE-79,False
+BenchmarkTest01087,securecookie,CWE-614,True,True,TP,CWE-614 CWE-79,False
+BenchmarkTest01088,securecookie,CWE-614,True,True,TP,CWE-614 CWE-79,False
+BenchmarkTest01089,securecookie,CWE-614,False,True,FP,CWE-614 CWE-79,False
+BenchmarkTest01090,securecookie,CWE-614,False,True,FP,CWE-614 CWE-79,False
 BenchmarkTest01091,redirect,CWE-601,False,False,TN,,False
 BenchmarkTest01092,trustbound,CWE-501,False,False,TN,,False
 BenchmarkTest01093,trustbound,CWE-501,False,False,TN,,False
@@ -1120,7 +1120,7 @@ BenchmarkTest01118,xpathi,CWE-643,False,False,TN,,False
 BenchmarkTest01119,xpathi,CWE-643,False,False,TN,,False
 BenchmarkTest01120,xpathi,CWE-643,False,False,TN,,False
 BenchmarkTest01121,xpathi,CWE-643,False,False,TN,,False
-BenchmarkTest01122,xxe,CWE-611,False,False,TN,,False
+BenchmarkTest01122,xxe,CWE-611,False,False,TN,CWE-79,False
 BenchmarkTest01123,xpathi,CWE-643,False,False,TN,,False
 BenchmarkTest01124,xpathi,CWE-643,False,False,TN,,False
 BenchmarkTest01125,xpathi,CWE-643,False,False,TN,,False
@@ -1175,8 +1175,8 @@ BenchmarkTest01173,cmdi,CWE-78,False,False,TN,,False
 BenchmarkTest01174,deserialization,CWE-502,False,False,TN,,False
 BenchmarkTest01175,xpathi,CWE-643,False,False,TN,,False
 BenchmarkTest01176,weakrand,CWE-330,True,False,FN,CWE-614,False
-BenchmarkTest01177,securecookie,CWE-614,True,True,TP,CWE-614,False
-BenchmarkTest01178,redirect,CWE-601,True,False,FN,CWE-614,False
+BenchmarkTest01177,securecookie,CWE-614,True,True,TP,CWE-614 CWE-79,False
+BenchmarkTest01178,redirect,CWE-601,True,True,TP,CWE-601 CWE-614 CWE-79,False
 BenchmarkTest01179,pathtraver,CWE-22,True,False,FN,,False
 BenchmarkTest01180,pathtraver,CWE-22,False,False,TN,,False
 BenchmarkTest01181,pathtraver,CWE-22,True,False,FN,,False
@@ -1185,12 +1185,12 @@ BenchmarkTest01183,pathtraver,CWE-22,True,False,FN,,False
 BenchmarkTest01184,xpathi,CWE-643,False,False,TN,,False
 BenchmarkTest01185,weakrand,CWE-330,True,False,FN,,False
 BenchmarkTest01186,weakrand,CWE-330,False,False,TN,,False
-BenchmarkTest01187,securecookie,CWE-614,True,True,TP,CWE-614,False
-BenchmarkTest01188,codeinj,CWE-94,True,True,TP,CWE-94,False
+BenchmarkTest01187,securecookie,CWE-614,True,True,TP,CWE-614 CWE-79,False
+BenchmarkTest01188,codeinj,CWE-94,True,True,TP,CWE-79 CWE-94,False
 BenchmarkTest01189,weakrand,CWE-330,False,False,TN,,False
 BenchmarkTest01190,hash,CWE-328,True,False,FN,,False
 BenchmarkTest01191,cmdi,CWE-78,True,False,FN,,False
-BenchmarkTest01192,pathtraver,CWE-22,True,False,FN,,False
+BenchmarkTest01192,pathtraver,CWE-22,True,False,FN,CWE-79,False
 BenchmarkTest01193,ldapi,CWE-90,True,False,FN,,False
 BenchmarkTest01194,weakrand,CWE-330,True,False,FN,,False
 BenchmarkTest01195,hash,CWE-328,False,False,TN,,False
@@ -1205,13 +1205,13 @@ BenchmarkTest01203,sqli,CWE-89,False,False,TN,,False
 BenchmarkTest01204,xpathi,CWE-643,False,False,TN,,False
 BenchmarkTest01205,weakrand,CWE-330,False,False,TN,,False
 BenchmarkTest01206,hash,CWE-328,False,False,TN,,False
-BenchmarkTest01207,securecookie,CWE-614,False,True,FP,CWE-614,False
+BenchmarkTest01207,securecookie,CWE-614,False,True,FP,CWE-614 CWE-79,False
 BenchmarkTest01208,redirect,CWE-601,True,True,TP,CWE-601,False
 BenchmarkTest01209,redirect,CWE-601,False,True,FP,CWE-601,False
-BenchmarkTest01210,xss,CWE-79,True,False,FN,,False
-BenchmarkTest01211,xxe,CWE-611,False,True,FP,CWE-611,False
-BenchmarkTest01212,xxe,CWE-611,True,True,TP,CWE-611,False
-BenchmarkTest01213,xss,CWE-79,False,False,TN,,False
+BenchmarkTest01210,xss,CWE-79,True,True,TP,CWE-79,False
+BenchmarkTest01211,xxe,CWE-611,False,True,FP,CWE-611 CWE-79,False
+BenchmarkTest01212,xxe,CWE-611,True,True,TP,CWE-611 CWE-79,False
+BenchmarkTest01213,xss,CWE-79,False,True,FP,CWE-79,False
 BenchmarkTest01214,pathtraver,CWE-22,True,False,FN,,False
 BenchmarkTest01215,weakrand,CWE-330,False,False,TN,,False
 BenchmarkTest01216,deserialization,CWE-502,True,False,FN,,False

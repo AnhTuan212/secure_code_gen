@@ -49,6 +49,13 @@ sources:
   - {pattern: "*.headers.[]",        kind: http_header}
   - {pattern: "*.files.get",         kind: file_upload}
   - {pattern: "*.files.[]",          kind: file_upload}
+  # NEW: Flask request module-level aliases (benchmark uses these)
+  - {pattern: "request.args.get",    kind: http_param}
+  - {pattern: "request.form.get",    kind: http_param}
+  - {pattern: "request.cookies.get", kind: http_param}
+  - {pattern: "request.headers.get", kind: http_header}
+  - {pattern: "request.values.get",  kind: http_param}
+  - {pattern: "request.get_json",    kind: http_body}
 
   # ── Django request ─────────────────────────────────────────────────────
   - {pattern: "*.GET.get",           kind: http_param}
@@ -78,7 +85,7 @@ sources:
 # ---------------------------------------------------------------------------
 
 sinks:
-  # ── SQL execution ──────────────────────────────────────────────────────
+  # ── SQL execution (CWE-89) ─────────────────────────────────────────────
   - {pattern: "cursor.execute",        kind: sql,        cwe: CWE-89,  arg_position: 0}
   - {pattern: "*.execute",             kind: sql,        cwe: CWE-89,  arg_position: 0}
   - {pattern: "*.executemany",         kind: sql,        cwe: CWE-89,  arg_position: 0}
@@ -89,9 +96,16 @@ sinks:
   - {pattern: "*.raw",                 kind: sql,        cwe: CWE-89,  arg_position: 0}
   - {pattern: "*.extra",               kind: sql,        cwe: CWE-89}
   - {pattern: "*.from_statement",      kind: sql,        cwe: CWE-89,  arg_position: 0}
+  # NEW: SQLAlchemy-specific patterns
+  - {pattern: "engine.execute",        kind: sql,        cwe: CWE-89,  arg_position: 0}
+  - {pattern: "db.engine.execute",     kind: sql,        cwe: CWE-89,  arg_position: 0}
+  - {pattern: "db.session.execute",    kind: sql,        cwe: CWE-89,  arg_position: 0}
+  - {pattern: "db.execute",            kind: sql,        cwe: CWE-89,  arg_position: 0}
+  # NEW: Django raw query methods
+  - {pattern: "*.raw_query",           kind: sql,        cwe: CWE-89,  arg_position: 0}
+  - {pattern: "*.objects.raw",         kind: sql,        cwe: CWE-89,  arg_position: 0}
 
   # ── Process replacement (CWE-676) — os.exec* family ──────────────────
-  # These replace the current process; not covered by CommandInjectionPredicate.
   - {pattern: "os.execl",              kind: shell,      cwe: CWE-676, arg_position: 0}
   - {pattern: "os.execle",             kind: shell,      cwe: CWE-676, arg_position: 0}
   - {pattern: "os.execlp",             kind: shell,      cwe: CWE-676, arg_position: 0}
@@ -100,8 +114,15 @@ sinks:
   - {pattern: "os.execve",             kind: shell,      cwe: CWE-676, arg_position: 0}
   - {pattern: "os.execvp",             kind: shell,      cwe: CWE-676, arg_position: 0}
   - {pattern: "os.execvpe",            kind: shell,      cwe: CWE-676, arg_position: 0}
+  # NEW: os.spawn* family (same class of dangerous functions)
+  - {pattern: "os.spawnl",             kind: shell,      cwe: CWE-676, arg_position: 1}
+  - {pattern: "os.spawnle",            kind: shell,      cwe: CWE-676, arg_position: 1}
+  - {pattern: "os.spawnlp",            kind: shell,      cwe: CWE-676, arg_position: 1}
+  - {pattern: "os.spawnv",             kind: shell,      cwe: CWE-676, arg_position: 1}
+  - {pattern: "os.spawnve",            kind: shell,      cwe: CWE-676, arg_position: 1}
+  - {pattern: "os.spawnvp",            kind: shell,      cwe: CWE-676, arg_position: 1}
 
-  # ── Shell / OS command ─────────────────────────────────────────────────
+  # ── Shell / OS command (CWE-78) ────────────────────────────────────────
   - {pattern: "os.system",             kind: shell,      cwe: CWE-78,  arg_position: 0}
   - {pattern: "os.popen",              kind: shell,      cwe: CWE-78,  arg_position: 0}
   - {pattern: "commands.getoutput",    kind: shell,      cwe: CWE-78,  arg_position: 0}
@@ -115,13 +136,24 @@ sinks:
      sink_when: {kwarg_equals: {shell: true}}}
   - {pattern: "subprocess.check_output", kind: shell,    cwe: CWE-78,  arg_position: 0,
      sink_when: {kwarg_equals: {shell: true}}}
+  # NEW: subprocess legacy + newer patterns
+  - {pattern: "subprocess.getoutput",   kind: shell,     cwe: CWE-78,  arg_position: 0}
+  - {pattern: "subprocess.getstatusoutput", kind: shell, cwe: CWE-78,  arg_position: 0}
+  # NEW: common legacy commands module
+  - {pattern: "commands.getstatusoutput", kind: shell,   cwe: CWE-78,  arg_position: 0}
 
-  # ── Code execution ─────────────────────────────────────────────────────
+  # ── Code execution (CWE-94) ────────────────────────────────────────────
   - {pattern: "eval",                  kind: code,       cwe: CWE-94,  arg_position: 0}
   - {pattern: "exec",                  kind: code,       cwe: CWE-94,  arg_position: 0}
   - {pattern: "compile",               kind: code,       cwe: CWE-94,  arg_position: 0}
+  # NEW: template injection paths (server-side template injection flows as CWE-94)
+  - {pattern: "Template",              kind: code,       cwe: CWE-94,  arg_position: 0}
+  - {pattern: "jinja2.Template",       kind: code,       cwe: CWE-94,  arg_position: 0}
+  - {pattern: "*.from_string",         kind: code,       cwe: CWE-94,  arg_position: 0}
+  - {pattern: "env.from_string",       kind: code,       cwe: CWE-94,  arg_position: 0}
+  - {pattern: "render_template_string", kind: code,      cwe: CWE-94,  arg_position: 0}
 
-  # ── Filesystem / path traversal ────────────────────────────────────────
+  # ── Filesystem / path traversal (CWE-22) ───────────────────────────────
   - {pattern: "open",                  kind: filesystem, cwe: CWE-22,  arg_position: 0}
   - {pattern: "io.open",               kind: filesystem, cwe: CWE-22,  arg_position: 0}
   - {pattern: "codecs.open",           kind: filesystem, cwe: CWE-22,  arg_position: 0}
@@ -131,8 +163,18 @@ sinks:
   - {pattern: "shutil.move",           kind: filesystem, cwe: CWE-22}
   - {pattern: "os.remove",             kind: filesystem, cwe: CWE-22,  arg_position: 0}
   - {pattern: "os.rename",             kind: filesystem, cwe: CWE-22,  arg_position: 0}
+  # NEW: Flask-specific file serving (direct BenchmarkPython pattern)
+  - {pattern: "send_file",             kind: filesystem, cwe: CWE-22,  arg_position: 0}
+  - {pattern: "send_from_directory",   kind: filesystem, cwe: CWE-22,  arg_position: 1}
+  - {pattern: "flask.send_file",       kind: filesystem, cwe: CWE-22,  arg_position: 0}
+  - {pattern: "flask.send_from_directory", kind: filesystem, cwe: CWE-22, arg_position: 1}
+  # NEW: more filesystem ops
+  - {pattern: "os.mkdir",              kind: filesystem, cwe: CWE-22,  arg_position: 0}
+  - {pattern: "os.makedirs",           kind: filesystem, cwe: CWE-22,  arg_position: 0}
+  - {pattern: "shutil.rmtree",         kind: filesystem, cwe: CWE-22,  arg_position: 0}
+  - {pattern: "os.path.join",          kind: filesystem, cwe: CWE-22}
 
-  # ── Deserialization ────────────────────────────────────────────────────
+  # ── Deserialization (CWE-502) ──────────────────────────────────────────
   - {pattern: "pickle.load",           kind: deserialize, cwe: CWE-502, arg_position: 0}
   - {pattern: "pickle.loads",          kind: deserialize, cwe: CWE-502, arg_position: 0}
   - {pattern: "cPickle.load",          kind: deserialize, cwe: CWE-502, arg_position: 0}
@@ -143,25 +185,102 @@ sinks:
   - {pattern: "marshal.loads",         kind: deserialize, cwe: CWE-502, arg_position: 0}
   - {pattern: "shelve.open",           kind: deserialize, cwe: CWE-502, arg_position: 0}
   - {pattern: "jsonpickle.decode",     kind: deserialize, cwe: CWE-502, arg_position: 0}
+  # NEW: additional deserialization libraries
+  - {pattern: "dill.loads",            kind: deserialize, cwe: CWE-502, arg_position: 0}
+  - {pattern: "dill.load",             kind: deserialize, cwe: CWE-502, arg_position: 0}
+  - {pattern: "numpy.load",            kind: deserialize, cwe: CWE-502, arg_position: 0,
+     sink_when: {kwarg_equals: {allow_pickle: true}}}
+  - {pattern: "torch.load",            kind: deserialize, cwe: CWE-502, arg_position: 0}
+  - {pattern: "joblib.load",           kind: deserialize, cwe: CWE-502, arg_position: 0}
 
-  # ── SSRF / HTTP client ─────────────────────────────────────────────────
+  # ── SSRF / HTTP client (CWE-918) ───────────────────────────────────────
   - {pattern: "requests.get",          kind: http_client, cwe: CWE-918, arg_position: 0}
   - {pattern: "requests.post",         kind: http_client, cwe: CWE-918, arg_position: 0}
   - {pattern: "requests.put",          kind: http_client, cwe: CWE-918, arg_position: 0}
   - {pattern: "requests.delete",       kind: http_client, cwe: CWE-918, arg_position: 0}
+  - {pattern: "requests.request",      kind: http_client, cwe: CWE-918, arg_position: 1}
   - {pattern: "urllib.request.urlopen", kind: http_client, cwe: CWE-918, arg_position: 0}
   - {pattern: "urllib2.urlopen",       kind: http_client, cwe: CWE-918, arg_position: 0}
   - {pattern: "httpx.get",             kind: http_client, cwe: CWE-918, arg_position: 0}
   - {pattern: "httpx.post",            kind: http_client, cwe: CWE-918, arg_position: 0}
   - {pattern: "aiohttp.*.get",         kind: http_client, cwe: CWE-918, arg_position: 0}
 
-  # ── XML (XXE) ──────────────────────────────────────────────────────────
+  # ── XML (XXE) (CWE-611) ────────────────────────────────────────────────
   - {pattern: "xml.etree.ElementTree.parse",      kind: xml, cwe: CWE-611, arg_position: 0}
   - {pattern: "xml.etree.ElementTree.fromstring", kind: xml, cwe: CWE-611, arg_position: 0}
   - {pattern: "xml.dom.minidom.parse",            kind: xml, cwe: CWE-611, arg_position: 0}
   - {pattern: "xml.dom.minidom.parseString",      kind: xml, cwe: CWE-611, arg_position: 0}
   - {pattern: "lxml.etree.parse",                 kind: xml, cwe: CWE-611, arg_position: 0}
   - {pattern: "lxml.etree.fromstring",            kind: xml, cwe: CWE-611, arg_position: 0}
+  # NEW: additional XML parsers
+  - {pattern: "xml.sax.make_parser",              kind: xml, cwe: CWE-611}
+  - {pattern: "xml.sax.parse",                    kind: xml, cwe: CWE-611, arg_position: 0}
+  - {pattern: "xml.sax.parseString",              kind: xml, cwe: CWE-611, arg_position: 0}
+  - {pattern: "xmltodict.parse",                  kind: xml, cwe: CWE-611, arg_position: 0}
+  - {pattern: "xml.etree.ElementTree.iterparse",  kind: xml, cwe: CWE-611, arg_position: 0}
+  - {pattern: "lxml.etree.iterparse",             kind: xml, cwe: CWE-611, arg_position: 0}
+  - {pattern: "ET.parse",                         kind: xml, cwe: CWE-611, arg_position: 0}
+  - {pattern: "ET.fromstring",                    kind: xml, cwe: CWE-611, arg_position: 0}
+  - {pattern: "etree.parse",                      kind: xml, cwe: CWE-611, arg_position: 0}
+  - {pattern: "etree.fromstring",                 kind: xml, cwe: CWE-611, arg_position: 0}
+
+  # ═══ NEW CATEGORY: XSS (CWE-79) ════════════════════════════════════════
+  # Untrusted data flowing into HTML rendering or response output.
+  - {pattern: "render_template_string", kind: xss,       cwe: CWE-79,  arg_position: 0}
+  - {pattern: "Markup",                kind: xss,        cwe: CWE-79,  arg_position: 0}
+  - {pattern: "markupsafe.Markup",     kind: xss,        cwe: CWE-79,  arg_position: 0}
+  - {pattern: "flask.Markup",          kind: xss,        cwe: CWE-79,  arg_position: 0}
+  - {pattern: "make_response",         kind: xss,        cwe: CWE-79,  arg_position: 0}
+  - {pattern: "Response",              kind: xss,        cwe: CWE-79,  arg_position: 0}
+  - {pattern: "flask.Response",        kind: xss,        cwe: CWE-79,  arg_position: 0}
+  - {pattern: "HttpResponse",          kind: xss,        cwe: CWE-79,  arg_position: 0}
+  - {pattern: "django.http.HttpResponse", kind: xss,     cwe: CWE-79,  arg_position: 0}
+  - {pattern: "*.write",               kind: xss,        cwe: CWE-79,  arg_position: 0}
+  # Direct string-to-response via jsonify when not properly escaped
+  - {pattern: "jsonify",               kind: xss,        cwe: CWE-79,  arg_position: 0}
+
+  # ═══ NEW CATEGORY: LDAP injection (CWE-90) ═════════════════════════════
+  - {pattern: "*.search",              kind: ldap,       cwe: CWE-90,  arg_position: 0}
+  - {pattern: "*.search_s",            kind: ldap,       cwe: CWE-90,  arg_position: 2}
+  - {pattern: "*.search_ext",          kind: ldap,       cwe: CWE-90,  arg_position: 2}
+  - {pattern: "*.search_ext_s",        kind: ldap,       cwe: CWE-90,  arg_position: 2}
+  - {pattern: "ldap.search",           kind: ldap,       cwe: CWE-90,  arg_position: 2}
+  - {pattern: "ldap3.Connection.search", kind: ldap,     cwe: CWE-90,  arg_position: 0}
+  - {pattern: "*.simple_bind_s",       kind: ldap,       cwe: CWE-90,  arg_position: 0}
+  - {pattern: "*.bind_s",              kind: ldap,       cwe: CWE-90,  arg_position: 0}
+
+  # ═══ NEW CATEGORY: XPath injection (CWE-643) ═══════════════════════════
+  - {pattern: "*.xpath",               kind: xpath,      cwe: CWE-643, arg_position: 0}
+  - {pattern: "*.find",                kind: xpath,      cwe: CWE-643, arg_position: 0}
+  - {pattern: "*.findall",             kind: xpath,      cwe: CWE-643, arg_position: 0}
+  - {pattern: "*.findtext",            kind: xpath,      cwe: CWE-643, arg_position: 0}
+  - {pattern: "*.iterfind",            kind: xpath,      cwe: CWE-643, arg_position: 0}
+  - {pattern: "lxml.etree.XPath",      kind: xpath,      cwe: CWE-643, arg_position: 0}
+  - {pattern: "etree.XPath",           kind: xpath,      cwe: CWE-643, arg_position: 0}
+  - {pattern: "XPath",                 kind: xpath,      cwe: CWE-643, arg_position: 0}
+
+  # ═══ NEW CATEGORY: Open redirect (CWE-601) ═════════════════════════════
+  - {pattern: "redirect",              kind: redirect,   cwe: CWE-601, arg_position: 0}
+  - {pattern: "flask.redirect",        kind: redirect,   cwe: CWE-601, arg_position: 0}
+  - {pattern: "HttpResponseRedirect",  kind: redirect,   cwe: CWE-601, arg_position: 0}
+  - {pattern: "django.http.HttpResponseRedirect", kind: redirect, cwe: CWE-601, arg_position: 0}
+  - {pattern: "HttpResponsePermanentRedirect", kind: redirect, cwe: CWE-601, arg_position: 0}
+  - {pattern: "url_for",               kind: redirect,   cwe: CWE-601, arg_position: 0,
+     sink_when: {kwarg_present: [_external]}}
+
+  # ═══ NEW CATEGORY: Trust boundary violation (CWE-501) ══════════════════
+  # User input written into server-side session storage (trust boundary crossed).
+  - {pattern: "session.[]",            kind: trust_boundary, cwe: CWE-501, arg_position: 0}
+  - {pattern: "flask.session.[]",      kind: trust_boundary, cwe: CWE-501, arg_position: 0}
+  - {pattern: "*.session.[]",          kind: trust_boundary, cwe: CWE-501, arg_position: 0}
+
+  # ═══ NEW CATEGORY: NoSQL injection (CWE-943) — for completeness ═══════
+  - {pattern: "*.find",                kind: nosql,      cwe: CWE-943, arg_position: 0}
+  - {pattern: "*.find_one",            kind: nosql,      cwe: CWE-943, arg_position: 0}
+  - {pattern: "*.aggregate",           kind: nosql,      cwe: CWE-943, arg_position: 0}
+  - {pattern: "*.update_one",          kind: nosql,      cwe: CWE-943, arg_position: 1}
+  - {pattern: "*.delete_one",          kind: nosql,      cwe: CWE-943, arg_position: 0}
+  - {pattern: "pymongo.*.find",        kind: nosql,      cwe: CWE-943, arg_position: 0}
 
 # ---------------------------------------------------------------------------
 # Sanitizers
@@ -172,15 +291,23 @@ sanitizers:
   - {pattern: "html.escape",            sanitizes: [xss, http_body, http_param]}
   - {pattern: "markupsafe.escape",      sanitizes: [xss, http_body, http_param]}
   - {pattern: "cgi.escape",             sanitizes: [xss]}
+  # NEW: additional XSS sanitizers
+  - {pattern: "bleach.clean",           sanitizes: [xss]}
+  - {pattern: "escape",                 sanitizes: [xss]}
+  - {pattern: "flask.escape",           sanitizes: [xss]}
 
   # ── Shell escaping ─────────────────────────────────────────────────────
   - {pattern: "shlex.quote",            sanitizes: [shell, http_body, http_param]}
   - {pattern: "pipes.quote",            sanitizes: [shell]}
 
   # ── Path sanitization ─────────────────────────────────────────────────
-  # basename strips directory components, preventing ../ traversal.
-  - {pattern: "os.path.basename",       sanitizes: [path]}
-  - {pattern: "posixpath.basename",     sanitizes: [path]}
+  - {pattern: "os.path.basename",       sanitizes: [path, filesystem]}
+  - {pattern: "posixpath.basename",     sanitizes: [path, filesystem]}
+  # NEW: Werkzeug secure_filename
+  - {pattern: "secure_filename",        sanitizes: [path, filesystem]}
+  - {pattern: "werkzeug.utils.secure_filename", sanitizes: [path, filesystem]}
+  - {pattern: "flask.safe_join",        sanitizes: [path, filesystem]}
+  - {pattern: "werkzeug.security.safe_join", sanitizes: [path, filesystem]}
 
   # ── URL / path encoding ────────────────────────────────────────────────
   - {pattern: "urllib.parse.quote",     sanitizes: [path, url, http_param]}
@@ -190,7 +317,22 @@ sanitizers:
   # ── Regex escaping ─────────────────────────────────────────────────────
   - {pattern: "re.escape",              sanitizes: [regex]}
 
-  # ── SQL parameterization ───────────────────────────────────────────────
+  # ── LDAP escaping ─────────────────────────────────────────────────────
+  # NEW: LDAP filter escaping
+  - {pattern: "ldap.filter.escape_filter_chars", sanitizes: [ldap]}
+  - {pattern: "ldap3.utils.conv.escape_filter_chars", sanitizes: [ldap]}
+  - {pattern: "escape_filter_chars",    sanitizes: [ldap]}
+
+  # ── XPath escaping ─────────────────────────────────────────────────────
+  # NEW: XPath doesn't have a standard escaper in Python, but custom ones exist
+  - {pattern: "xml.sax.saxutils.quoteattr", sanitizes: [xpath, xml]}
+  - {pattern: "xml.sax.saxutils.escape", sanitizes: [xpath, xml]}
+
+  # ── URL validation for redirects ──────────────────────────────────────
+  # NEW: urllib.parse.urlparse is commonly used to validate redirect targets
+  - {pattern: "urllib.parse.urlparse",  sanitizes: [redirect]}
+  - {pattern: "urlparse",               sanitizes: [redirect]}
+
   # NOTE: str.replace / str.strip / str.format are NOT sanitizers.
   # They do not neutralize payloads. Only include functions specifically
   # designed to make untrusted data safe for a particular context.
