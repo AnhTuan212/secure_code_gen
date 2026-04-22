@@ -48,8 +48,9 @@ def merge(snapshots, snippet) -> Tuple[Dict[str, int], Dict[str, dict]]:
             if all(v.verify(snap, candidate, snippet) for v in chain):
                 if cwe not in result:
                     result[cwe] = 1
+                    is_intrinsic = candidate.get("rule_id", "").startswith("execsae.intrinsic")
                     sources[cwe] = {
-                        "source":  "semgrep",
+                        "source":  "static" if is_intrinsic else "semgrep",
                         "rule_id": candidate.get("rule_id", ""),
                         "line":    candidate.get("line_start"),
                         "sink_fn": None,

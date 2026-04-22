@@ -126,6 +126,7 @@ def display(
                 "semgrep":  "blue",
                 "taint":    "yellow",
                 "dynamic":  "cyan",
+                "static":   "magenta",
             }
             ltbl = Table(box=box.ROUNDED, show_header=True,
                          header_style="bold", padding=(0, 1))

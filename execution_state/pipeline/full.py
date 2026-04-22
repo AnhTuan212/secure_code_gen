@@ -25,7 +25,7 @@ from __future__ import annotations
 import ast
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Dict, List, Optional, Set
+from typing import Dict, List, Optional, Set, Tuple
 
 from pipeline.merger import merge as _merger_merge
 
@@ -45,6 +45,9 @@ from taint.specs import load_taint_specs
 
 # Dynamic instrumentation
 from dynamic import list_defined_functions, run_dynamic_analysis
+
+# C-field intrinsic CWE detection (Layer 1 tag → candidate generation)
+from labeling.constants import WEAK_HASH_FUNCTIONS, WEAK_RNG_FUNCTIONS
 
 # Taint kinds that represent actual untrusted external input.
 # Bare 'param' taint is intentionally excluded — function parameters that
@@ -204,6 +207,15 @@ def analyze_snippet(
     lifecycle_candidates = _generate_lifecycle_candidates(v1_result.snapshots)
     for snap in v1_result.snapshots:
         snap.semgrep_candidates.extend(lifecycle_candidates)
+
+    # C-field tag candidates (CWE-328/330) — intrinsic CWEs where calling the
+    # function is the vulnerability; no taint required.
+    tag_candidates = _generate_tag_candidates(v1_result.snapshots)
+    _tag_by_line: Dict[int, List[Dict]] = {}
+    for _tc in tag_candidates:
+        _tag_by_line.setdefault(_tc["line_start"], []).append(_tc)
+    for snap in v1_result.snapshots:
+        snap.semgrep_candidates.extend(_tag_by_line.get(snap.program_point.line_no, []))
 
     # ── Layer 4: Merge + Label ─────────────────────────────────────────────
     # Pass 1: verify Semgrep candidates via verifier chains (T/V/L evidence)
@@ -427,6 +439,51 @@ def _attach_semgrep_candidates(
             by_line.setdefault(ln, []).append(candidate)
     for snap in snapshots:
         snap.semgrep_candidates = by_line.get(snap.program_point.line_no, [])
+
+
+# C-field tag → (constants set, CWE, rule_id)
+# The constants set is the authoritative whitelist; the C-tag is the coarse Layer 1 filter.
+_TAG_INTRINSIC: List[Tuple[str, frozenset, str, str]] = [
+    ("weak_rng_source",       WEAK_RNG_FUNCTIONS,  "CWE-330", "execsae.intrinsic.weak-rng"),
+    ("weak_crypto_primitive", WEAK_HASH_FUNCTIONS, "CWE-328", "execsae.intrinsic.weak-hash"),
+]
+
+
+def _generate_tag_candidates(snapshots: List[Snapshot]) -> List[Dict]:
+    """Generate CWE-328/330 candidates from C-field tags + constants.py validation.
+
+    Fires for Call-kind snapshots where the C-tag is set AND the call name is
+    in the corresponding constants.py authoritative set.  No taint required —
+    calling the function IS the vulnerability.
+    """
+    candidates: List[Dict] = []
+    seen: set = set()
+    for snap in snapshots:
+        if snap.program_point.kind != "Call":
+            continue
+        name = snap.program_point.name
+        line = snap.program_point.line_no
+        for tag, func_set, cwe, rule_id in _TAG_INTRINSIC:
+            if tag not in snap.C.tags:
+                continue
+            if name not in func_set:
+                continue
+            key = (cwe, line)
+            if key in seen:
+                continue
+            seen.add(key)
+            candidates.append({
+                "cwe":        cwe,
+                "rule_id":    rule_id,
+                "line_start": line,
+                "line_end":   line,
+                "col_start":  0,
+                "col_end":    0,
+                "severity":   "WARNING",
+                "metavars":   {},
+                "message":    f"Dangerous function (C-field): {name}",
+            })
+    return candidates
 
 
 def _generate_lifecycle_candidates(snapshots: List[Snapshot]) -> List[Dict]:

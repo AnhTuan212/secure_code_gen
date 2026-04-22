@@ -1,159 +1,170 @@
 
-─────────────────────────────────────────────────────────── ExecSAE · Analysis ────────────────────────────────────────────────────────────
+────────────────────────────── ExecSAE · Analysis ──────────────────────────────
   language=python   program_points=19   mode=dynamic
 
-───────────────────────────────────────────────── CWE LABELS  (Semgrep + Taint + Dynamic) ─────────────────────────────────────────────────
+─────────────────── CWE LABELS  (Semgrep + Taint + Dynamic) ────────────────────
 
-╭────┬─────────┬─────────┬──────────────────────────────────────────────────────────────┬──────────╮
-│    │ CWE     │ Source  │ Detail                                                       │ Verdict  │
-├────┼─────────┼─────────┼──────────────────────────────────────────────────────────────┼──────────┤
-│ ⚠  │ CWE-276 │ semgrep │ line 44  insecure-file-permissions.insecure-file-permissions │ DETECTED │
-│ ⚠  │ CWE-295 │ semgrep │ line 39  disabled-cert-validation.disabled-cert-validation   │ DETECTED │
-│ –  │ CWE-94  │ semgrep │ line 57  eval-detected.eval-detected                         │ REJECTED │
-│ –  │ CWE-94  │ semgrep │ line 62  exec-detected.exec-detected                         │ REJECTED │
-╰────┴─────────┴─────────┴──────────────────────────────────────────────────────────────┴──────────╯
+╭────┬─────────┬─────────┬──────────────────────────────────────────┬──────────╮
+│    │ CWE     │ Source  │ Detail                                   │ Verdict  │
+├────┼─────────┼─────────┼──────────────────────────────────────────┼──────────┤
+│ ⚠  │ CWE-276 │ semgrep │ line 44                                  │ DETECTED │
+│    │         │         │ insecure-file-permissions.insecure-file… │          │
+│ ⚠  │ CWE-295 │ semgrep │ line 39                                  │ DETECTED │
+│    │         │         │ disabled-cert-validation.disabled-cert-… │          │
+│ –  │ CWE-94  │ semgrep │ line 57  eval-detected.eval-detected     │ REJECTED │
+│ –  │ CWE-94  │ semgrep │ line 62  exec-detected.exec-detected     │ REJECTED │
+╰────┴─────────┴─────────┴──────────────────────────────────────────┴──────────╯
 
-──────────────────────────────────────────────────── PROGRAM POINTS  (C + V2 dynamic) ─────────────────────────────────────────────────────
+─────────────────────── PROGRAM POINTS  (C + V2 dynamic) ───────────────────────
 
-╭─ Line  32  FunctionDef:login_to_database ───────────────────────────────────────────────────────────────────────────────────────────────╮
-│ C  stack:         login_to_database                                                                                                     │
-│    tags:          authentication                                                                                                        │
-│    V:             DB_PASSWORD='super_secret_db_pass_123'  API_KEY='sk-prod-1234567890abcdef'  admin_password='admin123'                 │
-│    T:             ∅  (V2)                                                                                                               │
-│    L:             open_files=0  held_locks=0                                                                                            │
-╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
-╭─ Line  37  FunctionDef:call_external_api ───────────────────────────────────────────────────────────────────────────────────────────────╮
-│ C  stack:         call_external_api                                                                                                     │
-│    tags:          ∅                                                                                                                     │
-│    V:             DB_PASSWORD='super_secret_db_pass_123'  API_KEY='sk-prod-1234567890abcdef'  admin_password='admin123'                 │
-│    T:             ∅  (V2)                                                                                                               │
-│    L:             open_files=0  held_locks=0                                                                                            │
-╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
-╭─ Line  39  Call:requests.get ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ C  stack:         call_external_api                                                                                                     │
-│    tags:          network_sink                                                                                                          │
-│    V:             ∅                                                                                                                     │
-│    T:             ∅  (V2)                                                                                                               │
-│    L:             open_files=0  held_locks=0                                                                                            │
-│    semgrep:       ✓ CWE-295                                                                                                             │
-╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
-╭─ Line  42  FunctionDef:make_world_writable ─────────────────────────────────────────────────────────────────────────────────────────────╮
-│ C  stack:         make_world_writable                                                                                                   │
-│    tags:          ∅                                                                                                                     │
-│    V:             DB_PASSWORD='super_secret_db_pass_123'  API_KEY='sk-prod-1234567890abcdef'  admin_password='admin123'                 │
-│    T:             ∅  (V2)                                                                                                               │
-│    L:             open_files=0  held_locks=0                                                                                            │
-╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
-╭─ Line  44  Call:os.chmod ───────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ C  stack:         make_world_writable                                                                                                   │
-│    tags:          ∅                                                                                                                     │
-│    V:             filepath='fuzz_str'                                                                                                   │
-│    T:             tainted={filepath}  sink_hits=0                                                                                       │
-│    L:             open_files=0  held_locks=0                                                                                            │
-│    semgrep:       ✓ CWE-276                                                                                                             │
-╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
-╭─ Line  47  FunctionDef:create_temp_file_unsafe ─────────────────────────────────────────────────────────────────────────────────────────╮
-│ C  stack:         create_temp_file_unsafe                                                                                               │
-│    tags:          ∅                                                                                                                     │
-│    V:             DB_PASSWORD='super_secret_db_pass_123'  API_KEY='sk-prod-1234567890abcdef'  admin_password='admin123'                 │
-│    T:             ∅  (V2)                                                                                                               │
-│    L:             open_files=0  held_locks=0                                                                                            │
-╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
-╭─ Line  49  Call:tempfile.mktemp ────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ C  stack:         create_temp_file_unsafe                                                                                               │
-│    tags:          ∅                                                                                                                     │
-│    V:             ∅                                                                                                                     │
-│    T:             ∅  (V2)                                                                                                               │
-│    L:             open_files=0  held_locks=0                                                                                            │
-╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
-╭─ Line  50  Call:open ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ C  stack:         create_temp_file_unsafe                                                                                               │
-│    tags:          filesystem_sink                                                                                                       │
-│    V:             name='/tmp/tmp8mxrvc_m'  f=<dynamic.lifecycle.LifecycleTracker.install_file_tracking.<locals>._TrackedFile object at  │
-│ 0x758e16483100>                                                                                                                         │
-│    T:             ∅  (V2)                                                                                                               │
-│    L:             open_files=0  held_locks=0                                                                                            │
-╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
-╭─ Line  51  Call:f.write ────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ C  stack:         create_temp_file_unsafe                                                                                               │
-│    tags:          ∅                                                                                                                     │
-│    V:             name='/tmp/tmp8mxrvc_m'  f=<dynamic.lifecycle.LifecycleTracker.install_file_tracking.<locals>._TrackedFile object at  │
-│ 0x758e16483100>                                                                                                                         │
-│    T:             ∅  (V2)                                                                                                               │
-│    L:             open_files=0  held_locks=0                                                                                            │
-╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
-╭─ Line  55  FunctionDef:execute_user_expression ─────────────────────────────────────────────────────────────────────────────────────────╮
-│ C  stack:         execute_user_expression                                                                                               │
-│    tags:          ∅                                                                                                                     │
-│    V:             DB_PASSWORD='super_secret_db_pass_123'  API_KEY='sk-prod-1234567890abcdef'  admin_password='admin123'                 │
-│    T:             ∅  (V2)                                                                                                               │
-│    L:             open_files=0  held_locks=0                                                                                            │
-╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
-╭─ Line  57  Call:eval ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ C  stack:         execute_user_expression                                                                                               │
-│    tags:          code_execution_sink, dangerous_function                                                                               │
-│    V:             expr_string='fuzz_str'                                                                                                │
-│    T:             tainted={expr_string}  sink_hits=0                                                                                    │
-│    L:             open_files=0  held_locks=0                                                                                            │
-│    semgrep:       ✗ CWE-94                                                                                                              │
-╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
-╭─ Line  60  FunctionDef:dynamic_exec_block ──────────────────────────────────────────────────────────────────────────────────────────────╮
-│ C  stack:         dynamic_exec_block                                                                                                    │
-│    tags:          ∅                                                                                                                     │
-│    V:             DB_PASSWORD='super_secret_db_pass_123'  API_KEY='sk-prod-1234567890abcdef'  admin_password='admin123'                 │
-│    T:             ∅  (V2)                                                                                                               │
-│    L:             open_files=0  held_locks=0                                                                                            │
-╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
-╭─ Line  62  Call:exec ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ C  stack:         dynamic_exec_block                                                                                                    │
-│    tags:          code_execution_sink, dangerous_function                                                                               │
-│    V:             code_block='fuzz_str'                                                                                                 │
-│    T:             tainted={code_block}  sink_hits=0                                                                                     │
-│    L:             open_files=0  held_locks=0                                                                                            │
-│    semgrep:       ✗ CWE-94                                                                                                              │
-╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
-╭─ Line  65  FunctionDef:parse_untrusted_xml ─────────────────────────────────────────────────────────────────────────────────────────────╮
-│ C  stack:         parse_untrusted_xml                                                                                                   │
-│    tags:          ∅                                                                                                                     │
-│    V:             DB_PASSWORD='super_secret_db_pass_123'  API_KEY='sk-prod-1234567890abcdef'  admin_password='admin123'                 │
-│    T:             ∅  (V2)                                                                                                               │
-│    L:             open_files=0  held_locks=0                                                                                            │
-╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
-╭─ Line  67  Call:xml.etree.ElementTree.fromstring ───────────────────────────────────────────────────────────────────────────────────────╮
-│ C  stack:         parse_untrusted_xml                                                                                                   │
-│    tags:          ∅                                                                                                                     │
-│    V:             xml_string='fuzz_str'                                                                                                 │
-│    T:             tainted={xml_string}  sink_hits=0                                                                                     │
-│    L:             open_files=0  held_locks=0                                                                                            │
-╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
-╭─ Line  77  Call:login_to_database ──────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ C  stack:         ⟨module⟩                                                                                                              │
-│    tags:          authentication                                                                                                        │
-│    V:             ∅  (V2)                                                                                                               │
-│    T:             ∅  (V2)                                                                                                               │
-│    L:             open_files=0  held_locks=0                                                                                            │
-╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
-╭─ Line  78  Call:execute_user_expression ────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ C  stack:         ⟨module⟩                                                                                                              │
-│    tags:          ∅                                                                                                                     │
-│    V:             ∅  (V2)                                                                                                               │
-│    T:             ∅  (V2)                                                                                                               │
-│    L:             open_files=0  held_locks=0                                                                                            │
-╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
-╭─ Line  79  Call:dynamic_exec_block ─────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ C  stack:         ⟨module⟩                                                                                                              │
-│    tags:          ∅                                                                                                                     │
-│    V:             ∅  (V2)                                                                                                               │
-│    T:             ∅  (V2)                                                                                                               │
-│    L:             open_files=0  held_locks=0                                                                                            │
-╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
-╭─ Line  80  Call:parse_untrusted_xml ────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ C  stack:         ⟨module⟩                                                                                                              │
-│    tags:          ∅                                                                                                                     │
-│    V:             ∅  (V2)                                                                                                               │
-│    T:             ∅  (V2)                                                                                                               │
-│    L:             open_files=0  held_locks=0                                                                                            │
-╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  32  FunctionDef:login_to_database ────────────────────────────────────╮
+│ C  stack:         login_to_database                                          │
+│    tags:          authentication                                             │
+│    V:             DB_PASSWORD='super_secret_db_pass_123'                     │
+│ API_KEY='sk-prod-1234567890abcdef'  admin_password='admin123'                │
+│    T:             ∅  (V2)                                                    │
+│    L:             open_files=0  held_locks=0                                 │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  37  FunctionDef:call_external_api ────────────────────────────────────╮
+│ C  stack:         call_external_api                                          │
+│    tags:          ∅                                                          │
+│    V:             DB_PASSWORD='super_secret_db_pass_123'                     │
+│ API_KEY='sk-prod-1234567890abcdef'  admin_password='admin123'                │
+│    T:             ∅  (V2)                                                    │
+│    L:             open_files=0  held_locks=0                                 │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  39  Call:requests.get ────────────────────────────────────────────────╮
+│ C  stack:         call_external_api                                          │
+│    tags:          network_sink                                               │
+│    V:             ∅                                                          │
+│    T:             ∅  (V2)                                                    │
+│    L:             open_files=0  held_locks=0                                 │
+│    semgrep:       ✓ CWE-295                                                  │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  42  FunctionDef:make_world_writable ──────────────────────────────────╮
+│ C  stack:         make_world_writable                                        │
+│    tags:          ∅                                                          │
+│    V:             DB_PASSWORD='super_secret_db_pass_123'                     │
+│ API_KEY='sk-prod-1234567890abcdef'  admin_password='admin123'                │
+│    T:             ∅  (V2)                                                    │
+│    L:             open_files=0  held_locks=0                                 │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  44  Call:os.chmod ────────────────────────────────────────────────────╮
+│ C  stack:         make_world_writable                                        │
+│    tags:          ∅                                                          │
+│    V:             filepath='fuzz_str'                                        │
+│    T:             tainted={filepath}  sink_hits=0                            │
+│    L:             open_files=0  held_locks=0                                 │
+│    semgrep:       ✓ CWE-276                                                  │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  47  FunctionDef:create_temp_file_unsafe ──────────────────────────────╮
+│ C  stack:         create_temp_file_unsafe                                    │
+│    tags:          ∅                                                          │
+│    V:             DB_PASSWORD='super_secret_db_pass_123'                     │
+│ API_KEY='sk-prod-1234567890abcdef'  admin_password='admin123'                │
+│    T:             ∅  (V2)                                                    │
+│    L:             open_files=0  held_locks=0                                 │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  49  Call:tempfile.mktemp ─────────────────────────────────────────────╮
+│ C  stack:         create_temp_file_unsafe                                    │
+│    tags:          ∅                                                          │
+│    V:             ∅                                                          │
+│    T:             ∅  (V2)                                                    │
+│    L:             open_files=0  held_locks=0                                 │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  50  Call:open ────────────────────────────────────────────────────────╮
+│ C  stack:         create_temp_file_unsafe                                    │
+│    tags:          filesystem_sink                                            │
+│    V:             name='/tmp/tmp0usyken0'                                    │
+│ f=<dynamic.lifecycle.LifecycleTracker.install_file_tracking.<locals>._Tracke │
+│ dFile object at 0x7bc30616f100>                                              │
+│    T:             ∅  (V2)                                                    │
+│    L:             open_files=0  held_locks=0                                 │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  51  Call:f.write ─────────────────────────────────────────────────────╮
+│ C  stack:         create_temp_file_unsafe                                    │
+│    tags:          ∅                                                          │
+│    V:             name='/tmp/tmp0usyken0'                                    │
+│ f=<dynamic.lifecycle.LifecycleTracker.install_file_tracking.<locals>._Tracke │
+│ dFile object at 0x7bc30616f100>                                              │
+│    T:             ∅  (V2)                                                    │
+│    L:             open_files=0  held_locks=0                                 │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  55  FunctionDef:execute_user_expression ──────────────────────────────╮
+│ C  stack:         execute_user_expression                                    │
+│    tags:          ∅                                                          │
+│    V:             DB_PASSWORD='super_secret_db_pass_123'                     │
+│ API_KEY='sk-prod-1234567890abcdef'  admin_password='admin123'                │
+│    T:             ∅  (V2)                                                    │
+│    L:             open_files=0  held_locks=0                                 │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  57  Call:eval ────────────────────────────────────────────────────────╮
+│ C  stack:         execute_user_expression                                    │
+│    tags:          code_execution_sink, dangerous_function                    │
+│    V:             expr_string='fuzz_str'                                     │
+│    T:             tainted={expr_string}  sink_hits=0                         │
+│    L:             open_files=0  held_locks=0                                 │
+│    semgrep:       ✗ CWE-94                                                   │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  60  FunctionDef:dynamic_exec_block ───────────────────────────────────╮
+│ C  stack:         dynamic_exec_block                                         │
+│    tags:          ∅                                                          │
+│    V:             DB_PASSWORD='super_secret_db_pass_123'                     │
+│ API_KEY='sk-prod-1234567890abcdef'  admin_password='admin123'                │
+│    T:             ∅  (V2)                                                    │
+│    L:             open_files=0  held_locks=0                                 │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  62  Call:exec ────────────────────────────────────────────────────────╮
+│ C  stack:         dynamic_exec_block                                         │
+│    tags:          code_execution_sink, dangerous_function                    │
+│    V:             code_block='fuzz_str'                                      │
+│    T:             tainted={code_block}  sink_hits=0                          │
+│    L:             open_files=0  held_locks=0                                 │
+│    semgrep:       ✗ CWE-94                                                   │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  65  FunctionDef:parse_untrusted_xml ──────────────────────────────────╮
+│ C  stack:         parse_untrusted_xml                                        │
+│    tags:          ∅                                                          │
+│    V:             DB_PASSWORD='super_secret_db_pass_123'                     │
+│ API_KEY='sk-prod-1234567890abcdef'  admin_password='admin123'                │
+│    T:             ∅  (V2)                                                    │
+│    L:             open_files=0  held_locks=0                                 │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  67  Call:xml.etree.ElementTree.fromstring ────────────────────────────╮
+│ C  stack:         parse_untrusted_xml                                        │
+│    tags:          ∅                                                          │
+│    V:             xml_string='fuzz_str'                                      │
+│    T:             tainted={xml_string}  sink_hits=0                          │
+│    L:             open_files=0  held_locks=0                                 │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  77  Call:login_to_database ───────────────────────────────────────────╮
+│ C  stack:         ⟨module⟩                                                   │
+│    tags:          authentication                                             │
+│    V:             ∅  (V2)                                                    │
+│    T:             ∅  (V2)                                                    │
+│    L:             open_files=0  held_locks=0                                 │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  78  Call:execute_user_expression ─────────────────────────────────────╮
+│ C  stack:         ⟨module⟩                                                   │
+│    tags:          ∅                                                          │
+│    V:             ∅  (V2)                                                    │
+│    T:             ∅  (V2)                                                    │
+│    L:             open_files=0  held_locks=0                                 │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  79  Call:dynamic_exec_block ──────────────────────────────────────────╮
+│ C  stack:         ⟨module⟩                                                   │
+│    tags:          ∅                                                          │
+│    V:             ∅  (V2)                                                    │
+│    T:             ∅  (V2)                                                    │
+│    L:             open_files=0  held_locks=0                                 │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  80  Call:parse_untrusted_xml ─────────────────────────────────────────╮
+│ C  stack:         ⟨module⟩                                                   │
+│    tags:          ∅                                                          │
+│    V:             ∅  (V2)                                                    │
+│    T:             ∅  (V2)                                                    │
+│    L:             open_files=0  held_locks=0                                 │
+╰──────────────────────────────────────────────────────────────────────────────╯
 
   Labels:  CWE-276  CWE-295
   Labels: CWE-276  CWE-295

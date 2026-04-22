@@ -79,6 +79,7 @@ DANGEROUS_PYTHON_FUNCTIONS = frozenset({
 WEAK_RNG_FUNCTIONS = frozenset({
     "random.random", "random.randint", "random.choice", "random.randrange",
     "random.uniform", "random.sample", "random.shuffle", "random.getrandbits",
+    "random.randbytes",
     "numpy.random.rand", "numpy.random.randint", "numpy.random.random",
     "rand", "srand", "random", "srandom",
     "lrand48", "mrand48", "drand48", "erand48", "jrand48",

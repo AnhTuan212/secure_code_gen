@@ -1,214 +1,219 @@
 
-─────────────────────────────────────────────────────────── ExecSAE · Analysis ────────────────────────────────────────────────────────────
+────────────────────────────── ExecSAE · Analysis ──────────────────────────────
   language=python   program_points=26   mode=dynamic
 
-───────────────────────────────────────────────── CWE LABELS  (Semgrep + Taint + Dynamic) ─────────────────────────────────────────────────
+─────────────────── CWE LABELS  (Semgrep + Taint + Dynamic) ────────────────────
 
-╭────┬─────────┬─────────┬───────────────────────────────────────────────────────────────────┬──────────╮
-│    │ CWE     │ Source  │ Detail                                                            │ Verdict  │
-├────┼─────────┼─────────┼───────────────────────────────────────────────────────────────────┼──────────┤
-│ ⚠  │ CWE-327 │ semgrep │ line 25  insecure-hash-algorithms-md5.insecure-hash-algorithm-md5 │ DETECTED │
-╰────┴─────────┴─────────┴───────────────────────────────────────────────────────────────────┴──────────╯
+╭────┬─────────┬─────────┬──────────────────────────────────────────┬──────────╮
+│    │ CWE     │ Source  │ Detail                                   │ Verdict  │
+├────┼─────────┼─────────┼──────────────────────────────────────────┼──────────┤
+│ ⚠  │ CWE-327 │ semgrep │ line 25                                  │ DETECTED │
+│    │         │         │ insecure-hash-algorithms-md5.insecure-h… │          │
+│ ⚠  │ CWE-328 │ static  │ line 25  intrinsic.weak-hash             │ DETECTED │
+│ ⚠  │ CWE-330 │ static  │ line 30  intrinsic.weak-rng              │ DETECTED │
+╰────┴─────────┴─────────┴──────────────────────────────────────────┴──────────╯
 
-──────────────────────────────────────────────────── PROGRAM POINTS  (C + V2 dynamic) ─────────────────────────────────────────────────────
+─────────────────────── PROGRAM POINTS  (C + V2 dynamic) ───────────────────────
 
-╭─ Line  23  FunctionDef:store_user_password ─────────────────────────────────────────────────────────────────────────────────────────────╮
-│ C  stack:         store_user_password                                                                                                   │
-│    tags:          credential_handling                                                                                                   │
-│    V:             ∅                                                                                                                     │
-│    T:             ∅  (V2)                                                                                                               │
-│    L:             ∅  (V2)                                                                                                               │
-╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
-╭─ Line  25  Call:hexdigest ──────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ C  stack:         store_user_password                                                                                                   │
-│    tags:          credential_handling, hash_function                                                                                    │
-│    V:             user_id='fuzz_str'  password='fuzz_str'                                                                               │
-│    T:             tainted={password, user_id}  sink_hits=0                                                                              │
-│    L:             ∅  (V2)                                                                                                               │
-│    semgrep:       ✓ CWE-327  ✓ CWE-327                                                                                                  │
-╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
-╭─ Line  25  Call:hashlib.md5 ────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ C  stack:         store_user_password                                                                                                   │
-│    tags:          credential_handling, hash_function, weak_crypto_primitive                                                             │
-│    V:             user_id='fuzz_str'  password='fuzz_str'                                                                               │
-│    T:             tainted={password, user_id}  sink_hits=0                                                                              │
-│    L:             ∅  (V2)                                                                                                               │
-│    semgrep:       ✓ CWE-327  ✓ CWE-327                                                                                                  │
-╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
-╭─ Line  25  Call:password.encode ────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ C  stack:         store_user_password                                                                                                   │
-│    tags:          credential_handling                                                                                                   │
-│    V:             user_id='fuzz_str'  password='fuzz_str'                                                                               │
-│    T:             tainted={password, user_id}  sink_hits=0                                                                              │
-│    L:             ∅  (V2)                                                                                                               │
-│    semgrep:       ✓ CWE-327  ✓ CWE-327                                                                                                  │
-╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
-╭─ Line  28  FunctionDef:generate_session_token ──────────────────────────────────────────────────────────────────────────────────────────╮
-│ C  stack:         generate_session_token                                                                                                │
-│    tags:          secret_generation, session_management                                                                                 │
-│    V:             ∅                                                                                                                     │
-│    T:             ∅  (V2)                                                                                                               │
-│    L:             ∅  (V2)                                                                                                               │
-╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
-╭─ Line  30  Call:random.random ──────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ C  stack:         generate_session_token                                                                                                │
-│    tags:          secret_generation, session_management, weak_rng_source                                                                │
-│    V:             user_id='fuzz_str'                                                                                                    │
-│    T:             tainted={seed, user_id}  sink_hits=0                                                                                  │
-│    L:             ∅  (V2)                                                                                                               │
-╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
-╭─ Line  31  Call:hexdigest ──────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ C  stack:         generate_session_token                                                                                                │
-│    tags:          hash_function, secret_generation, session_management                                                                  │
-│    V:             user_id='fuzz_str'  seed='0.5545532110367385fuzz_str'                                                                 │
-│    T:             tainted={seed, user_id}  sink_hits=0                                                                                  │
-│    L:             ∅  (V2)                                                                                                               │
-│    semgrep:       ✓ CWE-327                                                                                                             │
-╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
-╭─ Line  31  Call:hashlib.md5 ────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ C  stack:         generate_session_token                                                                                                │
-│    tags:          hash_function, secret_generation, session_management, weak_crypto_primitive                                           │
-│    V:             user_id='fuzz_str'  seed='0.5545532110367385fuzz_str'                                                                 │
-│    T:             tainted={seed, user_id}  sink_hits=0                                                                                  │
-│    L:             ∅  (V2)                                                                                                               │
-│    semgrep:       ✓ CWE-327                                                                                                             │
-╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
-╭─ Line  31  Call:seed.encode ────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ C  stack:         generate_session_token                                                                                                │
-│    tags:          secret_generation, session_management                                                                                 │
-│    V:             user_id='fuzz_str'  seed='0.5545532110367385fuzz_str'                                                                 │
-│    T:             tainted={seed, user_id}  sink_hits=0                                                                                  │
-│    L:             ∅  (V2)                                                                                                               │
-│    semgrep:       ✓ CWE-327                                                                                                             │
-╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
-╭─ Line  34  FunctionDef:create_api_key ──────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ C  stack:         create_api_key                                                                                                        │
-│    tags:          secret_generation                                                                                                     │
-│    V:             ∅                                                                                                                     │
-│    T:             ∅  (V2)                                                                                                               │
-│    L:             ∅  (V2)                                                                                                               │
-╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
-╭─ Line  36  Call:hexdigest ──────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ C  stack:         create_api_key                                                                                                        │
-│    tags:          hash_function, secret_generation                                                                                      │
-│    V:             client_id='fuzz_str'                                                                                                  │
-│    T:             tainted={client_id}  sink_hits=0                                                                                      │
-│    L:             ∅  (V2)                                                                                                               │
-│    semgrep:       ✓ CWE-327                                                                                                             │
-╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
-╭─ Line  36  Call:hashlib.md5 ────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ C  stack:         create_api_key                                                                                                        │
-│    tags:          hash_function, secret_generation, weak_crypto_primitive                                                               │
-│    V:             client_id='fuzz_str'                                                                                                  │
-│    T:             tainted={client_id}  sink_hits=0                                                                                      │
-│    L:             ∅  (V2)                                                                                                               │
-│    semgrep:       ✓ CWE-327                                                                                                             │
-╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
-╭─ Line  36  Call:client_id.encode ───────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ C  stack:         create_api_key                                                                                                        │
-│    tags:          secret_generation                                                                                                     │
-│    V:             client_id='fuzz_str'                                                                                                  │
-│    T:             tainted={client_id}  sink_hits=0                                                                                      │
-│    L:             ∅  (V2)                                                                                                               │
-│    semgrep:       ✓ CWE-327                                                                                                             │
-╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
-╭─ Line  39  FunctionDef:compute_url_signature ───────────────────────────────────────────────────────────────────────────────────────────╮
-│ C  stack:         compute_url_signature                                                                                                 │
-│    tags:          signing                                                                                                               │
-│    V:             ∅                                                                                                                     │
-│    T:             ∅  (V2)                                                                                                               │
-│    L:             ∅  (V2)                                                                                                               │
-╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
-╭─ Line  41  Call:hexdigest ──────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ C  stack:         compute_url_signature                                                                                                 │
-│    tags:          hash_function, signing                                                                                                │
-│    V:             url='fuzz_str'                                                                                                        │
-│    T:             tainted={url}  sink_hits=0                                                                                            │
-│    L:             ∅  (V2)                                                                                                               │
-│    semgrep:       ✓ CWE-327                                                                                                             │
-╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
-╭─ Line  41  Call:hashlib.md5 ────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ C  stack:         compute_url_signature                                                                                                 │
-│    tags:          hash_function, signing, weak_crypto_primitive                                                                         │
-│    V:             url='fuzz_str'                                                                                                        │
-│    T:             tainted={url}  sink_hits=0                                                                                            │
-│    L:             ∅  (V2)                                                                                                               │
-│    semgrep:       ✓ CWE-327                                                                                                             │
-╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
-╭─ Line  41  Call:url.encode ─────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ C  stack:         compute_url_signature                                                                                                 │
-│    tags:          signing                                                                                                               │
-│    V:             url='fuzz_str'                                                                                                        │
-│    T:             tainted={url}  sink_hits=0                                                                                            │
-│    L:             ∅  (V2)                                                                                                               │
-│    semgrep:       ✓ CWE-327                                                                                                             │
-╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
-╭─ Line  44  FunctionDef:verify_file_integrity ───────────────────────────────────────────────────────────────────────────────────────────╮
-│ C  stack:         verify_file_integrity                                                                                                 │
-│    tags:          integrity_check                                                                                                       │
-│    V:             ∅                                                                                                                     │
-│    T:             ∅  (V2)                                                                                                               │
-│    L:             ∅  (V2)                                                                                                               │
-╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
-╭─ Line  46  Call:open ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ C  stack:         verify_file_integrity                                                                                                 │
-│    tags:          filesystem_sink, integrity_check                                                                                      │
-│    V:             filepath='fuzz_str'                                                                                                   │
-│    T:             ∅  (V2)                                                                                                               │
-│    L:             ∅  (V2)                                                                                                               │
-╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
-╭─ Line  47  Call:hexdigest ──────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ C  stack:         verify_file_integrity                                                                                                 │
-│    tags:          hash_function, integrity_check                                                                                        │
-│    V:             ∅  (V2)                                                                                                               │
-│    T:             tainted={f, filepath}  sink_hits=0                                                                                    │
-│    L:             ∅  (V2)                                                                                                               │
-│    semgrep:       ✓ CWE-327                                                                                                             │
-╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
-╭─ Line  47  Call:hashlib.md5 ────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ C  stack:         verify_file_integrity                                                                                                 │
-│    tags:          hash_function, integrity_check, weak_crypto_primitive                                                                 │
-│    V:             ∅  (V2)                                                                                                               │
-│    T:             tainted={f, filepath}  sink_hits=0                                                                                    │
-│    L:             ∅  (V2)                                                                                                               │
-│    semgrep:       ✓ CWE-327                                                                                                             │
-╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
-╭─ Line  47  Call:f.read ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ C  stack:         verify_file_integrity                                                                                                 │
-│    tags:          integrity_check                                                                                                       │
-│    V:             ∅  (V2)                                                                                                               │
-│    T:             tainted={f, filepath}  sink_hits=0                                                                                    │
-│    L:             ∅  (V2)                                                                                                               │
-│    semgrep:       ✓ CWE-327                                                                                                             │
-╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
-╭─ Line  58  Call:store_user_password ────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ C  stack:         ⟨module⟩                                                                                                              │
-│    tags:          credential_handling                                                                                                   │
-│    V:             ∅  (V2)                                                                                                               │
-│    T:             ∅  (V2)                                                                                                               │
-│    L:             ∅  (V2)                                                                                                               │
-╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
-╭─ Line  59  Call:generate_session_token ─────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ C  stack:         ⟨module⟩                                                                                                              │
-│    tags:          secret_generation, session_management                                                                                 │
-│    V:             ∅  (V2)                                                                                                               │
-│    T:             ∅  (V2)                                                                                                               │
-│    L:             ∅  (V2)                                                                                                               │
-╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
-╭─ Line  60  Call:create_api_key ─────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ C  stack:         ⟨module⟩                                                                                                              │
-│    tags:          secret_generation                                                                                                     │
-│    V:             ∅  (V2)                                                                                                               │
-│    T:             ∅  (V2)                                                                                                               │
-│    L:             ∅  (V2)                                                                                                               │
-╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
-╭─ Line  61  Call:compute_url_signature ──────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ C  stack:         ⟨module⟩                                                                                                              │
-│    tags:          signing                                                                                                               │
-│    V:             ∅  (V2)                                                                                                               │
-│    T:             ∅  (V2)                                                                                                               │
-│    L:             ∅  (V2)                                                                                                               │
-╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  23  FunctionDef:store_user_password ──────────────────────────────────╮
+│ C  stack:         store_user_password                                        │
+│    tags:          credential_handling                                        │
+│    V:             ∅                                                          │
+│    T:             ∅  (V2)                                                    │
+│    L:             ∅  (V2)                                                    │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  25  Call:hexdigest ───────────────────────────────────────────────────╮
+│ C  stack:         store_user_password                                        │
+│    tags:          credential_handling, hash_function                         │
+│    V:             user_id='fuzz_str'  password='fuzz_str'                    │
+│    T:             tainted={password, user_id}  sink_hits=0                   │
+│    L:             ∅  (V2)                                                    │
+│    semgrep:       ✓ CWE-327  ✓ CWE-327  ✗ CWE-328  ✗ CWE-328  ✗ CWE-328      │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  25  Call:hashlib.md5 ─────────────────────────────────────────────────╮
+│ C  stack:         store_user_password                                        │
+│    tags:          credential_handling, hash_function, weak_crypto_primitive  │
+│    V:             user_id='fuzz_str'  password='fuzz_str'                    │
+│    T:             tainted={password, user_id}  sink_hits=0                   │
+│    L:             ∅  (V2)                                                    │
+│    semgrep:       ✓ CWE-327  ✓ CWE-327  ✗ CWE-328  ✗ CWE-328  ✗ CWE-328      │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  25  Call:password.encode ─────────────────────────────────────────────╮
+│ C  stack:         store_user_password                                        │
+│    tags:          credential_handling                                        │
+│    V:             user_id='fuzz_str'  password='fuzz_str'                    │
+│    T:             tainted={password, user_id}  sink_hits=0                   │
+│    L:             ∅  (V2)                                                    │
+│    semgrep:       ✓ CWE-327  ✓ CWE-327  ✗ CWE-328  ✗ CWE-328  ✗ CWE-328      │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  28  FunctionDef:generate_session_token ───────────────────────────────╮
+│ C  stack:         generate_session_token                                     │
+│    tags:          secret_generation, session_management                      │
+│    V:             ∅                                                          │
+│    T:             ∅  (V2)                                                    │
+│    L:             ∅  (V2)                                                    │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  30  Call:random.random ───────────────────────────────────────────────╮
+│ C  stack:         generate_session_token                                     │
+│    tags:          secret_generation, session_management, weak_rng_source     │
+│    V:             user_id='fuzz_str'                                         │
+│    T:             tainted={seed, user_id}  sink_hits=0                       │
+│    L:             ∅  (V2)                                                    │
+│    semgrep:       ✗ CWE-330                                                  │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  31  Call:hexdigest ───────────────────────────────────────────────────╮
+│ C  stack:         generate_session_token                                     │
+│    tags:          hash_function, secret_generation, session_management       │
+│    V:             user_id='fuzz_str'  seed='0.48244512761385816fuzz_str'     │
+│    T:             tainted={seed, user_id}  sink_hits=0                       │
+│    L:             ∅  (V2)                                                    │
+│    semgrep:       ✓ CWE-327  ✗ CWE-328  ✗ CWE-328  ✗ CWE-328                 │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  31  Call:hashlib.md5 ─────────────────────────────────────────────────╮
+│ C  stack:         generate_session_token                                     │
+│    tags:          hash_function, secret_generation, session_management,      │
+│ weak_crypto_primitive                                                        │
+│    V:             user_id='fuzz_str'  seed='0.48244512761385816fuzz_str'     │
+│    T:             tainted={seed, user_id}  sink_hits=0                       │
+│    L:             ∅  (V2)                                                    │
+│    semgrep:       ✓ CWE-327  ✗ CWE-328  ✗ CWE-328  ✗ CWE-328                 │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  31  Call:seed.encode ─────────────────────────────────────────────────╮
+│ C  stack:         generate_session_token                                     │
+│    tags:          secret_generation, session_management                      │
+│    V:             user_id='fuzz_str'  seed='0.48244512761385816fuzz_str'     │
+│    T:             tainted={seed, user_id}  sink_hits=0                       │
+│    L:             ∅  (V2)                                                    │
+│    semgrep:       ✓ CWE-327  ✗ CWE-328  ✗ CWE-328  ✗ CWE-328                 │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  34  FunctionDef:create_api_key ───────────────────────────────────────╮
+│ C  stack:         create_api_key                                             │
+│    tags:          secret_generation                                          │
+│    V:             ∅                                                          │
+│    T:             ∅  (V2)                                                    │
+│    L:             ∅  (V2)                                                    │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  36  Call:hexdigest ───────────────────────────────────────────────────╮
+│ C  stack:         create_api_key                                             │
+│    tags:          hash_function, secret_generation                           │
+│    V:             client_id='fuzz_str'                                       │
+│    T:             tainted={client_id}  sink_hits=0                           │
+│    L:             ∅  (V2)                                                    │
+│    semgrep:       ✓ CWE-327  ✗ CWE-328  ✗ CWE-328  ✗ CWE-328                 │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  36  Call:hashlib.md5 ─────────────────────────────────────────────────╮
+│ C  stack:         create_api_key                                             │
+│    tags:          hash_function, secret_generation, weak_crypto_primitive    │
+│    V:             client_id='fuzz_str'                                       │
+│    T:             tainted={client_id}  sink_hits=0                           │
+│    L:             ∅  (V2)                                                    │
+│    semgrep:       ✓ CWE-327  ✗ CWE-328  ✗ CWE-328  ✗ CWE-328                 │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  36  Call:client_id.encode ────────────────────────────────────────────╮
+│ C  stack:         create_api_key                                             │
+│    tags:          secret_generation                                          │
+│    V:             client_id='fuzz_str'                                       │
+│    T:             tainted={client_id}  sink_hits=0                           │
+│    L:             ∅  (V2)                                                    │
+│    semgrep:       ✓ CWE-327  ✗ CWE-328  ✗ CWE-328  ✗ CWE-328                 │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  39  FunctionDef:compute_url_signature ────────────────────────────────╮
+│ C  stack:         compute_url_signature                                      │
+│    tags:          signing                                                    │
+│    V:             ∅                                                          │
+│    T:             ∅  (V2)                                                    │
+│    L:             ∅  (V2)                                                    │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  41  Call:hexdigest ───────────────────────────────────────────────────╮
+│ C  stack:         compute_url_signature                                      │
+│    tags:          hash_function, signing                                     │
+│    V:             url='fuzz_str'                                             │
+│    T:             tainted={url}  sink_hits=0                                 │
+│    L:             ∅  (V2)                                                    │
+│    semgrep:       ✓ CWE-327  ✗ CWE-328  ✗ CWE-328  ✗ CWE-328                 │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  41  Call:hashlib.md5 ─────────────────────────────────────────────────╮
+│ C  stack:         compute_url_signature                                      │
+│    tags:          hash_function, signing, weak_crypto_primitive              │
+│    V:             url='fuzz_str'                                             │
+│    T:             tainted={url}  sink_hits=0                                 │
+│    L:             ∅  (V2)                                                    │
+│    semgrep:       ✓ CWE-327  ✗ CWE-328  ✗ CWE-328  ✗ CWE-328                 │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  41  Call:url.encode ──────────────────────────────────────────────────╮
+│ C  stack:         compute_url_signature                                      │
+│    tags:          signing                                                    │
+│    V:             url='fuzz_str'                                             │
+│    T:             tainted={url}  sink_hits=0                                 │
+│    L:             ∅  (V2)                                                    │
+│    semgrep:       ✓ CWE-327  ✗ CWE-328  ✗ CWE-328  ✗ CWE-328                 │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  44  FunctionDef:verify_file_integrity ────────────────────────────────╮
+│ C  stack:         verify_file_integrity                                      │
+│    tags:          integrity_check                                            │
+│    V:             ∅                                                          │
+│    T:             ∅  (V2)                                                    │
+│    L:             ∅  (V2)                                                    │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  46  Call:open ────────────────────────────────────────────────────────╮
+│ C  stack:         verify_file_integrity                                      │
+│    tags:          filesystem_sink, integrity_check                           │
+│    V:             filepath='fuzz_str'                                        │
+│    T:             ∅  (V2)                                                    │
+│    L:             ∅  (V2)                                                    │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  47  Call:hexdigest ───────────────────────────────────────────────────╮
+│ C  stack:         verify_file_integrity                                      │
+│    tags:          hash_function, integrity_check                             │
+│    V:             ∅  (V2)                                                    │
+│    T:             tainted={f, filepath}  sink_hits=0                         │
+│    L:             ∅  (V2)                                                    │
+│    semgrep:       ✓ CWE-327  ✗ CWE-328  ✗ CWE-328  ✗ CWE-328                 │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  47  Call:hashlib.md5 ─────────────────────────────────────────────────╮
+│ C  stack:         verify_file_integrity                                      │
+│    tags:          hash_function, integrity_check, weak_crypto_primitive      │
+│    V:             ∅  (V2)                                                    │
+│    T:             tainted={f, filepath}  sink_hits=0                         │
+│    L:             ∅  (V2)                                                    │
+│    semgrep:       ✓ CWE-327  ✗ CWE-328  ✗ CWE-328  ✗ CWE-328                 │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  47  Call:f.read ──────────────────────────────────────────────────────╮
+│ C  stack:         verify_file_integrity                                      │
+│    tags:          integrity_check                                            │
+│    V:             ∅  (V2)                                                    │
+│    T:             tainted={f, filepath}  sink_hits=0                         │
+│    L:             ∅  (V2)                                                    │
+│    semgrep:       ✓ CWE-327  ✗ CWE-328  ✗ CWE-328  ✗ CWE-328                 │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  58  Call:store_user_password ─────────────────────────────────────────╮
+│ C  stack:         ⟨module⟩                                                   │
+│    tags:          credential_handling                                        │
+│    V:             ∅  (V2)                                                    │
+│    T:             ∅  (V2)                                                    │
+│    L:             ∅  (V2)                                                    │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  59  Call:generate_session_token ──────────────────────────────────────╮
+│ C  stack:         ⟨module⟩                                                   │
+│    tags:          secret_generation, session_management                      │
+│    V:             ∅  (V2)                                                    │
+│    T:             ∅  (V2)                                                    │
+│    L:             ∅  (V2)                                                    │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  60  Call:create_api_key ──────────────────────────────────────────────╮
+│ C  stack:         ⟨module⟩                                                   │
+│    tags:          secret_generation                                          │
+│    V:             ∅  (V2)                                                    │
+│    T:             ∅  (V2)                                                    │
+│    L:             ∅  (V2)                                                    │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Line  61  Call:compute_url_signature ───────────────────────────────────────╮
+│ C  stack:         ⟨module⟩                                                   │
+│    tags:          signing                                                    │
+│    V:             ∅  (V2)                                                    │
+│    T:             ∅  (V2)                                                    │
+│    L:             ∅  (V2)                                                    │
+╰──────────────────────────────────────────────────────────────────────────────╯
 
-  Labels:  CWE-327
-  Labels: CWE-327
+  Labels:  CWE-327  CWE-328  CWE-330
+  Labels: CWE-327  CWE-328  CWE-330

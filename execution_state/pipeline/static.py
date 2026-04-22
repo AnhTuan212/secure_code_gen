@@ -111,6 +111,7 @@ _FUNC_TAGS: Dict[str, frozenset] = {
     "random.choice":        frozenset({"weak_rng_source"}),
     "random.shuffle":       frozenset({"weak_rng_source"}),
     "random.uniform":       frozenset({"weak_rng_source"}),
+    "random.randbytes":     frozenset({"weak_rng_source"}),
     "time.time":            frozenset({"weak_rng_source"}),
     "rand":                 frozenset({"weak_rng_source"}),
     "srand":                frozenset({"weak_rng_source"}),
