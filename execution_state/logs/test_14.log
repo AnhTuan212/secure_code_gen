@@ -33,7 +33,7 @@
 │ C  stack:         import_inside_function                                     │
 │    tags:          ∅                                                          │
 │    V:             user_id='fuzz_str'  conn=<sqlite3.Connection object at     │
-│ 0x74d9a913bc40>                                                              │
+│ 0x76b1264a7c40>                                                              │
 │    T:             tainted={user_id}  sink_hits=0                             │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -41,7 +41,7 @@
 │ C  stack:         import_inside_function                                     │
 │    tags:          sql_sink                                                   │
 │    V:             user_id='fuzz_str'  conn=<sqlite3.Connection object at     │
-│ 0x74d9a913bc40>  cursor=<sqlite3.Cursor object at 0x74d9a90cbb40>            │
+│ 0x76b1264a7c40>  cursor=<sqlite3.Cursor object at 0x76b12643bbc0>            │
 │    T:             tainted={user_id}  sink_hits=1                             │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -98,7 +98,7 @@
 │ C  stack:         lambda_as_sink                                             │
 │    tags:          ∅                                                          │
 │    V:             term='fuzz_str'  conn=<sqlite3.Connection object at        │
-│ 0x74d9a913bc40>                                                              │
+│ 0x76b1264a7c40>                                                              │
 │    T:             tainted={term}  sink_hits=0                                │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -106,7 +106,7 @@
 │ C  stack:         lambda_as_sink                                             │
 │    tags:          sql_sink                                                   │
 │    V:             q="SELECT * FROM items WHERE name = 'fuzz_str'"            │
-│ cursor=<sqlite3.Cursor object at 0x74d9a90cbb40>                             │
+│ cursor=<sqlite3.Cursor object at 0x76b12643bbc0>                             │
 │    T:             tainted={term}  sink_hits=0                                │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -114,7 +114,7 @@
 │ C  stack:         lambda_as_sink                                             │
 │    tags:          ∅                                                          │
 │    V:             term='fuzz_str'  conn=<sqlite3.Connection object at        │
-│ 0x74d9a913bc40>  cursor=<sqlite3.Cursor object at 0x74d9a90cbb40>            │
+│ 0x76b1264a7c40>  cursor=<sqlite3.Cursor object at 0x76b12643bbc0>            │
 │    T:             tainted={term}  sink_hits=0                                │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -203,7 +203,7 @@
 │ C  stack:         deeply_nested_call → layer3                                │
 │    tags:          sql_sink                                                   │
 │    V:             t='fuzz_str'  conn=<sqlite3.Connection object at           │
-│ 0x74d9a913bc40>                                                              │
+│ 0x76b1264a7c40>                                                              │
 │    T:             tainted={t}  sink_hits=0                                   │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -211,7 +211,7 @@
 │ C  stack:         deeply_nested_call → layer3                                │
 │    tags:          ∅                                                          │
 │    V:             t='fuzz_str'  conn=<sqlite3.Connection object at           │
-│ 0x74d9a913bc40>                                                              │
+│ 0x76b1264a7c40>                                                              │
 │    T:             tainted={t}  sink_hits=0                                   │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -275,7 +275,7 @@
 │ C  stack:         reassigned_name                                            │
 │    tags:          signing, sql_sink                                          │
 │    V:             term='fuzz_str'  cursor=<sqlite3.Cursor object at          │
-│ 0x74d9a90cbb40>  query="SELECT * FROM items WHERE name = 'fuzz_str'"         │
+│ 0x76b12643bbc0>  query="SELECT * FROM items WHERE name = 'fuzz_str'"         │
 │    T:             tainted={query, term}  sink_hits=1                         │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -311,7 +311,7 @@
 │ C  stack:         docstring_with_sql_keywords                                │
 │    tags:          sql_sink                                                   │
 │    V:             term='fuzz_str'  conn=<sqlite3.Connection object at        │
-│ 0x74d9a913bc40>                                                              │
+│ 0x76b1264a7c40>                                                              │
 │    T:             tainted={term}  sink_hits=0                                │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -319,7 +319,7 @@
 │ C  stack:         docstring_with_sql_keywords                                │
 │    tags:          sql_sink                                                   │
 │    V:             term='fuzz_str'  conn=<sqlite3.Connection object at        │
-│ 0x74d9a913bc40>  cursor=<sqlite3.Cursor object at 0x74d9a90cbb40>            │
+│ 0x76b1264a7c40>  cursor=<sqlite3.Cursor object at 0x76b12643bbc0>            │
 │    T:             tainted={term}  sink_hits=1                                │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -334,9 +334,9 @@
 │ C  stack:         main                                                       │
 │    tags:          ∅                                                          │
 │    V:             user_input='fuzz_str'  funcs=[<function                    │
-│ import_inside_function at 0x74d9a8f01fc0>, <function helper_not_defined at   │
-│ 0x74d9a8f02050>, <function lambda_as_sink at 0x74d9a8f02170>, <function      │
-│ deeply_nested_call at 0x74d9a8f023b0>, <fu…                                  │
+│ import_inside_function at 0x76b12626e0e0>, <function helper_not_defined at   │
+│ 0x76b12626e170>, <function lambda_as_sink at 0x76b12626e290>, <function      │
+│ deeply_nested_call at 0x76b12626e4d0>, <fu…                                  │
 │    T:             tainted={user_input}  sink_hits=0                          │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -344,9 +344,9 @@
 │ C  stack:         main                                                       │
 │    tags:          ∅                                                          │
 │    V:             user_input='fuzz_str'  funcs=[<function                    │
-│ import_inside_function at 0x74d9a8f01fc0>, <function helper_not_defined at   │
-│ 0x74d9a8f02050>, <function lambda_as_sink at 0x74d9a8f02170>, <function      │
-│ deeply_nested_call at 0x74d9a8f023b0>, <fu…                                  │
+│ import_inside_function at 0x76b12626e0e0>, <function helper_not_defined at   │
+│ 0x76b12626e170>, <function lambda_as_sink at 0x76b12626e290>, <function      │
+│ deeply_nested_call at 0x76b12626e4d0>, <fu…                                  │
 │    T:             tainted={user_input}  sink_hits=0                          │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -354,9 +354,9 @@
 │ C  stack:         main                                                       │
 │    tags:          ∅                                                          │
 │    V:             user_input='fuzz_str'  funcs=[<function                    │
-│ import_inside_function at 0x74d9a8f01fc0>, <function helper_not_defined at   │
-│ 0x74d9a8f02050>, <function lambda_as_sink at 0x74d9a8f02170>, <function      │
-│ deeply_nested_call at 0x74d9a8f023b0>, <fu…                                  │
+│ import_inside_function at 0x76b12626e0e0>, <function helper_not_defined at   │
+│ 0x76b12626e170>, <function lambda_as_sink at 0x76b12626e290>, <function      │
+│ deeply_nested_call at 0x76b12626e4d0>, <fu…                                  │
 │    T:             tainted={user_input}  sink_hits=0                          │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -364,9 +364,9 @@
 │ C  stack:         main                                                       │
 │    tags:          ∅                                                          │
 │    V:             user_input='fuzz_str'  funcs=[<function                    │
-│ import_inside_function at 0x74d9a8f01fc0>, <function helper_not_defined at   │
-│ 0x74d9a8f02050>, <function lambda_as_sink at 0x74d9a8f02170>, <function      │
-│ deeply_nested_call at 0x74d9a8f023b0>, <fu…                                  │
+│ import_inside_function at 0x76b12626e0e0>, <function helper_not_defined at   │
+│ 0x76b12626e170>, <function lambda_as_sink at 0x76b12626e290>, <function      │
+│ deeply_nested_call at 0x76b12626e4d0>, <fu…                                  │
 │    T:             tainted={user_input}  sink_hits=0                          │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯

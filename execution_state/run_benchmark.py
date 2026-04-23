@@ -63,6 +63,7 @@ def run_analysis(filepath: str, dynamic: bool) -> Optional[Set[str]]:
     empty set if nothing detected, None on timeout/error.
     """
     cmd = [sys.executable, str(SCRIPT_DIR / "run.py"), filepath]
+    name_file = filepath.split("/")[-1]
     if dynamic:
         cmd.append("--taint")
     try:
@@ -73,6 +74,10 @@ def run_analysis(filepath: str, dynamic: bool) -> Optional[Set[str]]:
             timeout=120,
             cwd=str(SCRIPT_DIR),
         )
+        if dynamic:
+            log_path = SCRIPT_DIR / "logs" / f"{name_file}.log"
+            log_path.parent.mkdir(parents=True, exist_ok=True)
+            log_path.write_text(proc.stdout + proc.stderr)
         combined = proc.stdout + proc.stderr
         for line in combined.splitlines():
             stripped = line.strip()

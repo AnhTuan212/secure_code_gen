@@ -40,7 +40,7 @@
 │ C  stack:         strip_then_sql                                             │
 │    tags:          sql_sink                                                   │
 │    V:             term='fuzz_str'  cleaned='fuzz_str'                        │
-│ conn=<sqlite3.Connection object at 0x7bccd3413d40>                           │
+│ conn=<sqlite3.Connection object at 0x7d588502fd40>                           │
 │    T:             tainted={cleaned, term}  sink_hits=0                       │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -48,8 +48,8 @@
 │ C  stack:         strip_then_sql                                             │
 │    tags:          sql_sink                                                   │
 │    V:             term='fuzz_str'  cleaned='fuzz_str'                        │
-│ conn=<sqlite3.Connection object at 0x7bccd3413d40>  cursor=<sqlite3.Cursor   │
-│ object at 0x7bccd3096cc0>                                                    │
+│ conn=<sqlite3.Connection object at 0x7d588502fd40>  cursor=<sqlite3.Cursor   │
+│ object at 0x7d5884fc2d40>                                                    │
 │    T:             tainted={cleaned, term}  sink_hits=1                       │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -78,7 +78,7 @@
 │ C  stack:         lower_then_sql                                             │
 │    tags:          sql_sink                                                   │
 │    V:             term='fuzz_str'  cleaned='fuzz_str'                        │
-│ conn=<sqlite3.Connection object at 0x7bccd3413d40>                           │
+│ conn=<sqlite3.Connection object at 0x7d588502fd40>                           │
 │    T:             tainted={cleaned, term}  sink_hits=0                       │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -86,8 +86,8 @@
 │ C  stack:         lower_then_sql                                             │
 │    tags:          sql_sink                                                   │
 │    V:             term='fuzz_str'  cleaned='fuzz_str'                        │
-│ conn=<sqlite3.Connection object at 0x7bccd3413d40>  cursor=<sqlite3.Cursor   │
-│ object at 0x7bccd3096cc0>                                                    │
+│ conn=<sqlite3.Connection object at 0x7d588502fd40>  cursor=<sqlite3.Cursor   │
+│ object at 0x7d5884fc2d40>                                                    │
 │    T:             tainted={cleaned, term}  sink_hits=1                       │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -116,7 +116,7 @@
 │ C  stack:         remove_quotes_then_sql                                     │
 │    tags:          sql_sink                                                   │
 │    V:             term='fuzz_str'  cleaned='fuzz_str'                        │
-│ conn=<sqlite3.Connection object at 0x7bccd3413d40>                           │
+│ conn=<sqlite3.Connection object at 0x7d588502fd40>                           │
 │    T:             tainted={cleaned, term}  sink_hits=0                       │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -124,8 +124,8 @@
 │ C  stack:         remove_quotes_then_sql                                     │
 │    tags:          sql_sink                                                   │
 │    V:             term='fuzz_str'  cleaned='fuzz_str'                        │
-│ conn=<sqlite3.Connection object at 0x7bccd3413d40>  cursor=<sqlite3.Cursor   │
-│ object at 0x7bccd3096cc0>                                                    │
+│ conn=<sqlite3.Connection object at 0x7d588502fd40>  cursor=<sqlite3.Cursor   │
+│ object at 0x7d5884fc2d40>                                                    │
 │    T:             tainted={cleaned, term}  sink_hits=1                       │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -154,7 +154,7 @@
 │ C  stack:         escape_quotes_naively                                      │
 │    tags:          ∅                                                          │
 │    V:             term='fuzz_str'  cleaned='fuzz_str'                        │
-│ conn=<sqlite3.Connection object at 0x7bccd3413d40>                           │
+│ conn=<sqlite3.Connection object at 0x7d588502fd40>                           │
 │    T:             tainted={cleaned, term}  sink_hits=0                       │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -162,8 +162,8 @@
 │ C  stack:         escape_quotes_naively                                      │
 │    tags:          sql_sink                                                   │
 │    V:             term='fuzz_str'  cleaned='fuzz_str'                        │
-│ conn=<sqlite3.Connection object at 0x7bccd3413d40>  cursor=<sqlite3.Cursor   │
-│ object at 0x7bccd3096cc0>                                                    │
+│ conn=<sqlite3.Connection object at 0x7d588502fd40>  cursor=<sqlite3.Cursor   │
+│ object at 0x7d5884fc2d40>                                                    │
 │    T:             tainted={cleaned, term}  sink_hits=1                       │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -291,7 +291,7 @@
 │ C  stack:         trim_newlines_then_sql                                     │
 │    tags:          sql_sink                                                   │
 │    V:             term='fuzz_str'  cleaned='fuzz_str'                        │
-│ conn=<sqlite3.Connection object at 0x7bccd3413d40>                           │
+│ conn=<sqlite3.Connection object at 0x7d588502fd40>                           │
 │    T:             tainted={cleaned, term}  sink_hits=0                       │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -299,8 +299,8 @@
 │ C  stack:         trim_newlines_then_sql                                     │
 │    tags:          sql_sink                                                   │
 │    V:             term='fuzz_str'  cleaned='fuzz_str'                        │
-│ conn=<sqlite3.Connection object at 0x7bccd3413d40>  cursor=<sqlite3.Cursor   │
-│ object at 0x7bccd3096cc0>                                                    │
+│ conn=<sqlite3.Connection object at 0x7d588502fd40>  cursor=<sqlite3.Cursor   │
+│ object at 0x7d5884fc2d40>                                                    │
 │    T:             tainted={cleaned, term}  sink_hits=1                       │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -315,9 +315,9 @@
 │ C  stack:         main                                                       │
 │    tags:          ∅                                                          │
 │    V:             user_input='fuzz_str'  funcs=[<function strip_then_sql at  │
-│ 0x7bccd2ecdfc0>, <function lower_then_sql at 0x7bccd2ece290>, <function      │
-│ remove_quotes_then_sql at 0x7bccd2ece5f0>, <function escape_quotes_naively   │
-│ at 0x7bccd2ece680>, <fun…                                                    │
+│ 0x7d5884df60e0>, <function lower_then_sql at 0x7d5884df63b0>, <function      │
+│ remove_quotes_then_sql at 0x7d5884df6710>, <function escape_quotes_naively   │
+│ at 0x7d5884df67a0>, <fun…                                                    │
 │    T:             tainted={user_input}  sink_hits=0                          │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
