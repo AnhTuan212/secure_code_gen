@@ -2,7 +2,7 @@
 ────────────────────────────── ExecSAE · Analysis ──────────────────────────────
   language=python   program_points=19   mode=dynamic
 
-─────────────────── CWE LABELS  (Semgrep + Taint + Dynamic) ────────────────────
+─────────────── CWE LABELS  (Semgrep + C-tags + Taint + Dynamic) ───────────────
 
 ╭────┬─────────┬─────────┬──────────────────────────────────────────┬──────────╮
 │    │ CWE     │ Source  │ Detail                                   │ Verdict  │
@@ -75,18 +75,18 @@
 ╭─ Line  50  Call:open ────────────────────────────────────────────────────────╮
 │ C  stack:         create_temp_file_unsafe                                    │
 │    tags:          filesystem_sink                                            │
-│    V:             name='/tmp/tmp0usyken0'                                    │
+│    V:             name='/tmp/tmpa5bu9vbz'                                    │
 │ f=<dynamic.lifecycle.LifecycleTracker.install_file_tracking.<locals>._Tracke │
-│ dFile object at 0x7bc30616f100>                                              │
+│ dFile object at 0x7ecdf3417790>                                              │
 │    T:             ∅  (V2)                                                    │
 │    L:             open_files=0  held_locks=0                                 │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 ╭─ Line  51  Call:f.write ─────────────────────────────────────────────────────╮
 │ C  stack:         create_temp_file_unsafe                                    │
 │    tags:          ∅                                                          │
-│    V:             name='/tmp/tmp0usyken0'                                    │
+│    V:             name='/tmp/tmpa5bu9vbz'                                    │
 │ f=<dynamic.lifecycle.LifecycleTracker.install_file_tracking.<locals>._Tracke │
-│ dFile object at 0x7bc30616f100>                                              │
+│ dFile object at 0x7ecdf3417790>                                              │
 │    T:             ∅  (V2)                                                    │
 │    L:             open_files=0  held_locks=0                                 │
 ╰──────────────────────────────────────────────────────────────────────────────╯

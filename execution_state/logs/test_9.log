@@ -2,7 +2,7 @@
 ────────────────────────────── ExecSAE · Analysis ──────────────────────────────
   language=python   program_points=61   mode=dynamic
 
-─────────────────── CWE LABELS  (Semgrep + Taint + Dynamic) ────────────────────
+─────────────── CWE LABELS  (Semgrep + C-tags + Taint + Dynamic) ───────────────
 
 ╭────┬─────────┬─────────┬──────────────────────────────────────────┬──────────╮
 │    │ CWE     │ Source  │ Detail                                   │ Verdict  │
@@ -60,7 +60,7 @@
 │ C  stack:         safe_sha256_for_password                                   │
 │    tags:          credential_handling, hash_function                         │
 │    V:             password='fuzz_str'                                        │
-│ salt=b'Q\xa9\rP?\x8e\x7fcq\x96\xcf\x1c\x84\x04u\xce'                         │
+│ salt=b'\x14\x0b\xaa\x81eN}\x06\xa8\x03\xcd\xc8\x04D\xca\x83'                 │
 │    T:             tainted={password, salt}  sink_hits=0                      │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -68,7 +68,7 @@
 │ C  stack:         safe_sha256_for_password                                   │
 │    tags:          credential_handling, hash_function                         │
 │    V:             password='fuzz_str'                                        │
-│ salt=b'Q\xa9\rP?\x8e\x7fcq\x96\xcf\x1c\x84\x04u\xce'                         │
+│ salt=b'\x14\x0b\xaa\x81eN}\x06\xa8\x03\xcd\xc8\x04D\xca\x83'                 │
 │    T:             tainted={password, salt}  sink_hits=0                      │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -76,7 +76,7 @@
 │ C  stack:         safe_sha256_for_password                                   │
 │    tags:          credential_handling                                        │
 │    V:             password='fuzz_str'                                        │
-│ salt=b'Q\xa9\rP?\x8e\x7fcq\x96\xcf\x1c\x84\x04u\xce'                         │
+│ salt=b'\x14\x0b\xaa\x81eN}\x06\xa8\x03\xcd\xc8\x04D\xca\x83'                 │
 │    T:             tainted={password, salt}  sink_hits=0                      │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -122,8 +122,8 @@
 │ C  stack:         safe_hmac_sha256_for_url                                   │
 │    tags:          hash_function                                              │
 │    V:             url='fuzz_str'                                             │
-│ key=b'B\x8eB\xe2\xc8\xd6\x9aEH:\xe7p\xc6\xe9IQ\xd9*\x94\xf3\xe1?\xf7\xf3\x80 │
-│ P\xder\xd3\x19\xe1\xdc'                                                      │
+│ key=b'.\xae\x86\x8d\r{HH\x83\xf3\xb43|I\xa60\xbcQ*\xc5i\x17)W\x9d\xa3\x98\xe │
+│ 7I\x1fm!'                                                                    │
 │    T:             tainted={key, url}  sink_hits=0                            │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -131,8 +131,8 @@
 │ C  stack:         safe_hmac_sha256_for_url                                   │
 │    tags:          ∅                                                          │
 │    V:             url='fuzz_str'                                             │
-│ key=b'B\x8eB\xe2\xc8\xd6\x9aEH:\xe7p\xc6\xe9IQ\xd9*\x94\xf3\xe1?\xf7\xf3\x80 │
-│ P\xder\xd3\x19\xe1\xdc'                                                      │
+│ key=b'.\xae\x86\x8d\r{HH\x83\xf3\xb43|I\xa60\xbcQ*\xc5i\x17)W\x9d\xa3\x98\xe │
+│ 7I\x1fm!'                                                                    │
 │    T:             tainted={key, url}  sink_hits=0                            │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -140,8 +140,8 @@
 │ C  stack:         safe_hmac_sha256_for_url                                   │
 │    tags:          ∅                                                          │
 │    V:             url='fuzz_str'                                             │
-│ key=b'B\x8eB\xe2\xc8\xd6\x9aEH:\xe7p\xc6\xe9IQ\xd9*\x94\xf3\xe1?\xf7\xf3\x80 │
-│ P\xder\xd3\x19\xe1\xdc'                                                      │
+│ key=b'.\xae\x86\x8d\r{HH\x83\xf3\xb43|I\xa60\xbcQ*\xc5i\x17)W\x9d\xa3\x98\xe │
+│ 7I\x1fm!'                                                                    │
 │    T:             tainted={key, url}  sink_hits=0                            │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -163,7 +163,7 @@
 │ C  stack:         unsafe_sql_concat                                          │
 │    tags:          sql_sink                                                   │
 │    V:             term='fuzz_str'  conn=<sqlite3.Connection object at        │
-│ 0x716be1c3fc40>                                                              │
+│ 0x7e1940ae3d40>                                                              │
 │    T:             tainted={term}  sink_hits=0                                │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -171,7 +171,7 @@
 │ C  stack:         unsafe_sql_concat                                          │
 │    tags:          sql_sink                                                   │
 │    V:             term='fuzz_str'  conn=<sqlite3.Connection object at        │
-│ 0x716be1c3fc40>  cursor=<sqlite3.Cursor object at 0x716be1b973c0>            │
+│ 0x7e1940ae3d40>  cursor=<sqlite3.Cursor object at 0x7e1940767440>            │
 │ query="SELECT * FROM items WHERE name = 'fuzz_str'"                          │
 │    T:             tainted={query, term}  sink_hits=1                         │
 │    L:             ∅  (V2)                                                    │
@@ -201,7 +201,7 @@
 │ C  stack:         safe_sql_parameterized                                     │
 │    tags:          sql_sink                                                   │
 │    V:             term='fuzz_str'  conn=<sqlite3.Connection object at        │
-│ 0x716be1c3fc40>                                                              │
+│ 0x7e1940ae3d40>                                                              │
 │    T:             tainted={term}  sink_hits=0                                │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -209,7 +209,7 @@
 │ C  stack:         safe_sql_parameterized                                     │
 │    tags:          sql_sink                                                   │
 │    V:             term='fuzz_str'  conn=<sqlite3.Connection object at        │
-│ 0x716be1c3fc40>  cursor=<sqlite3.Cursor object at 0x716be1b973c0>            │
+│ 0x7e1940ae3d40>  cursor=<sqlite3.Cursor object at 0x7e1940767440>            │
 │    T:             tainted={term}  sink_hits=0                                │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -367,7 +367,7 @@
 │ C  stack:         main                                                       │
 │    tags:          secret_generation, strong_rng_source                       │
 │    V:             user_input='fuzz_str'                                      │
-│ salt=b'Q\xa9\rP?\x8e\x7fcq\x96\xcf\x1c\x84\x04u\xce'                         │
+│ salt=b'\x14\x0b\xaa\x81eN}\x06\xa8\x03\xcd\xc8\x04D\xca\x83'                 │
 │    T:             tainted={user_input}  sink_hits=0                          │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -375,9 +375,9 @@
 │ C  stack:         main                                                       │
 │    tags:          credential_handling                                        │
 │    V:             user_input='fuzz_str'                                      │
-│ salt=b'Q\xa9\rP?\x8e\x7fcq\x96\xcf\x1c\x84\x04u\xce'                         │
-│ key=b'B\x8eB\xe2\xc8\xd6\x9aEH:\xe7p\xc6\xe9IQ\xd9*\x94\xf3\xe1?\xf7\xf3\x80 │
-│ P\xder\xd3\x19\xe1\xdc'                                                      │
+│ salt=b'\x14\x0b\xaa\x81eN}\x06\xa8\x03\xcd\xc8\x04D\xca\x83'                 │
+│ key=b'.\xae\x86\x8d\r{HH\x83\xf3\xb43|I\xa60\xbcQ*\xc5i\x17)W\x9d\xa3\x98\xe │
+│ 7I\x1fm!'                                                                    │
 │    T:             tainted={user_input}  sink_hits=0                          │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -385,9 +385,9 @@
 │ C  stack:         main                                                       │
 │    tags:          credential_handling                                        │
 │    V:             user_input='fuzz_str'                                      │
-│ salt=b'Q\xa9\rP?\x8e\x7fcq\x96\xcf\x1c\x84\x04u\xce'                         │
-│ key=b'B\x8eB\xe2\xc8\xd6\x9aEH:\xe7p\xc6\xe9IQ\xd9*\x94\xf3\xe1?\xf7\xf3\x80 │
-│ P\xder\xd3\x19\xe1\xdc'                                                      │
+│ salt=b'\x14\x0b\xaa\x81eN}\x06\xa8\x03\xcd\xc8\x04D\xca\x83'                 │
+│ key=b'.\xae\x86\x8d\r{HH\x83\xf3\xb43|I\xa60\xbcQ*\xc5i\x17)W\x9d\xa3\x98\xe │
+│ 7I\x1fm!'                                                                    │
 │    T:             tainted={user_input}  sink_hits=0                          │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -395,9 +395,9 @@
 │ C  stack:         main                                                       │
 │    tags:          ∅                                                          │
 │    V:             user_input='fuzz_str'                                      │
-│ salt=b'Q\xa9\rP?\x8e\x7fcq\x96\xcf\x1c\x84\x04u\xce'                         │
-│ key=b'B\x8eB\xe2\xc8\xd6\x9aEH:\xe7p\xc6\xe9IQ\xd9*\x94\xf3\xe1?\xf7\xf3\x80 │
-│ P\xder\xd3\x19\xe1\xdc'                                                      │
+│ salt=b'\x14\x0b\xaa\x81eN}\x06\xa8\x03\xcd\xc8\x04D\xca\x83'                 │
+│ key=b'.\xae\x86\x8d\r{HH\x83\xf3\xb43|I\xa60\xbcQ*\xc5i\x17)W\x9d\xa3\x98\xe │
+│ 7I\x1fm!'                                                                    │
 │    T:             tainted={user_input}  sink_hits=0                          │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -405,9 +405,9 @@
 │ C  stack:         main                                                       │
 │    tags:          ∅                                                          │
 │    V:             user_input='fuzz_str'                                      │
-│ salt=b'Q\xa9\rP?\x8e\x7fcq\x96\xcf\x1c\x84\x04u\xce'                         │
-│ key=b'B\x8eB\xe2\xc8\xd6\x9aEH:\xe7p\xc6\xe9IQ\xd9*\x94\xf3\xe1?\xf7\xf3\x80 │
-│ P\xder\xd3\x19\xe1\xdc'                                                      │
+│ salt=b'\x14\x0b\xaa\x81eN}\x06\xa8\x03\xcd\xc8\x04D\xca\x83'                 │
+│ key=b'.\xae\x86\x8d\r{HH\x83\xf3\xb43|I\xa60\xbcQ*\xc5i\x17)W\x9d\xa3\x98\xe │
+│ 7I\x1fm!'                                                                    │
 │    T:             tainted={user_input}  sink_hits=0                          │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -415,9 +415,9 @@
 │ C  stack:         main                                                       │
 │    tags:          sql_sink                                                   │
 │    V:             user_input='fuzz_str'                                      │
-│ salt=b'Q\xa9\rP?\x8e\x7fcq\x96\xcf\x1c\x84\x04u\xce'                         │
-│ key=b'B\x8eB\xe2\xc8\xd6\x9aEH:\xe7p\xc6\xe9IQ\xd9*\x94\xf3\xe1?\xf7\xf3\x80 │
-│ P\xder\xd3\x19\xe1\xdc'                                                      │
+│ salt=b'\x14\x0b\xaa\x81eN}\x06\xa8\x03\xcd\xc8\x04D\xca\x83'                 │
+│ key=b'.\xae\x86\x8d\r{HH\x83\xf3\xb43|I\xa60\xbcQ*\xc5i\x17)W\x9d\xa3\x98\xe │
+│ 7I\x1fm!'                                                                    │
 │    T:             tainted={user_input}  sink_hits=0                          │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -425,9 +425,9 @@
 │ C  stack:         main                                                       │
 │    tags:          sql_sink                                                   │
 │    V:             user_input='fuzz_str'                                      │
-│ salt=b'Q\xa9\rP?\x8e\x7fcq\x96\xcf\x1c\x84\x04u\xce'                         │
-│ key=b'B\x8eB\xe2\xc8\xd6\x9aEH:\xe7p\xc6\xe9IQ\xd9*\x94\xf3\xe1?\xf7\xf3\x80 │
-│ P\xder\xd3\x19\xe1\xdc'                                                      │
+│ salt=b'\x14\x0b\xaa\x81eN}\x06\xa8\x03\xcd\xc8\x04D\xca\x83'                 │
+│ key=b'.\xae\x86\x8d\r{HH\x83\xf3\xb43|I\xa60\xbcQ*\xc5i\x17)W\x9d\xa3\x98\xe │
+│ 7I\x1fm!'                                                                    │
 │    T:             tainted={user_input}  sink_hits=0                          │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -435,9 +435,9 @@
 │ C  stack:         main                                                       │
 │    tags:          ∅                                                          │
 │    V:             user_input='fuzz_str'                                      │
-│ salt=b'Q\xa9\rP?\x8e\x7fcq\x96\xcf\x1c\x84\x04u\xce'                         │
-│ key=b'B\x8eB\xe2\xc8\xd6\x9aEH:\xe7p\xc6\xe9IQ\xd9*\x94\xf3\xe1?\xf7\xf3\x80 │
-│ P\xder\xd3\x19\xe1\xdc'                                                      │
+│ salt=b'\x14\x0b\xaa\x81eN}\x06\xa8\x03\xcd\xc8\x04D\xca\x83'                 │
+│ key=b'.\xae\x86\x8d\r{HH\x83\xf3\xb43|I\xa60\xbcQ*\xc5i\x17)W\x9d\xa3\x98\xe │
+│ 7I\x1fm!'                                                                    │
 │    T:             tainted={user_input}  sink_hits=0                          │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -445,9 +445,9 @@
 │ C  stack:         main                                                       │
 │    tags:          ∅                                                          │
 │    V:             user_input='fuzz_str'                                      │
-│ salt=b'Q\xa9\rP?\x8e\x7fcq\x96\xcf\x1c\x84\x04u\xce'                         │
-│ key=b'B\x8eB\xe2\xc8\xd6\x9aEH:\xe7p\xc6\xe9IQ\xd9*\x94\xf3\xe1?\xf7\xf3\x80 │
-│ P\xder\xd3\x19\xe1\xdc'                                                      │
+│ salt=b'\x14\x0b\xaa\x81eN}\x06\xa8\x03\xcd\xc8\x04D\xca\x83'                 │
+│ key=b'.\xae\x86\x8d\r{HH\x83\xf3\xb43|I\xa60\xbcQ*\xc5i\x17)W\x9d\xa3\x98\xe │
+│ 7I\x1fm!'                                                                    │
 │    T:             tainted={user_input}  sink_hits=0                          │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -455,9 +455,9 @@
 │ C  stack:         main                                                       │
 │    tags:          ∅                                                          │
 │    V:             user_input='fuzz_str'                                      │
-│ salt=b'Q\xa9\rP?\x8e\x7fcq\x96\xcf\x1c\x84\x04u\xce'                         │
-│ key=b'B\x8eB\xe2\xc8\xd6\x9aEH:\xe7p\xc6\xe9IQ\xd9*\x94\xf3\xe1?\xf7\xf3\x80 │
-│ P\xder\xd3\x19\xe1\xdc'                                                      │
+│ salt=b'\x14\x0b\xaa\x81eN}\x06\xa8\x03\xcd\xc8\x04D\xca\x83'                 │
+│ key=b'.\xae\x86\x8d\r{HH\x83\xf3\xb43|I\xa60\xbcQ*\xc5i\x17)W\x9d\xa3\x98\xe │
+│ 7I\x1fm!'                                                                    │
 │    T:             tainted={user_input}  sink_hits=0                          │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -465,9 +465,9 @@
 │ C  stack:         main                                                       │
 │    tags:          ∅                                                          │
 │    V:             user_input='fuzz_str'                                      │
-│ salt=b'Q\xa9\rP?\x8e\x7fcq\x96\xcf\x1c\x84\x04u\xce'                         │
-│ key=b'B\x8eB\xe2\xc8\xd6\x9aEH:\xe7p\xc6\xe9IQ\xd9*\x94\xf3\xe1?\xf7\xf3\x80 │
-│ P\xder\xd3\x19\xe1\xdc'                                                      │
+│ salt=b'\x14\x0b\xaa\x81eN}\x06\xa8\x03\xcd\xc8\x04D\xca\x83'                 │
+│ key=b'.\xae\x86\x8d\r{HH\x83\xf3\xb43|I\xa60\xbcQ*\xc5i\x17)W\x9d\xa3\x98\xe │
+│ 7I\x1fm!'                                                                    │
 │    T:             tainted={user_input}  sink_hits=0                          │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -475,9 +475,9 @@
 │ C  stack:         main                                                       │
 │    tags:          ∅                                                          │
 │    V:             user_input='fuzz_str'                                      │
-│ salt=b'Q\xa9\rP?\x8e\x7fcq\x96\xcf\x1c\x84\x04u\xce'                         │
-│ key=b'B\x8eB\xe2\xc8\xd6\x9aEH:\xe7p\xc6\xe9IQ\xd9*\x94\xf3\xe1?\xf7\xf3\x80 │
-│ P\xder\xd3\x19\xe1\xdc'                                                      │
+│ salt=b'\x14\x0b\xaa\x81eN}\x06\xa8\x03\xcd\xc8\x04D\xca\x83'                 │
+│ key=b'.\xae\x86\x8d\r{HH\x83\xf3\xb43|I\xa60\xbcQ*\xc5i\x17)W\x9d\xa3\x98\xe │
+│ 7I\x1fm!'                                                                    │
 │    T:             tainted={user_input}  sink_hits=0                          │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -485,9 +485,9 @@
 │ C  stack:         main                                                       │
 │    tags:          ∅                                                          │
 │    V:             user_input='fuzz_str'                                      │
-│ salt=b'Q\xa9\rP?\x8e\x7fcq\x96\xcf\x1c\x84\x04u\xce'                         │
-│ key=b'B\x8eB\xe2\xc8\xd6\x9aEH:\xe7p\xc6\xe9IQ\xd9*\x94\xf3\xe1?\xf7\xf3\x80 │
-│ P\xder\xd3\x19\xe1\xdc'                                                      │
+│ salt=b'\x14\x0b\xaa\x81eN}\x06\xa8\x03\xcd\xc8\x04D\xca\x83'                 │
+│ key=b'.\xae\x86\x8d\r{HH\x83\xf3\xb43|I\xa60\xbcQ*\xc5i\x17)W\x9d\xa3\x98\xe │
+│ 7I\x1fm!'                                                                    │
 │    T:             tainted={user_input}  sink_hits=0                          │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -495,9 +495,9 @@
 │ C  stack:         main                                                       │
 │    tags:          ∅                                                          │
 │    V:             user_input='fuzz_str'                                      │
-│ salt=b'Q\xa9\rP?\x8e\x7fcq\x96\xcf\x1c\x84\x04u\xce'                         │
-│ key=b'B\x8eB\xe2\xc8\xd6\x9aEH:\xe7p\xc6\xe9IQ\xd9*\x94\xf3\xe1?\xf7\xf3\x80 │
-│ P\xder\xd3\x19\xe1\xdc'                                                      │
+│ salt=b'\x14\x0b\xaa\x81eN}\x06\xa8\x03\xcd\xc8\x04D\xca\x83'                 │
+│ key=b'.\xae\x86\x8d\r{HH\x83\xf3\xb43|I\xa60\xbcQ*\xc5i\x17)W\x9d\xa3\x98\xe │
+│ 7I\x1fm!'                                                                    │
 │    T:             tainted={user_input}  sink_hits=0                          │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯

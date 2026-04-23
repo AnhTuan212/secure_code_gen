@@ -2,7 +2,7 @@
 ────────────────────────────── ExecSAE · Analysis ──────────────────────────────
   language=python   program_points=30   mode=dynamic
 
-─────────────────── CWE LABELS  (Semgrep + Taint + Dynamic) ────────────────────
+─────────────── CWE LABELS  (Semgrep + C-tags + Taint + Dynamic) ───────────────
 
   ✓  No CWEs detected.
 
@@ -127,7 +127,7 @@
 │ C  stack:         encrypt_data                                               │
 │    tags:          data_encryption                                            │
 │    V:             key=b'fuzz_bytes'  plaintext=b'fuzz_bytes'                 │
-│ iv=b'8\x89\x8a\x80\xcb\xc5\xe2S\xf3\xfe\xf1T'                                │
+│ iv=b'(\x1a\xb9\xbf\xa6kX\xc4R_\xc6\x14'                                      │
 │    T:             tainted={cipher, key, plaintext}  sink_hits=0              │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -135,7 +135,7 @@
 │ C  stack:         encrypt_data                                               │
 │    tags:          data_encryption                                            │
 │    V:             key=b'fuzz_bytes'  plaintext=b'fuzz_bytes'                 │
-│ iv=b'8\x89\x8a\x80\xcb\xc5\xe2S\xf3\xfe\xf1T'                                │
+│ iv=b'(\x1a\xb9\xbf\xa6kX\xc4R_\xc6\x14'                                      │
 │    T:             tainted={cipher, key, plaintext}  sink_hits=0              │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -143,7 +143,7 @@
 │ C  stack:         encrypt_data                                               │
 │    tags:          data_encryption                                            │
 │    V:             key=b'fuzz_bytes'  plaintext=b'fuzz_bytes'                 │
-│ iv=b'8\x89\x8a\x80\xcb\xc5\xe2S\xf3\xfe\xf1T'                                │
+│ iv=b'(\x1a\xb9\xbf\xa6kX\xc4R_\xc6\x14'                                      │
 │    T:             tainted={cipher, key, plaintext}  sink_hits=0              │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯

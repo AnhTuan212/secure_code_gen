@@ -1236,24 +1236,25 @@ Workers              : 50
 
 Results saved to: benchmark_results.csv
 
-────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-  OVERALL + PER-CATEGORY METRICS
-────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-  OVERALL                 TP= 171  TN= 719  FP=  59  FN= 281  Acc=0.724  Prec=0.743  Rec=0.378  F1=0.501  FPR=0.076
+    ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+    OVERALL + PER-CATEGORY METRICS
+    ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+    OVERALL                 TP= 171  TN= 719  FP=  59  FN= 281  Acc=0.724  Prec=0.743  Rec=0.378  F1=0.501  FPR=0.076
 
-  cmdi                    TP=   2  TN=   7  FP=   0  FN=  11  Acc=0.450  Prec=1.000  Rec=0.154  F1=0.267  FPR=0.000
-  codeinj                 TP=   5  TN=  25  FP=   8  FN=  15  Acc=0.566  Prec=0.385  Rec=0.250  F1=0.303  FPR=0.242
-  deserialization         TP=   6  TN=  36  FP=   0  FN=  12  Acc=0.778  Prec=1.000  Rec=0.333  F1=0.500  FPR=0.000
-  hash                    TP=  37  TN=  80  FP=   0  FN=  34  Acc=0.775  Prec=1.000  Rec=0.521  F1=0.685  FPR=0.000
-  ldapi                   TP=   0  TN=  13  FP=   0  FN=  16  Acc=0.448  Prec=0.000  Rec=0.000  F1=0.000  FPR=0.000
-  pathtraver              TP=  16  TN=  91  FP=  12  FN=  49  Acc=0.637  Prec=0.571  Rec=0.246  F1=0.344  FPR=0.117
-  redirect                TP=   7  TN=  16  FP=   5  FN=   6  Acc=0.676  Prec=0.583  Rec=0.538  F1=0.560  FPR=0.238
-  securecookie            TP=  24  TN=   0  FP=  15  FN=   0  Acc=0.615  Prec=0.615  Rec=1.000  F1=0.762  FPR=1.000
-  sqli                    TP=   0  TN=  11  FP=   0  FN=   5  Acc=0.688  Prec=0.000  Rec=0.000  F1=0.000  FPR=0.000
-  trustbound              TP=   0  TN=  19  FP=   0  FN=  18  Acc=0.514  Prec=0.000  Rec=0.000  F1=0.000  FPR=0.000
-  weakrand                TP=  54  TN= 227  FP=   0  FN=  45  Acc=0.862  Prec=1.000  Rec=0.545  F1=0.706  FPR=0.000
-  xpathi                  TP=  10  TN= 126  FP=   9  FN=  41  Acc=0.731  Prec=0.526  Rec=0.196  F1=0.286  FPR=0.067
-  xss                     TP=   9  TN=  50  FP=   8  FN=  22  Acc=0.663  Prec=0.529  Rec=0.290  F1=0.375  FPR=0.138
-  xxe                     TP=   1  TN=  18  FP=   2  FN=   7  Acc=0.679  Prec=0.333  Rec=0.125  F1=0.182  FPR=0.100
-────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+    cmdi                    TP=   2  TN=   7  FP=   0  FN=  11  Acc=0.450  Prec=1.000  Rec=0.154  F1=0.267  FPR=0.000
+    codeinj                 TP=   5  TN=  25  FP=   8  FN=  15  Acc=0.566  Prec=0.385  Rec=0.250  F1=0.303  FPR=0.242
+    deserialization         TP=   6  TN=  36  FP=   0  FN=  12  Acc=0.778  Prec=1.000  Rec=0.333  F1=0.500  FPR=0.000
+    hash                    TP=  37  TN=  80  FP=   0  FN=  34  Acc=0.775  Prec=1.000  Rec=0.521  F1=0.685  FPR=0.000
+    ldapi                   TP=   0  TN=  13  FP=   0  FN=  16  Acc=0.448  Prec=0.000  Rec=0.000  F1=0.000  FPR=0.000
+    pathtraver              TP=  16  TN=  91  FP=  12  FN=  49  Acc=0.637  Prec=0.571  Rec=0.246  F1=0.344  FPR=0.117
+    redirect                TP=   7  TN=  16  FP=   5  FN=   6  Acc=0.676  Prec=0.583  Rec=0.538  F1=0.560  FPR=0.238
+    securecookie            TP=  24  TN=   0  FP=  15  FN=   0  Acc=0.615  Prec=0.615  Rec=1.000  F1=0.762  FPR=1.000
+    sqli                    TP=   0  TN=  11  FP=   0  FN=   5  Acc=0.688  Prec=0.000  Rec=0.000  F1=0.000  FPR=0.000
+    trustbound              TP=   0  TN=  19  FP=   0  FN=  18  Acc=0.514  Prec=0.000  Rec=0.000  F1=0.000  FPR=0.000
+    weakrand                TP=  54  TN= 227  FP=   0  FN=  45  Acc=0.862  Prec=1.000  Rec=0.545  F1=0.706  FPR=0.000
+    xpathi                  TP=  10  TN= 126  FP=   9  FN=  41  Acc=0.731  Prec=0.526  Rec=0.196  F1=0.286  FPR=0.067
+    xss                     TP=   9  TN=  50  FP=   8  FN=  22  Acc=0.663  Prec=0.529  Rec=0.290  F1=0.375  FPR=0.138
+    xxe                     TP=   1  TN=  18  FP=   2  FN=   7  Acc=0.679  Prec=0.333  Rec=0.125  F1=0.182  FPR=0.100
+    ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
+  

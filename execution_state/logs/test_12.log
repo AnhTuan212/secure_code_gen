@@ -2,7 +2,7 @@
 ────────────────────────────── ExecSAE · Analysis ──────────────────────────────
   language=python   program_points=57   mode=dynamic
 
-─────────────────── CWE LABELS  (Semgrep + Taint + Dynamic) ────────────────────
+─────────────── CWE LABELS  (Semgrep + C-tags + Taint + Dynamic) ───────────────
 
 ╭────┬────────┬─────────┬───────────────────────────────────────────┬──────────╮
 │    │ CWE    │ Source  │ Detail                                    │ Verdict  │
@@ -144,7 +144,7 @@
 ╭─ Line  70  FunctionDef:open_it ──────────────────────────────────────────────╮
 │ C  stack:         open_it                                                    │
 │    tags:          ∅                                                          │
-│    V:             filename=<property object at 0x7e33097cc400>               │
+│    V:             filename=<property object at 0x75b63ec448b0>               │
 │    T:             ∅  (V2)                                                    │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯

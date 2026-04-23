@@ -74,32 +74,42 @@ def _render_tags(tags: Set[str]) -> Text:
 # Main display function
 # ---------------------------------------------------------------------------
 
+_MODE_LABEL = {
+    "static":  "Semgrep + C-tags",
+    "taint":   "Semgrep + C-tags + Taint",
+    "dynamic": "Semgrep + C-tags + Taint + Dynamic",
+}
+
+
 def display(
     source: str,
     language: str = "python",
     show_safe_cwes: bool = False,
-    dynamic: bool = False,
+    mode: str = "static",
 ) -> None:
     """
     Run analysis and print the full report.
 
-    dynamic=False → V1 static only (C-field; no labels).
-    dynamic=True  → V2: Semgrep + taint + dynamic → authoritative Labels.
+    mode="static"  → Semgrep + C-tag intrinsic candidates → CWE labels (no taint/dynamic).
+    mode="taint"   → adds taint propagation.
+    mode="dynamic" → adds sys.settrace dynamic V/L execution.
     """
     v2_result = None
-    if dynamic:
-        try:
-            from pipeline.full import analyze_snippet
-            v2_result = analyze_snippet(source, language, populate_dynamic=True)
-            result = v2_result.v1
-            if v2_result.warnings:
-                for w in v2_result.warnings:
-                    console.print(f"  [yellow]⚠  V2: {w}[/]")
-        except ImportError:
-            console.print("  [yellow]⚠  pipeline.full not found — falling back to V1.[/]")
-            result = analyze_snippet_static(source, language)
-    else:
+    try:
+        from pipeline.full import analyze_snippet
+        v2_result = analyze_snippet(
+            source, language,
+            populate_taint=(mode in ("taint", "dynamic")),
+            populate_dynamic=(mode == "dynamic"),
+        )
+        result = v2_result.v1
+        if v2_result.warnings:
+            for w in v2_result.warnings:
+                console.print(f"  [yellow]⚠  V2: {w}[/]")
+    except ImportError:
+        console.print("  [yellow]⚠  pipeline.full not found — falling back to V1.[/]")
         result = analyze_snippet_static(source, language)
+        v2_result = None
 
     # ── Header ────────────────────────────────────────────────────────
     console.print()
@@ -107,7 +117,7 @@ def display(
     console.print(
         f"  language=[cyan]{language}[/]   "
         f"program_points=[cyan]{len(result.snapshots)}[/]   "
-        f"mode=[cyan]{'dynamic' if dynamic else 'static'}[/]",
+        f"mode=[cyan]{mode}[/]",
         highlight=False,
     )
     if result.metadata.get("warnings"):
@@ -115,9 +125,9 @@ def display(
             console.print(f"  [yellow]⚠  {w}[/]")
     console.print()
 
-    # ── CWE labels (Semgrep + taint + lifecycle) ───────────────────────
+    # ── CWE labels (Semgrep + C-tags [+ Taint [+ Dynamic]]) ───────────
     if v2_result is not None:
-        console.rule("[bold]CWE LABELS  (Semgrep + Taint + Dynamic)[/]", style="dim blue")
+        console.rule(f"[bold]CWE LABELS  ({_MODE_LABEL.get(mode, mode)})[/]", style="dim blue")
         console.print()
         labels = v2_result.snippet_labels
         srcs   = v2_result.label_sources
@@ -197,7 +207,12 @@ def display(
         getattr(s.L, "populated", False)
         for s in result.snapshots
     )
-    header_mode = "V2 dynamic" if has_dynamic else "V1 static"
+    if mode == "dynamic" and has_dynamic:
+        header_mode = "V2 dynamic"
+    elif mode == "taint":
+        header_mode = "V2 taint"
+    else:
+        header_mode = "V2 static"
     console.rule(f"[bold]PROGRAM POINTS  (C + {header_mode})[/]", style="dim")
     console.print()
 
@@ -302,8 +317,6 @@ def display(
             print(f"  Labels: {cwe_plain}", flush=True)
         else:
             console.print("  [bold green]✓  No CWEs detected.[/]")
-    else:
-        console.print("  [dim](run with --dynamic for CWE labels)[/]")
     console.print()
 
 
@@ -317,8 +330,9 @@ def main() -> None:
         prog="python run.py",
         description=(
             "ExecSAE instrumentation pipeline.  "
-            "V1 (default): static C-field only.  "
-            "V2 (--dynamic): adds Semgrep detection + taint + sys.settrace V/L fields."
+            "static (default): Semgrep + C-tag intrinsic candidates → CWE labels.  "
+            "--taint: adds shadow taint propagation.  "
+            "--dynamic: adds sys.settrace V/L execution."
         ),
     )
     p.add_argument("file", nargs="?",
@@ -327,9 +341,16 @@ def main() -> None:
                    choices=["python", "c", "cpp"])
     p.add_argument("--show-safe", action="store_true",
                    help="(no-op; kept for backwards compatibility)")
-    p.add_argument("--dynamic", action="store_true",
-                   help="Enable V2: run Semgrep + taint propagation + sys.settrace execution "
-                        "to populate V, T, L fields and produce CWE labels.")
+    mode_group = p.add_mutually_exclusive_group()
+    mode_group.add_argument(
+        "--taint", action="store_true",
+        help="Taint mode: Semgrep + C-tag intrinsic candidates + taint propagation. "
+             "No dynamic execution.",
+    )
+    mode_group.add_argument(
+        "--dynamic", action="store_true",
+        help="Dynamic mode: taint + sys.settrace execution to populate V/L fields.",
+    )
     args = p.parse_args()
 
     if args.file and args.file != "-":
@@ -338,11 +359,18 @@ def main() -> None:
     else:
         source = sys.stdin.read()
 
+    if args.dynamic:
+        mode = "dynamic"
+    elif args.taint:
+        mode = "taint"
+    else:
+        mode = "static"
+
     display(
         source,
         language=args.language,
         show_safe_cwes=args.show_safe,
-        dynamic=args.dynamic,
+        mode=mode,
     )
 
 
@@ -374,5 +402,4 @@ if __name__ == "__main__":
     if len(sys.argv) > 1:
         main()
     else:
-        # Run V1 demo by default; pass --dynamic to use V2.
-        display(_DEMO, language="python", dynamic=False)
+        display(_DEMO, language="python", mode="static")

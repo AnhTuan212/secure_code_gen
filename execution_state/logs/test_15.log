@@ -2,7 +2,7 @@
 ────────────────────────────── ExecSAE · Analysis ──────────────────────────────
   language=python   program_points=76   mode=dynamic
 
-─────────────────── CWE LABELS  (Semgrep + Taint + Dynamic) ────────────────────
+─────────────── CWE LABELS  (Semgrep + C-tags + Taint + Dynamic) ───────────────
 
   ✓  No CWEs detected.
 
@@ -26,7 +26,7 @@
 │ C  stack:         parameterized_query                                        │
 │    tags:          sql_sink                                                   │
 │    V:             term=None  conn=<sqlite3.Connection object at              │
-│ 0x753e29f13e40>                                                              │
+│ 0x752f17ca4040>                                                              │
 │    T:             tainted={term}  sink_hits=0                                │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -34,7 +34,7 @@
 │ C  stack:         parameterized_query                                        │
 │    tags:          sql_sink                                                   │
 │    V:             term=None  conn=<sqlite3.Connection object at              │
-│ 0x753e29f13e40>  cursor=<sqlite3.Cursor object at 0x753e29e67840>            │
+│ 0x752f17ca4040>  cursor=<sqlite3.Cursor object at 0x752f17eff8c0>            │
 │    T:             tainted={term}  sink_hits=0                                │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -63,7 +63,7 @@
 │ C  stack:         parameterized_executemany                                  │
 │    tags:          ∅                                                          │
 │    V:             terms=[None]  conn=<sqlite3.Connection object at           │
-│ 0x753e29f13e40>                                                              │
+│ 0x752f17ca4040>                                                              │
 │    T:             tainted={terms}  sink_hits=0                               │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -71,7 +71,7 @@
 │ C  stack:         parameterized_executemany                                  │
 │    tags:          ∅                                                          │
 │    V:             terms=[None]  conn=<sqlite3.Connection object at           │
-│ 0x753e29f13e40>  cursor=<sqlite3.Cursor object at 0x753e29e67840>            │
+│ 0x752f17ca4040>  cursor=<sqlite3.Cursor object at 0x752f17eff8c0>            │
 │    T:             tainted={terms}  sink_hits=0                               │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -241,8 +241,8 @@
 │ C  stack:         encrypt                                                    │
 │    tags:          data_encryption, secret_generation, strong_rng_source      │
 │    V:             plaintext=b'plaintext'                                     │
-│ key=b'"1\xfa\xcf\xef\xfe6\x8bO\x93G\x07\x87\xf8n!\xf7\x14\xb1\xc0ZH\xd9\xc0\ │
-│ xf7/\x86\xaa\x87+\xed\xe8'                                                   │
+│ key=b'm\xd0\t\xfe\xe7y\xa5MS4\xa7}\xb9\xc6^\xb4\x12I\xa0p\xac5\xb9\xc9\xf0\x │
+│ 80E\x86\x84\xfe\xb0\xa3'                                                     │
 │    T:             tainted={key, plaintext}  sink_hits=0                      │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -250,8 +250,8 @@
 │ C  stack:         encrypt                                                    │
 │    tags:          data_encryption                                            │
 │    V:             plaintext=b'plaintext'                                     │
-│ key=b'"1\xfa\xcf\xef\xfe6\x8bO\x93G\x07\x87\xf8n!\xf7\x14\xb1\xc0ZH\xd9\xc0\ │
-│ xf7/\x86\xaa\x87+\xed\xe8'  iv=b'\xdf\x1b\x02\xe6a\x11\xa9\xf0f\xac\x161'    │
+│ key=b'm\xd0\t\xfe\xe7y\xa5MS4\xa7}\xb9\xc6^\xb4\x12I\xa0p\xac5\xb9\xc9\xf0\x │
+│ 80E\x86\x84\xfe\xb0\xa3'  iv=b'\xa6\xb6\xeewBd \xc6\xc6\xba\xbb\xb3'         │
 │    T:             tainted={cipher, key, plaintext}  sink_hits=0              │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -259,8 +259,8 @@
 │ C  stack:         encrypt                                                    │
 │    tags:          data_encryption                                            │
 │    V:             plaintext=b'plaintext'                                     │
-│ key=b'"1\xfa\xcf\xef\xfe6\x8bO\x93G\x07\x87\xf8n!\xf7\x14\xb1\xc0ZH\xd9\xc0\ │
-│ xf7/\x86\xaa\x87+\xed\xe8'  iv=b'\xdf\x1b\x02\xe6a\x11\xa9\xf0f\xac\x161'    │
+│ key=b'm\xd0\t\xfe\xe7y\xa5MS4\xa7}\xb9\xc6^\xb4\x12I\xa0p\xac5\xb9\xc9\xf0\x │
+│ 80E\x86\x84\xfe\xb0\xa3'  iv=b'\xa6\xb6\xeewBd \xc6\xc6\xba\xbb\xb3'         │
 │    T:             tainted={cipher, key, plaintext}  sink_hits=0              │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -268,8 +268,8 @@
 │ C  stack:         encrypt                                                    │
 │    tags:          data_encryption                                            │
 │    V:             plaintext=b'plaintext'                                     │
-│ key=b'"1\xfa\xcf\xef\xfe6\x8bO\x93G\x07\x87\xf8n!\xf7\x14\xb1\xc0ZH\xd9\xc0\ │
-│ xf7/\x86\xaa\x87+\xed\xe8'  iv=b'\xdf\x1b\x02\xe6a\x11\xa9\xf0f\xac\x161'    │
+│ key=b'm\xd0\t\xfe\xe7y\xa5MS4\xa7}\xb9\xc6^\xb4\x12I\xa0p\xac5\xb9\xc9\xf0\x │
+│ 80E\x86\x84\xfe\xb0\xa3'  iv=b'\xa6\xb6\xeewBd \xc6\xc6\xba\xbb\xb3'         │
 │    T:             tainted={cipher, key, plaintext}  sink_hits=0              │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -277,10 +277,10 @@
 │ C  stack:         encrypt                                                    │
 │    tags:          data_encryption                                            │
 │    V:             plaintext=b'plaintext'                                     │
-│ key=b'"1\xfa\xcf\xef\xfe6\x8bO\x93G\x07\x87\xf8n!\xf7\x14\xb1\xc0ZH\xd9\xc0\ │
-│ xf7/\x86\xaa\x87+\xed\xe8'  iv=b'\xdf\x1b\x02\xe6a\x11\xa9\xf0f\xac\x161'    │
+│ key=b'm\xd0\t\xfe\xe7y\xa5MS4\xa7}\xb9\xc6^\xb4\x12I\xa0p\xac5\xb9\xc9\xf0\x │
+│ 80E\x86\x84\xfe\xb0\xa3'  iv=b'\xa6\xb6\xeewBd \xc6\xc6\xba\xbb\xb3'         │
 │ cipher=<cryptography.hazmat.primitives.ciphers.base.Cipher object at         │
-│ 0x753e29b46ef0>                                                              │
+│ 0x752f17bf20b0>                                                              │
 │    T:             tainted={cipher, encryptor, key, plaintext}  sink_hits=0   │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -288,12 +288,12 @@
 │ C  stack:         encrypt                                                    │
 │    tags:          data_encryption                                            │
 │    V:             plaintext=b'plaintext'                                     │
-│ key=b'"1\xfa\xcf\xef\xfe6\x8bO\x93G\x07\x87\xf8n!\xf7\x14\xb1\xc0ZH\xd9\xc0\ │
-│ xf7/\x86\xaa\x87+\xed\xe8'  iv=b'\xdf\x1b\x02\xe6a\x11\xa9\xf0f\xac\x161'    │
+│ key=b'm\xd0\t\xfe\xe7y\xa5MS4\xa7}\xb9\xc6^\xb4\x12I\xa0p\xac5\xb9\xc9\xf0\x │
+│ 80E\x86\x84\xfe\xb0\xa3'  iv=b'\xa6\xb6\xeewBd \xc6\xc6\xba\xbb\xb3'         │
 │ cipher=<cryptography.hazmat.primitives.ciphers.base.Cipher object at         │
-│ 0x753e29b46ef0>                                                              │
+│ 0x752f17bf20b0>                                                              │
 │ encryptor=<cryptography.hazmat.bindings._rust.openssl.ciphers.AEADEncryption │
-│ Context object at 0x753e29b721f0>                                            │
+│ Context object at 0x752f17c1e250>                                            │
 │    T:             tainted={cipher, encryptor, key, plaintext}  sink_hits=0   │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -301,12 +301,12 @@
 │ C  stack:         encrypt                                                    │
 │    tags:          data_encryption                                            │
 │    V:             plaintext=b'plaintext'                                     │
-│ key=b'"1\xfa\xcf\xef\xfe6\x8bO\x93G\x07\x87\xf8n!\xf7\x14\xb1\xc0ZH\xd9\xc0\ │
-│ xf7/\x86\xaa\x87+\xed\xe8'  iv=b'\xdf\x1b\x02\xe6a\x11\xa9\xf0f\xac\x161'    │
+│ key=b'm\xd0\t\xfe\xe7y\xa5MS4\xa7}\xb9\xc6^\xb4\x12I\xa0p\xac5\xb9\xc9\xf0\x │
+│ 80E\x86\x84\xfe\xb0\xa3'  iv=b'\xa6\xb6\xeewBd \xc6\xc6\xba\xbb\xb3'         │
 │ cipher=<cryptography.hazmat.primitives.ciphers.base.Cipher object at         │
-│ 0x753e29b46ef0>                                                              │
+│ 0x752f17bf20b0>                                                              │
 │ encryptor=<cryptography.hazmat.bindings._rust.openssl.ciphers.AEADEncryption │
-│ Context object at 0x753e29b721f0>                                            │
+│ Context object at 0x752f17c1e250>                                            │
 │    T:             tainted={cipher, encryptor, key, plaintext}  sink_hits=0   │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -320,7 +320,7 @@
 ╭─ Line 118  Call:task ────────────────────────────────────────────────────────╮
 │ C  stack:         execute                                                    │
 │    tags:          sql_sink                                                   │
-│    V:             self=<<snippet>.TaskRunner object at 0x753e29d5ac20>       │
+│    V:             self=<<snippet>.TaskRunner object at 0x752f17e0ac80>       │
 │    T:             tainted={self, task}  sink_hits=0                          │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -341,14 +341,14 @@
 ╭─ Line 128  Call:decode ──────────────────────────────────────────────────────╮
 │ C  stack:         text                                                       │
 │    tags:          ∅                                                          │
-│    V:             self=<<snippet>.ResponseWrapper object at 0x753e29d5ac20>  │
+│    V:             self=<<snippet>.ResponseWrapper object at 0x752f17e0ac80>  │
 │    T:             tainted={self}  sink_hits=0                                │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 ╭─ Line 131  FunctionDef:raw ──────────────────────────────────────────────────╮
 │ C  stack:         raw                                                        │
 │    tags:          sql_sink                                                   │
-│    V:             text=<property object at 0x753e29b57470>                   │
+│    V:             text=<property object at 0x752f17c076a0>                   │
 │    T:             ∅  (V2)                                                    │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯

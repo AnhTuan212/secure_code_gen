@@ -2,7 +2,7 @@
 ────────────────────────────── ExecSAE · Analysis ──────────────────────────────
   language=python   program_points=37   mode=dynamic
 
-─────────────────── CWE LABELS  (Semgrep + Taint + Dynamic) ────────────────────
+─────────────── CWE LABELS  (Semgrep + C-tags + Taint + Dynamic) ───────────────
 
 ╭────┬────────┬─────────┬───────────────────────────────────────────┬──────────╮
 │    │ CWE    │ Source  │ Detail                                    │ Verdict  │
@@ -33,7 +33,7 @@
 │ C  stack:         sql_unsafe_concat                                          │
 │    tags:          sql_sink                                                   │
 │    V:             term='fuzz_str'  conn=<sqlite3.Connection object at        │
-│ 0x768baecf7e40>                                                              │
+│ 0x7b23700a4040>                                                              │
 │    T:             tainted={term}  sink_hits=0                                │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -41,7 +41,7 @@
 │ C  stack:         sql_unsafe_concat                                          │
 │    tags:          sql_sink                                                   │
 │    V:             term='fuzz_str'  conn=<sqlite3.Connection object at        │
-│ 0x768baecf7e40>  cursor=<sqlite3.Cursor object at 0x768baec4ee40>            │
+│ 0x7b23700a4040>  cursor=<sqlite3.Cursor object at 0x7b237032aec0>            │
 │    T:             tainted={term}  sink_hits=1                                │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -70,7 +70,7 @@
 │ C  stack:         sql_safe_parameterized                                     │
 │    tags:          sql_sink                                                   │
 │    V:             term='fuzz_str'  conn=<sqlite3.Connection object at        │
-│ 0x768baecf7e40>                                                              │
+│ 0x7b23700a4040>                                                              │
 │    T:             tainted={term}  sink_hits=0                                │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -78,7 +78,7 @@
 │ C  stack:         sql_safe_parameterized                                     │
 │    tags:          sql_sink                                                   │
 │    V:             term='fuzz_str'  conn=<sqlite3.Connection object at        │
-│ 0x768baecf7e40>  cursor=<sqlite3.Cursor object at 0x768baec4ee40>            │
+│ 0x7b23700a4040>  cursor=<sqlite3.Cursor object at 0x7b237032aec0>            │
 │    T:             tainted={term}  sink_hits=0                                │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯

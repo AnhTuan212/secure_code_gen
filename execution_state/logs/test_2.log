@@ -2,7 +2,7 @@
 ────────────────────────────── ExecSAE · Analysis ──────────────────────────────
   language=python   program_points=27   mode=dynamic
 
-─────────────────── CWE LABELS  (Semgrep + Taint + Dynamic) ────────────────────
+─────────────── CWE LABELS  (Semgrep + C-tags + Taint + Dynamic) ───────────────
 
 ╭────┬─────────┬─────────┬──────────────────────────────────────────┬──────────╮
 │    │ CWE     │ Source  │ Detail                                   │ Verdict  │
@@ -49,7 +49,7 @@
 │ C  stack:         search_products                                            │
 │    tags:          ∅                                                          │
 │    V:             term='fuzz_str'  conn=<sqlite3.Connection object at        │
-│ 0x745de19bbd40>                                                              │
+│ 0x7ceea0593e40>                                                              │
 │    T:             tainted={term}  sink_hits=0                                │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -57,7 +57,7 @@
 │ C  stack:         search_products                                            │
 │    tags:          sql_sink                                                   │
 │    V:             term='fuzz_str'  conn=<sqlite3.Connection object at        │
-│ 0x745de19bbd40>  cursor=<sqlite3.Cursor object at 0x745de190efc0>            │
+│ 0x7ceea0593e40>  cursor=<sqlite3.Cursor object at 0x7ceea0523040>            │
 │ query="SELECT * FROM products WHERE name LIKE '%fuzz_str%'"                  │
 │    T:             tainted={query, term}  sink_hits=1                         │
 │    L:             ∅  (V2)                                                    │

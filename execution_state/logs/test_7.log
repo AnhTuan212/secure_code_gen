@@ -2,7 +2,7 @@
 ────────────────────────────── ExecSAE · Analysis ──────────────────────────────
   language=python   program_points=43   mode=dynamic
 
-─────────────────── CWE LABELS  (Semgrep + Taint + Dynamic) ────────────────────
+─────────────── CWE LABELS  (Semgrep + C-tags + Taint + Dynamic) ───────────────
 
 ╭────┬─────────┬─────────┬──────────────────────────────────────────┬──────────╮
 │    │ CWE     │ Source  │ Detail                                   │ Verdict  │
@@ -221,7 +221,7 @@
 │ C  stack:         fastapi_search                                             │
 │    tags:          ∅                                                          │
 │    V:             q='fuzz_str'  conn=<sqlite3.Connection object at           │
-│ 0x769af1658840>                                                              │
+│ 0x7f813534c940>                                                              │
 │    T:             tainted={q}  sink_hits=0                                   │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -229,7 +229,7 @@
 │ C  stack:         fastapi_search                                             │
 │    tags:          sql_sink                                                   │
 │    V:             q='fuzz_str'  conn=<sqlite3.Connection object at           │
-│ 0x769af1658840>  cursor=<sqlite3.Cursor object at 0x769af1651840>            │
+│ 0x7f813534c940>  cursor=<sqlite3.Cursor object at 0x7f81353518c0>            │
 │    T:             tainted={q}  sink_hits=1                                   │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -281,7 +281,7 @@
 │ C  stack:         ⟨module⟩                                                   │
 │    tags:          ∅                                                          │
 │    V:             args=<<snippet>.FakeRequest._Dict object at                │
-│ 0x769af2441f60>                                                              │
+│ 0x7f81361003a0>                                                              │
 │    T:             ∅  (V2)                                                    │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -289,7 +289,7 @@
 │ C  stack:         ⟨module⟩                                                   │
 │    tags:          ∅                                                          │
 │    V:             args=<<snippet>.FakeRequest._Dict object at                │
-│ 0x769af2441f60>  form=<<snippet>.FakeRequest._Dict object at 0x769af1692260> │
+│ 0x7f81361003a0>  form=<<snippet>.FakeRequest._Dict object at 0x7f813538a950> │
 │    T:             ∅  (V2)                                                    │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -297,8 +297,8 @@
 │ C  stack:         ⟨module⟩                                                   │
 │    tags:          ∅                                                          │
 │    V:             args=<<snippet>.FakeRequest._Dict object at                │
-│ 0x769af2441f60>  form=<<snippet>.FakeRequest._Dict object at 0x769af1692260> │
-│ cookies=<<snippet>.FakeRequest._Dict object at 0x769af16922f0>               │
+│ 0x7f81361003a0>  form=<<snippet>.FakeRequest._Dict object at 0x7f813538a950> │
+│ cookies=<<snippet>.FakeRequest._Dict object at 0x7f813538a9e0>               │
 │    T:             ∅  (V2)                                                    │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -306,9 +306,9 @@
 │ C  stack:         ⟨module⟩                                                   │
 │    tags:          ∅                                                          │
 │    V:             args=<<snippet>.FakeRequest._Dict object at                │
-│ 0x769af2441f60>  form=<<snippet>.FakeRequest._Dict object at 0x769af1692260> │
-│ cookies=<<snippet>.FakeRequest._Dict object at 0x769af16922f0>               │
-│ GET=<<snippet>.FakeRequest._Dict object at 0x769af1692380>                   │
+│ 0x7f81361003a0>  form=<<snippet>.FakeRequest._Dict object at 0x7f813538a950> │
+│ cookies=<<snippet>.FakeRequest._Dict object at 0x7f813538a9e0>               │
+│ GET=<<snippet>.FakeRequest._Dict object at 0x7f813538aa70>                   │
 │    T:             ∅  (V2)                                                    │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -316,10 +316,10 @@
 │ C  stack:         ⟨module⟩                                                   │
 │    tags:          ∅                                                          │
 │    V:             args=<<snippet>.FakeRequest._Dict object at                │
-│ 0x769af2441f60>  form=<<snippet>.FakeRequest._Dict object at 0x769af1692260> │
-│ cookies=<<snippet>.FakeRequest._Dict object at 0x769af16922f0>               │
-│ GET=<<snippet>.FakeRequest._Dict object at 0x769af1692380>                   │
-│ POST=<<snippet>.FakeRequest._Dict object at 0x769af1692410>                  │
+│ 0x7f81361003a0>  form=<<snippet>.FakeRequest._Dict object at 0x7f813538a950> │
+│ cookies=<<snippet>.FakeRequest._Dict object at 0x7f813538a9e0>               │
+│ GET=<<snippet>.FakeRequest._Dict object at 0x7f813538aa70>                   │
+│ POST=<<snippet>.FakeRequest._Dict object at 0x7f813538ab00>                  │
 │    T:             ∅  (V2)                                                    │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯

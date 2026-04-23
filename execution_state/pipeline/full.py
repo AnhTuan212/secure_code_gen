@@ -130,6 +130,7 @@ def analyze_snippet(
     source: str,
     language: str = "python",
     populate_dynamic: bool = True,
+    populate_taint: bool = True,
     specs_dir: Optional[str] = None,
 ) -> AnalysisResult:
     """
@@ -140,6 +141,8 @@ def analyze_snippet(
         language         — 'python' (only Python is supported for V2).
         populate_dynamic — if True, run the code under sys.settrace to
                            populate V and L fields.  Defaults to True.
+        populate_taint   — if True, run shadow taint propagation (Layer 2).
+                           Set False for static mode (Semgrep + C-tags only).
         specs_dir        — directory containing taint_specs.yaml.
                            Defaults to ExecSAE/specs/.
 
@@ -162,21 +165,21 @@ def analyze_snippet(
         )
 
     # ── Layer 2: Shadow taint propagation ─────────────────────────────────
-    _specs_dir = Path(specs_dir) if specs_dir else _DEFAULT_SPECS_DIR
-    taint_specs_path = str(_specs_dir / "taint_specs.yaml")
-    sources, sinks, sanitizers = load_taint_specs(taint_specs_path)
+    propagator = None
+    if populate_taint:
+        _specs_dir = Path(specs_dir) if specs_dir else _DEFAULT_SPECS_DIR
+        taint_specs_path = str(_specs_dir / "taint_specs.yaml")
+        sources, sinks, sanitizers = load_taint_specs(taint_specs_path)
 
-    try:
-        tree = ast.parse(source)
-        propagator = TaintPropagator(sources, sinks, sanitizers)
-        propagator.visit(tree)
-    except SyntaxError as exc:
-        warnings.append(f"TaintPropagator: SyntaxError — {exc}")
-        propagator = None
+        try:
+            tree = ast.parse(source)
+            propagator = TaintPropagator(sources, sinks, sanitizers)
+            propagator.visit(tree)
+        except SyntaxError as exc:
+            warnings.append(f"TaintPropagator: SyntaxError — {exc}")
 
-    # Merge taint results into snapshots.
-    if propagator is not None:
-        _apply_taint_fields(v1_result.snapshots, propagator)
+        if propagator is not None:
+            _apply_taint_fields(v1_result.snapshots, propagator)
 
     # ── Layer 3: Dynamic V / L capture ────────────────────────────────────
     if populate_dynamic:

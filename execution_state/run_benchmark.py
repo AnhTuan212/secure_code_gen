@@ -64,7 +64,7 @@ def run_analysis(filepath: str, dynamic: bool) -> Optional[Set[str]]:
     """
     cmd = [sys.executable, str(SCRIPT_DIR / "run.py"), filepath]
     if dynamic:
-        cmd.append("--dynamic")
+        cmd.append("--taint")
     try:
         proc = subprocess.run(
             cmd,
