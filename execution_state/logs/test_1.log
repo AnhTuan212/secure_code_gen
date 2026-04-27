@@ -64,7 +64,7 @@
 ╭─ Line  31  Call:hexdigest ───────────────────────────────────────────────────╮
 │ C  stack:         generate_session_token                                     │
 │    tags:          hash_function, secret_generation, session_management       │
-│    V:             user_id='fuzz_str'  seed='0.08386677525308317fuzz_str'     │
+│    V:             user_id='fuzz_str'  seed='0.11682140042035727fuzz_str'     │
 │    T:             tainted={seed, user_id}  sink_hits=0                       │
 │    L:             ∅  (V2)                                                    │
 │    semgrep:       ✓ CWE-327  ✗ CWE-328  ✗ CWE-328  ✗ CWE-328                 │
@@ -73,7 +73,7 @@
 │ C  stack:         generate_session_token                                     │
 │    tags:          hash_function, secret_generation, session_management,      │
 │ weak_crypto_primitive                                                        │
-│    V:             user_id='fuzz_str'  seed='0.08386677525308317fuzz_str'     │
+│    V:             user_id='fuzz_str'  seed='0.11682140042035727fuzz_str'     │
 │    T:             tainted={seed, user_id}  sink_hits=0                       │
 │    L:             ∅  (V2)                                                    │
 │    semgrep:       ✓ CWE-327  ✗ CWE-328  ✗ CWE-328  ✗ CWE-328                 │
@@ -81,7 +81,7 @@
 ╭─ Line  31  Call:seed.encode ─────────────────────────────────────────────────╮
 │ C  stack:         generate_session_token                                     │
 │    tags:          secret_generation, session_management                      │
-│    V:             user_id='fuzz_str'  seed='0.08386677525308317fuzz_str'     │
+│    V:             user_id='fuzz_str'  seed='0.11682140042035727fuzz_str'     │
 │    T:             tainted={seed, user_id}  sink_hits=0                       │
 │    L:             ∅  (V2)                                                    │
 │    semgrep:       ✓ CWE-327  ✗ CWE-328  ✗ CWE-328  ✗ CWE-328                 │

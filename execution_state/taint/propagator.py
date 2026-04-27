@@ -310,6 +310,7 @@ class TaintPropagator(ast.NodeVisitor):
             self.visit(stmt)
         for stmt in node.orelse:
             self.visit(stmt)
+    
 
     def visit_For(self, node: ast.For) -> None:
         iter_taint = self.eval_expr(node.iter)

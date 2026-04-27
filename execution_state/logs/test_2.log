@@ -49,7 +49,7 @@
 │ C  stack:         search_products                                            │
 │    tags:          ∅                                                          │
 │    V:             term='fuzz_str'  conn=<sqlite3.Connection object at        │
-│ 0x7ea64e9abe40>                                                              │
+│ 0x734155f13a40>                                                              │
 │    T:             tainted={term}  sink_hits=0                                │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -57,7 +57,7 @@
 │ C  stack:         search_products                                            │
 │    tags:          sql_sink                                                   │
 │    V:             term='fuzz_str'  conn=<sqlite3.Connection object at        │
-│ 0x7ea64e9abe40>  cursor=<sqlite3.Cursor object at 0x7ea64e93f0c0>            │
+│ 0x734155f13a40>  cursor=<sqlite3.Cursor object at 0x734155b9f040>            │
 │ query="SELECT * FROM products WHERE name LIKE '%fuzz_str%'"                  │
 │    T:             tainted={query, term}  sink_hits=1                         │
 │    L:             ∅  (V2)                                                    │

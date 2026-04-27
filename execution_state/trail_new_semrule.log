@@ -1,0 +1,27 @@
+Loaded 1230 expected results.
+[baseline] semgrep --jobs 50 on /mnt/data/hung/tuanna_secure_code_gen/BenchmarkPython/testcode
+[baseline] findings in 221 files
+[execsae] loaded 1230 rows from /mnt/data/hung/tuanna_secure_code_gen/ExecSAE/execution_state/benchmark_results.csv
+
+══ Semgrep-only baseline (new rules) ══
+  TP= 177  TN= 739  FP=  39  FN= 275  Acc=0.745  Prec=0.819  Rec=0.392  F1=0.530  FPR=0.050
+
+══ Full ExecSAE pipeline ══
+  TP= 171  TN= 719  FP=  59  FN= 281  Acc=0.724  Prec=0.743  Rec=0.378  F1=0.501  FPR=0.076
+
+══ Per-category counts (Semgrep-only / Full ExecSAE) ══
+  category           TP s/e     TN s/e     FP s/e     FN s/e
+  cmdi              1/2       7/7       0/0      12/11  
+  codeinj           3/5      27/25      6/8      17/15  
+  deserialization    2/6      36/36      0/0      16/12  
+  hash             68/37     80/80      0/0       3/34  
+  ldapi             1/0      12/13      1/0      15/16  
+  pathtraver        8/16     95/91      8/12     57/49  
+  redirect          3/7      20/16      1/5      10/6   
+  securecookie     24/24     15/0       0/15      0/0   
+  sqli              2/0       9/11      2/0       3/5   
+  trustbound        2/0      17/19      2/0      16/18  
+  weakrand         54/54    227/227     0/0      45/45  
+  xpathi            3/10    123/126    12/9      48/41  
+  xss               5/9      53/50      5/8      26/22  
+  xxe               1/1      18/18      2/2       7/7   

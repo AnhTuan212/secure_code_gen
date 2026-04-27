@@ -127,7 +127,7 @@
 │ C  stack:         encrypt_data                                               │
 │    tags:          data_encryption                                            │
 │    V:             key=b'fuzz_bytes'  plaintext=b'fuzz_bytes'                 │
-│ iv=b'\x8aS\xdb~!\x1c\x1b\xf8\xf9\xfc\xe9\x17'                                │
+│ iv=b'.\x10V\x8bW7-A\x8c\xd7\xc4\xc6'                                         │
 │    T:             tainted={cipher, key, plaintext}  sink_hits=0              │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -135,7 +135,7 @@
 │ C  stack:         encrypt_data                                               │
 │    tags:          data_encryption                                            │
 │    V:             key=b'fuzz_bytes'  plaintext=b'fuzz_bytes'                 │
-│ iv=b'\x8aS\xdb~!\x1c\x1b\xf8\xf9\xfc\xe9\x17'                                │
+│ iv=b'.\x10V\x8bW7-A\x8c\xd7\xc4\xc6'                                         │
 │    T:             tainted={cipher, key, plaintext}  sink_hits=0              │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -143,7 +143,7 @@
 │ C  stack:         encrypt_data                                               │
 │    tags:          data_encryption                                            │
 │    V:             key=b'fuzz_bytes'  plaintext=b'fuzz_bytes'                 │
-│ iv=b'\x8aS\xdb~!\x1c\x1b\xf8\xf9\xfc\xe9\x17'                                │
+│ iv=b'.\x10V\x8bW7-A\x8c\xd7\xc4\xc6'                                         │
 │    T:             tainted={cipher, key, plaintext}  sink_hits=0              │
 │    L:             ∅  (V2)                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯

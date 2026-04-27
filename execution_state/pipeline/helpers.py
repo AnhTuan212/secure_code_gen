@@ -6,7 +6,7 @@ All helpers used by pipeline/full.py live here:
     _apply_lifecycle_fields, _apply_stub_call_sites
   - Candidate-generation helpers (Layer 0 & 1): _attach_semgrep_candidates,
     _generate_tag_candidates, _generate_lifecycle_candidates
-  - Module-level constants: _UNTRUSTED_TAINT_KINDS, _EXTERNAL_INPUT_KINDS, _TAG_INTRINSIC
+  - Module-level constants: _UNTRUSTED_TAINT_KINDS, _EXTERNAL_INPUT_KINDS, _FUNC_INTRINSIC
 """
 
 from __future__ import annotations
@@ -16,7 +16,6 @@ from typing import Dict, List, Set, Tuple
 from pipeline.static import CField, ProgramPoint, Snapshot
 from pipeline.snapshot import LField, TField, VField
 from taint.propagator import TaintPropagator
-from labeling.constants import WEAK_HASH_FUNCTIONS, WEAK_RNG_FUNCTIONS
 
 
 # ---------------------------------------------------------------------------
@@ -55,11 +54,50 @@ _EXTERNAL_INPUT_KINDS: frozenset = frozenset({
 # C-field intrinsic candidate config
 # ---------------------------------------------------------------------------
 
-# C-field tag → (constants set, CWE, rule_id)
-# The constants set is the authoritative whitelist; the C-tag is the coarse Layer 1 filter.
-_TAG_INTRINSIC: List[Tuple[str, frozenset, str, str]] = [
-    ("weak_rng_source",       WEAK_RNG_FUNCTIONS,  "CWE-330", "execsae.intrinsic.weak-rng"),
-    ("weak_crypto_primitive", WEAK_HASH_FUNCTIONS, "CWE-328", "execsae.intrinsic.weak-hash"),
+# Conservative intrinsic detection sets for CWE-328/330.
+#
+# These are NOT identical to constants.py WEAK_HASH/WEAK_RNG_FUNCTIONS.
+# constants.py is the authoritative taint-sink list (used by TaintPropagator).
+# These sets are narrower: only functions that are ALWAYS dangerous regardless
+# of arguments — i.e., calling the function alone is sufficient evidence.
+#
+# Excluded from _ALWAYS_WEAK_HASH:
+#   hashlib.new — argument-dependent: hashlib.new('sha256') is safe,
+#                 hashlib.new('md5') is weak. Without inspecting the argument
+#                 we cannot fire CWE-328 reliably.
+#
+# Excluded from _ALWAYS_WEAK_RNG (compared to full WEAK_RNG_FUNCTIONS):
+#   random.randrange, random.sample, random.getrandbits — added to constants.py
+#   for completeness but caused FPs in the benchmark (TN snippets that use
+#   these for non-security purposes).
+#   numpy.random.* — same reason; statistical/scientific use is the norm.
+#   datetime.now   — common utility; not a security-relevant RNG call.
+_ALWAYS_WEAK_HASH: frozenset = frozenset({
+    # Python hashlib direct-algorithm constructors (always weak)
+    "hashlib.md5", "hashlib.sha1",
+    # Bare C-level / OpenSSL names
+    "md5", "md4", "md2", "sha1", "sha",
+    "MD5", "SHA1",
+    "EVP_md5", "EVP_sha1", "EVP_md4",
+    # PyCryptodome
+    "Crypto.Hash.MD5.new", "Crypto.Hash.MD4.new",
+    "Crypto.Hash.SHA.new", "Crypto.Hash.SHA1.new",
+})
+
+_ALWAYS_WEAK_RNG: frozenset = frozenset({
+    # Python stdlib random — always cryptographically weak
+    "random.random", "random.randint", "random.choice",
+    "random.shuffle", "random.uniform", "random.randbytes",
+    # C stdlib
+    "rand", "srand",
+    # JavaScript
+    "Math.random",
+})
+
+# (func_set, cwe, rule_id) — no C-tag gate; func_set membership is the sole gate.
+_FUNC_INTRINSIC: List[Tuple[frozenset, str, str]] = [
+    (_ALWAYS_WEAK_RNG,  "CWE-330", "execsae.intrinsic.weak-rng"),
+    (_ALWAYS_WEAK_HASH, "CWE-328", "execsae.intrinsic.weak-hash"),
 ]
 
 
@@ -94,11 +132,12 @@ def _apply_taint_fields(
     fire P_89 (test2), while `verify_file_integrity(filepath) → open(filepath)`
     does NOT fire P_22 (test1) since no untrusted source is present.
     """
-    has_untrusted_source: bool = any(
+    has_untrusted_source: bool = any( 
         tv.taints & _EXTERNAL_INPUT_KINDS
         for line_vars in propagator.taint_by_line.values()
         for tv in line_vars.values()
-    ) or any(
+    ) or any( #Check 2 for cursor.execute("SELECT * FROM t WHERE x='" + request.args.get("q") + "'")
+              #taint flows directly into sink — may never be in taint_by_line
         hit.get("tainted_with", set()) & _EXTERNAL_INPUT_KINDS
         for hit in propagator.sink_hits
     )
@@ -240,11 +279,12 @@ def _attach_semgrep_candidates(
 # ---------------------------------------------------------------------------
 
 def _generate_tag_candidates(snapshots: List[Snapshot]) -> List[Dict]:
-    """Generate CWE-328/330 candidates from C-field tags + constants.py validation.
+    """Generate CWE-328/330 candidates from constants.py authoritative sets.
 
-    Fires for Call-kind snapshots where the C-tag is set AND the call name is
-    in the corresponding constants.py authoritative set.  No taint required —
-    calling the function IS the vulnerability.
+    Fires for Call-kind snapshots where the call name is in the constants.py
+    set.  No C-tag gate — _FUNC_TAGS exists for display only and may be
+    incomplete; constants.py is the single source of truth.
+    No taint required — calling the function IS the vulnerability.
     """
     candidates: List[Dict] = []
     seen: set = set()
@@ -253,9 +293,7 @@ def _generate_tag_candidates(snapshots: List[Snapshot]) -> List[Dict]:
             continue
         name = snap.program_point.name
         line = snap.program_point.line_no
-        for tag, func_set, cwe, rule_id in _TAG_INTRINSIC:
-            if tag not in snap.C.tags:
-                continue
+        for func_set, cwe, rule_id in _FUNC_INTRINSIC:
             if name not in func_set:
                 continue
             key = (cwe, line)

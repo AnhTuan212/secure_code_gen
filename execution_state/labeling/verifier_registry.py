@@ -40,25 +40,30 @@ from labeling.verifiers import (
 # ---------------------------------------------------------------------------
 
 VERIFIER_REGISTRY: Dict[str, List[Verifier]] = {
-    # ── Intrinsic CWEs (pattern IS the vulnerability) ─────────────────────
-    # Semgrep detects these with high precision; no runtime check needed.
+    # ── Semgrep intrinsic (Semgrep fires, pattern IS the vulnerability) ───
+    # Candidate comes from Semgrep; verifier always passes.
     "CWE-327":  [IntrinsicVerifier()],   # broken cryptographic algorithm
-    "CWE-328":  [IntrinsicVerifier()],   # reversible one-way hash (MD5/SHA1)
     "CWE-1240": [IntrinsicVerifier()],   # use of a risky cryptographic primitive
     "CWE-295":  [IntrinsicVerifier()],   # insecure TLS / cert verification
     "CWE-377":  [IntrinsicVerifier()],   # insecure temporary file
     "CWE-732":  [IntrinsicVerifier()],   # insecure file/directory permissions
     "CWE-347":  [IntrinsicVerifier()],   # improper signature verification (JWT)
-    "CWE-290":  [IntrinsicVerifier()],   # auth bypass (custom rule catches pattern)
+    "CWE-290":  [IntrinsicVerifier()],   # auth bypass
     "CWE-862":  [IntrinsicVerifier()],   # missing authorization check
+    "CWE-185":  [IntrinsicVerifier()],   # incorrect regex (ReDoS)
+    "CWE-807":  [IntrinsicVerifier()],   # untrusted input in security decision
 
-    # ── Context-aware CWEs (C-field checks) ───────────────────────────────
-    "CWE-798":  [ConfigSuffixVerifier()],       # hardcoded credentials
-    "CWE-759":  [HashWithoutSaltVerifier()],    # hash without salt
-    "CWE-338":  [SecurityContextVerifier()],    # weak PRNG in security context
-    "CWE-330":  [BenignTimeVerifier()],         # insufficient randomness (time fns)
-    "CWE-185":  [IntrinsicVerifier()],          # incorrect regex (ReDoS)
-    "CWE-807":  [IntrinsicVerifier()],          # untrusted input in security decision
+    # ── C-tag intrinsic (candidate from _generate_tag_candidates, NOT Semgrep) ──
+    # Calling the function IS the vulnerability; no taint required.
+    # Candidate generated from helpers._ALWAYS_WEAK_HASH / _ALWAYS_WEAK_RNG sets.
+    "CWE-328":  [IntrinsicVerifier()],   # weak hash (MD5/SHA1)
+    "CWE-330":  [BenignTimeVerifier()],  # weak RNG — time-fn calls need security context
+
+    # ── Semgrep + snippet-level context check ─────────────────────────────
+    # Candidate comes from Semgrep; verifier reads metavar or snippet text.
+    "CWE-798":  [ConfigSuffixVerifier()],    # hardcoded credentials — refutes config-constant names via metavar
+    "CWE-759":  [HashWithoutSaltVerifier()], # hash without salt — requires credential metavar + no salt in snippet
+    "CWE-338":  [SecurityContextVerifier()], # weak PRNG — requires security keyword in snippet text
 
     # ── Buffer / memory (CWE-120 uses V-field for runtime confirmation) ───
     "CWE-120":  [BufferOverflowVerifier()],     # buffer overflow (C functions)

@@ -60,6 +60,8 @@ sources:
   # ── Django request ─────────────────────────────────────────────────────
   - {pattern: "*.GET.get",           kind: http_param}
   - {pattern: "*.GET.[]",            kind: http_param}
+  - {pattern: "*.get_form_parameter", kind: http_param}
+  - {pattern: "*.get_query_parameter", kind: http_param}
   - {pattern: "*.POST.get",          kind: http_param}
   - {pattern: "*.POST.[]",           kind: http_param}
   - {pattern: "*.META.get",          kind: http_header}

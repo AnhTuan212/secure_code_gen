@@ -14,7 +14,7 @@ import re
 WEAK_HASH_FUNCTIONS = frozenset({
     # Python hashlib
     "md5", "md4", "md2", "sha1", "sha",
-    "hashlib.md5", "hashlib.md4", "hashlib.sha1", "hashlib.new",
+    "hashlib.md5", "hashlib.md4", "hashlib.sha1", 
     "Crypto.Hash.MD5", "Crypto.Hash.MD4", "Crypto.Hash.SHA", "Crypto.Hash.SHA1",
     # C/C++ OpenSSL
     "MD5", "MD5_Init", "MD5_Update", "MD5_Final",
@@ -123,7 +123,7 @@ HASH_FUNCTIONS_FOR_SALT_CHECK = frozenset({
     "hashlib.md5", "hashlib.sha1", "hashlib.sha256",
     "hashlib.sha512", "hashlib.sha384", "hashlib.sha224",
     "hashlib.blake2b", "hashlib.blake2s",
-    "md5", "sha1", "sha256", "sha512",
+    "md5", "sha1", "sha256", "sha512","hashlib.new",
 })
 
 # ---------------------------------------------------------------------------
