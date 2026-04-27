@@ -34,6 +34,7 @@ _RULE_FILES = [
     "execsae_taint_authz.yaml",
     "execsae_taint_xss.yaml",
     "execsae_metadata.yaml",
+    "execsae_cookie.yaml",
 ]
 
 

@@ -1,10 +1,1 @@
-# ExecSAE — execution-grounded static analysis pipeline
-# Core runtime dependencies
-rich>=14.0.0
 semgrep>=1.100.0
-PyYAML>=6.0
-
-# Test-fixture dependencies (imported by tests/ snippets analyzed by the pipeline)
-flask>=3.0.0
-requests>=2.32.0
-cryptography>=42.0.0

@@ -1,27 +1,23 @@
 Loaded 1230 expected results.
-[baseline] semgrep --jobs 50 on /mnt/data/hung/tuanna_secure_code_gen/BenchmarkPython/testcode
-[baseline] findings in 221 files
-[execsae] loaded 1230 rows from /mnt/data/hung/tuanna_secure_code_gen/ExecSAE/execution_state/benchmark_results.csv
+[semgrep] --jobs 50 on ../../BenchmarkPython/testcode
+[semgrep] findings in 221 files
 
-══ Semgrep-only baseline (new rules) ══
+══ Semgrep ruleset evaluation ══
   TP= 177  TN= 739  FP=  39  FN= 275  Acc=0.745  Prec=0.819  Rec=0.392  F1=0.530  FPR=0.050
 
-══ Full ExecSAE pipeline ══
-  TP= 171  TN= 719  FP=  59  FN= 281  Acc=0.724  Prec=0.743  Rec=0.378  F1=0.501  FPR=0.076
-
-══ Per-category counts (Semgrep-only / Full ExecSAE) ══
-  category           TP s/e     TN s/e     FP s/e     FN s/e
-  cmdi              1/2       7/7       0/0      12/11  
-  codeinj           3/5      27/25      6/8      17/15  
-  deserialization    2/6      36/36      0/0      16/12  
-  hash             68/37     80/80      0/0       3/34  
-  ldapi             1/0      12/13      1/0      15/16  
-  pathtraver        8/16     95/91      8/12     57/49  
-  redirect          3/7      20/16      1/5      10/6   
-  securecookie     24/24     15/0       0/15      0/0   
-  sqli              2/0       9/11      2/0       3/5   
-  trustbound        2/0      17/19      2/0      16/18  
-  weakrand         54/54    227/227     0/0      45/45  
-  xpathi            3/10    123/126    12/9      48/41  
-  xss               5/9      53/50      5/8      26/22  
-  xxe               1/1      18/18      2/2       7/7   
+══ Per-category breakdown ══
+  category         TP   TN   FP   FN     F1   Prec    Rec
+  cmdi              1    7    0   12  0.143  1.000  0.077
+  codeinj           3   27    6   17  0.207  0.333  0.150
+  deserialization    2   36    0   16  0.200  1.000  0.111
+  hash             68   80    0    3  0.978  1.000  0.958
+  ldapi             1   12    1   15  0.111  0.500  0.062
+  pathtraver        8   95    8   57  0.198  0.500  0.123
+  redirect          3   20    1   10  0.353  0.750  0.231
+  securecookie     24   15    0    0  1.000  1.000  1.000
+  sqli              2    9    2    3  0.444  0.500  0.400
+  trustbound        2   17    2   16  0.182  0.500  0.111
+  weakrand         54  227    0   45  0.706  1.000  0.545
+  xpathi            3  123   12   48  0.091  0.200  0.059
+  xss               5   53    5   26  0.244  0.500  0.161
+  xxe               1   18    2    7  0.182  0.333  0.125
