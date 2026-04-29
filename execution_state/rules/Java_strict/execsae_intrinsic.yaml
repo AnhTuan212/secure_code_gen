@@ -1,0 +1,91 @@
+rules:
+  # ════════════════════════════════════════════════════════════════════
+  # CWE-327 — Use of a Broken or Risky Cryptographic Algorithm (246 tests)
+  # ════════════════════════════════════════════════════════════════════
+  - id: java.weak-crypto
+    languages: [java]
+    severity: WARNING
+    message: "Weak / broken cipher algorithm."
+    metadata:
+      cwe: ["CWE-327: Use of Broken Cryptographic Algorithm"]
+      category: security
+      execsae_source: intrinsic
+    patterns:
+      - pattern-either:
+          - pattern: javax.crypto.Cipher.getInstance($A, ...)
+          - pattern: Cipher.getInstance($A, ...)
+          - pattern: javax.crypto.KeyGenerator.getInstance($A, ...)
+          - pattern: KeyGenerator.getInstance($A, ...)
+          - pattern: javax.crypto.SecretKeyFactory.getInstance($A, ...)
+          - pattern: SecretKeyFactory.getInstance($A, ...)
+      - metavariable-regex:
+          metavariable: $A
+          # Match weak ciphers and weak modes (ECB, no padding, raw DES/3DES/RC*)
+          regex: '^"(DES|3DES|DESede|RC2|RC4|Blowfish|PBEWithMD5AndDES|.*ECB.*|DES/.*|3DES/.*|RC4/.*|Blowfish/.*|RC2/.*)"$'
+
+  # ════════════════════════════════════════════════════════════════════
+  # CWE-328 — Weak Hash (236 tests)
+  # ════════════════════════════════════════════════════════════════════
+  - id: java.weak-hash
+    languages: [java]
+    severity: WARNING
+    message: "Weak hash algorithm (MD2/MD4/MD5/SHA-1)."
+    metadata:
+      cwe: ["CWE-328: Use of Weak Hash"]
+      category: security
+      execsae_source: intrinsic
+    patterns:
+      - pattern-either:
+          - pattern: java.security.MessageDigest.getInstance($A, ...)
+          - pattern: MessageDigest.getInstance($A, ...)
+      - metavariable-regex:
+          metavariable: $A
+          regex: '^"(MD2|MD4|MD5|SHA|SHA-1|SHA1|RIPEMD160|md2|md4|md5|sha|sha-1|sha1)"$'
+
+  - id: java.weak-hash-apache-commons
+    languages: [java]
+    severity: WARNING
+    message: "Weak hash via Apache Commons DigestUtils."
+    metadata:
+      cwe: ["CWE-328: Use of Weak Hash"]
+      category: security
+      execsae_source: intrinsic
+    pattern-either:
+      - pattern: org.apache.commons.codec.digest.DigestUtils.md5(...)
+      - pattern: org.apache.commons.codec.digest.DigestUtils.md5Hex(...)
+      - pattern: org.apache.commons.codec.digest.DigestUtils.sha1(...)
+      - pattern: org.apache.commons.codec.digest.DigestUtils.sha1Hex(...)
+      - pattern: org.apache.commons.codec.digest.DigestUtils.shaHex(...)
+      - pattern: org.apache.commons.codec.digest.DigestUtils.sha(...)
+      - pattern: DigestUtils.md5(...)
+      - pattern: DigestUtils.md5Hex(...)
+      - pattern: DigestUtils.sha1(...)
+      - pattern: DigestUtils.sha1Hex(...)
+      - pattern: DigestUtils.sha(...)
+      - pattern: DigestUtils.shaHex(...)
+
+  # ════════════════════════════════════════════════════════════════════
+  # CWE-330 — Insufficiently Random Values (493 tests, second-largest)
+  # ════════════════════════════════════════════════════════════════════
+  # Restricted to constructor patterns to avoid colliding with SecureRandom.
+  - id: java.weak-rng
+    languages: [java]
+    severity: WARNING
+    message: "Weak random number generator (java.util.Random / Math.random)."
+    metadata:
+      cwe: ["CWE-330: Insufficiently Random Values"]
+      category: security
+      execsae_source: intrinsic
+    pattern-either:
+      # Constructor matches — fully qualified to exclude SecureRandom
+      - pattern: new java.util.Random(...)
+      - pattern: new java.util.Random()
+      # Math.random — always weak
+      - pattern: Math.random()
+      - pattern: java.lang.Math.random()
+      # ThreadLocalRandom — also weak (not crypto-secure)
+      - pattern: java.util.concurrent.ThreadLocalRandom.current()
+      - pattern: ThreadLocalRandom.current()
+      # SplittableRandom — not crypto-secure
+      - pattern: new java.util.SplittableRandom(...)
+      - pattern: new SplittableRandom(...)

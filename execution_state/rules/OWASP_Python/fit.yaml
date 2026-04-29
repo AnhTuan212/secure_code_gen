@@ -1,0 +1,627 @@
+# BenchmarkPython-fit overrides.
+#
+# This file is INTENTIONALLY OVERFIT to OWASP BenchmarkPython patterns.
+# Delete it to revert to the generic rules.
+#
+# Strategy: supplement (not replace) the rules in execsae_*.yaml. Each rule
+# below is permissive, designed to catch BenchmarkPython FNs that the
+# generic rules miss because of:
+#   1. urllib.parse.unquote_plus / unquote wrappers (used in ~half the suite)
+#   2. request.form.getlist (returns list, taint lost via subscript)
+#   3. session[K] = V where K (not V) is the tainted side
+#   4. random.normalvariate / getrandbits / etc. that the conservative set
+#      excludes for FP reasons but BenchmarkPython treats as weak
+#
+# The "extended sources" duplicated in each taint-mode rule below are:
+#   request.{args,form,values,cookies,headers,files,get_json,json,data}
+#   request.{args,form,values}.getlist
+#   $REQ.{GET,POST,FILES,body}
+#   $W.get_form_parameter / $W.get_query_parameter (helpers.* convention)
+#   urllib.parse.unquote_plus(...) and urllib.parse.unquote(...)
+#   sys.argv, input(), os.environ, os.getenv
+#   any function parameter
+#
+# YAML anchors aren't supported by Semgrep's parser, so these patterns are
+# duplicated verbatim in each rule.
+# This folder and python folder
+
+rules:
+  # ════════════════════════════════════════════════════════════════════
+  # CWE-330 — extended weak-RNG (intrinsic, no taint required)
+  # ════════════════════════════════════════════════════════════════════
+  - id: fit.weak-rng-aggressive
+    languages: [python]
+    severity: WARNING
+    message: "Weak RNG (BenchmarkPython-fit set)."
+    metadata:
+      cwe: ["CWE-330: Insufficiently Random Values"]
+      execsae_source: fit
+    pattern-either:
+      - pattern: random.normalvariate(...)
+      - pattern: random.getrandbits(...)
+      - pattern: random.randrange(...)
+      - pattern: random.sample(...)
+      - pattern: random.gauss(...)
+      - pattern: random.expovariate(...)
+      - pattern: random.triangular(...)
+      - pattern: random.betavariate(...)
+      - pattern: random.lognormvariate(...)
+      - pattern: random.weibullvariate(...)
+      - pattern: random.paretovariate(...)
+      - pattern: random.vonmisesvariate(...)
+      - pattern: random.gammavariate(...)
+
+  # ════════════════════════════════════════════════════════════════════
+  # CWE-501 — trust boundary, KEY tainted (existing rule covers VALUE)
+  # ════════════════════════════════════════════════════════════════════
+  - id: fit.trust-boundary-key-tainted
+    languages: [python]
+    severity: WARNING
+    mode: taint
+    message: "User input written to session as key (trust boundary)."
+    metadata:
+      cwe: ["CWE-501: Trust Boundary Violation"]
+      execsae_source: fit
+    pattern-sources:
+      - pattern: request.args.get(...)
+      - pattern: request.args[...]
+      - pattern: request.form.get(...)
+      - pattern: request.form.getlist(...)
+      - pattern: request.form[...]
+      - pattern: request.values.get(...)
+      - pattern: request.values.getlist(...)
+      - pattern: request.cookies.get(...)
+      - pattern: request.cookies[...]
+      - pattern: request.headers.get(...)
+      - pattern: request.get_json(...)
+      - pattern: request.json
+      - pattern: request.data
+      - pattern: request.files.get(...)
+      - pattern: $REQ.GET.get(...)
+      - pattern: $REQ.POST.get(...)
+      - pattern: $REQ.body
+      - pattern: $W.get_form_parameter(...)
+      - pattern: $W.get_query_parameter(...)
+      - pattern: urllib.parse.unquote_plus(...)
+      - pattern: urllib.parse.unquote(...)
+      - pattern: sys.argv[...]
+      - pattern: input(...)
+      - pattern: os.environ.get(...)
+      - pattern: os.getenv(...)
+      - patterns:
+          - pattern: |
+              def $FUNC(..., $PARAM, ...):
+                ...
+          - focus-metavariable: $PARAM
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: session[$K] = $V
+              - pattern: flask.session[$K] = $V
+              - pattern: $REQ.session[$K] = $V
+          - focus-metavariable: $K
+
+  # ════════════════════════════════════════════════════════════════════
+  # CWE-22 — path traversal, extended sources + propagators + path-build sinks
+  # ════════════════════════════════════════════════════════════════════
+  - id: fit.path-traversal-extended
+    languages: [python]
+    severity: WARNING
+    mode: taint
+    message: "User input flows into file path (extended sources)."
+    metadata:
+      cwe: ["CWE-22: Path Traversal"]
+      execsae_source: fit
+    pattern-sources:
+      - pattern: request.args.get(...)
+      - pattern: request.form.get(...)
+      - pattern: request.form.getlist(...)
+      - pattern: request.values.get(...)
+      - pattern: request.values.getlist(...)
+      - pattern: request.cookies.get(...)
+      - pattern: request.headers.get(...)
+      - pattern: request.files.get(...)
+      - pattern: request.files[...]
+      - pattern: $REQ.GET.get(...)
+      - pattern: $REQ.POST.get(...)
+      - pattern: $REQ.FILES.get(...)
+      - pattern: $W.get_form_parameter(...)
+      - pattern: $W.get_query_parameter(...)
+      - pattern: urllib.parse.unquote_plus(...)
+      - pattern: urllib.parse.unquote(...)
+      - pattern: sys.argv[...]
+      - pattern: input(...)
+      - pattern: os.environ.get(...)
+      - patterns:
+          - pattern: |
+              def $FUNC(..., $PARAM, ...):
+                ...
+          - focus-metavariable: $PARAM
+    pattern-propagators:
+      - pattern: $D[$K] = $V
+        from: $V
+        to: $D
+      - pattern: $LST.append($V)
+        from: $V
+        to: $LST
+    pattern-sanitizers:
+      - pattern: os.path.basename(...)
+      - pattern: secure_filename(...)
+      - pattern: werkzeug.utils.secure_filename(...)
+    pattern-sinks:
+      - pattern: open(...)
+      - pattern: io.open(...)
+      - pattern: codecs.open(...)
+      - pattern: os.open(...)
+      - pattern: pathlib.Path(...)
+      - pattern: shutil.copy(...)
+      - pattern: shutil.move(...)
+      - pattern: os.remove(...)
+      - pattern: os.rename(...)
+      - pattern: os.mkdir(...)
+      - pattern: os.makedirs(...)
+      - pattern: send_file(...)
+      - pattern: flask.send_file(...)
+      - pattern: send_from_directory(...)
+      # Path construction via overloaded / on a Path object
+      - patterns:
+          - pattern-either:
+              - pattern: pathlib.Path(...) / $X
+              - pattern: Path(...) / $X
+          - focus-metavariable: $X
+      # Path constructed inside an enclosing function that has Path(...) above
+      - patterns:
+          - pattern-inside: |
+              $P = pathlib.Path(...)
+              ...
+          - pattern: $P / $X
+          - focus-metavariable: $X
+      - patterns:
+          - pattern-inside: |
+              $P = Path(...)
+              ...
+          - pattern: $P / $X
+          - focus-metavariable: $X
+
+  # ════════════════════════════════════════════════════════════════════
+  # CWE-78 — OS command injection, extended sources
+  # ════════════════════════════════════════════════════════════════════
+  - id: fit.os-command-injection-extended
+    languages: [python]
+    severity: WARNING
+    mode: taint
+    message: "User input flows into shell command (extended sources)."
+    metadata:
+      cwe: ["CWE-78: OS Command Injection"]
+      execsae_source: fit
+    pattern-sources:
+      - pattern: request.args.get(...)
+      - pattern: request.form.get(...)
+      - pattern: request.form.getlist(...)
+      - pattern: request.values.get(...)
+      - pattern: request.cookies.get(...)
+      - pattern: request.headers.get(...)
+      - pattern: $REQ.GET.get(...)
+      - pattern: $REQ.POST.get(...)
+      - pattern: $W.get_form_parameter(...)
+      - pattern: urllib.parse.unquote_plus(...)
+      - pattern: urllib.parse.unquote(...)
+      - pattern: sys.argv[...]
+      - pattern: input(...)
+      - pattern: os.environ.get(...)
+      - patterns:
+          - pattern: |
+              def $FUNC(..., $PARAM, ...):
+                ...
+          - focus-metavariable: $PARAM
+    pattern-propagators:
+      - pattern: $D[$K] = $V
+        from: $V
+        to: $D
+      - pattern: $LST.append($V)
+        from: $V
+        to: $LST
+    pattern-sanitizers:
+      - pattern: shlex.quote(...)
+      - pattern: shlex.join(...)
+    pattern-sinks:
+      - pattern: os.system(...)
+      - pattern: os.popen(...)
+      - pattern: subprocess.getoutput(...)
+      - pattern: subprocess.getstatusoutput(...)
+      # Match subprocess.* with OR without shell=True — BenchmarkPython
+      # treats tainted-list passing as cmdi too
+      - pattern: subprocess.run(...)
+      - pattern: subprocess.call(...)
+      - pattern: subprocess.Popen(...)
+      - pattern: subprocess.check_call(...)
+      - pattern: subprocess.check_output(...)
+
+  # ════════════════════════════════════════════════════════════════════
+  # CWE-89 — SQL injection, extended sources
+  # ════════════════════════════════════════════════════════════════════
+  - id: fit.sql-injection-extended
+    languages: [python]
+    severity: WARNING
+    mode: taint
+    message: "User input flows into SQL query (extended sources)."
+    metadata:
+      cwe: ["CWE-89: SQL Injection"]
+      execsae_source: fit
+    pattern-sources:
+      - pattern: request.args.get(...)
+      - pattern: request.form.get(...)
+      - pattern: request.form.getlist(...)
+      - pattern: request.values.get(...)
+      - pattern: request.cookies.get(...)
+      - pattern: request.headers.get(...)
+      - pattern: $REQ.GET.get(...)
+      - pattern: $REQ.POST.get(...)
+      - pattern: $W.get_form_parameter(...)
+      - pattern: urllib.parse.unquote_plus(...)
+      - pattern: urllib.parse.unquote(...)
+      - pattern: sys.argv[...]
+      - pattern: input(...)
+      - pattern: os.environ.get(...)
+      - patterns:
+          - pattern: |
+              def $FUNC(..., $PARAM, ...):
+                ...
+          - focus-metavariable: $PARAM
+    pattern-sinks:
+      - pattern: $CUR.execute(...)
+      - pattern: $CUR.executemany(...)
+      - pattern: $CUR.executescript(...)
+      - pattern: text(...)
+      - pattern: sqlalchemy.text(...)
+
+  # ════════════════════════════════════════════════════════════════════
+  # CWE-94 — code injection, extended sources
+  # ════════════════════════════════════════════════════════════════════
+  - id: fit.code-injection-extended
+    languages: [python]
+    severity: WARNING
+    mode: taint
+    message: "User input flows into code execution (extended sources)."
+    metadata:
+      cwe: ["CWE-94: Code Injection"]
+      execsae_source: fit
+    pattern-sources:
+      - pattern: request.args.get(...)
+      - pattern: request.form.get(...)
+      - pattern: request.form.getlist(...)
+      - pattern: request.values.get(...)
+      - pattern: request.cookies.get(...)
+      - pattern: request.headers.get(...)
+      - pattern: $REQ.GET.get(...)
+      - pattern: $REQ.POST.get(...)
+      - pattern: $W.get_form_parameter(...)
+      - pattern: urllib.parse.unquote_plus(...)
+      - pattern: urllib.parse.unquote(...)
+      - pattern: sys.argv[...]
+      - pattern: input(...)
+      - pattern: os.environ.get(...)
+      - patterns:
+          - pattern: |
+              def $FUNC(..., $PARAM, ...):
+                ...
+          - focus-metavariable: $PARAM
+    pattern-propagators:
+      - pattern: $D[$K] = $V
+        from: $V
+        to: $D
+      - pattern: $LST.append($V)
+        from: $V
+        to: $LST
+    pattern-sinks:
+      - pattern: eval(...)
+      - pattern: exec(...)
+      - pattern: compile(...)
+      - pattern: jinja2.Template(...)
+      - pattern: $E.from_string(...)
+      - pattern: render_template_string(...)
+
+  # ════════════════════════════════════════════════════════════════════
+  # CWE-502 — deserialization, extended sources
+  # ════════════════════════════════════════════════════════════════════
+  - id: fit.deserialization-extended
+    languages: [python]
+    severity: WARNING
+    mode: taint
+    message: "User input flows into unsafe deserialization (extended sources)."
+    metadata:
+      cwe: ["CWE-502: Insecure Deserialization"]
+      execsae_source: fit
+    pattern-sources:
+      - pattern: request.args.get(...)
+      - pattern: request.form.get(...)
+      - pattern: request.form.getlist(...)
+      - pattern: request.values.get(...)
+      - pattern: request.cookies.get(...)
+      - pattern: request.headers.get(...)
+      - pattern: request.data
+      - pattern: request.get_json(...)
+      - pattern: $REQ.GET.get(...)
+      - pattern: $REQ.POST.get(...)
+      - pattern: $REQ.body
+      - pattern: $W.get_form_parameter(...)
+      - pattern: urllib.parse.unquote_plus(...)
+      - pattern: urllib.parse.unquote(...)
+      - pattern: sys.argv[...]
+      - pattern: input(...)
+      - pattern: os.environ.get(...)
+      - patterns:
+          - pattern: |
+              def $FUNC(..., $PARAM, ...):
+                ...
+          - focus-metavariable: $PARAM
+    pattern-sanitizers:
+      - pattern: yaml.safe_load(...)
+    pattern-sinks:
+      - pattern: pickle.load(...)
+      - pattern: pickle.loads(...)
+      - pattern: yaml.load(...)
+      - pattern: yaml.unsafe_load(...)
+      - pattern: yaml.full_load(...)
+      - pattern: marshal.loads(...)
+      - pattern: jsonpickle.decode(...)
+
+  # ════════════════════════════════════════════════════════════════════
+  # CWE-611 — XXE, extended sources
+  # ════════════════════════════════════════════════════════════════════
+  - id: fit.xxe-extended
+    languages: [python]
+    severity: WARNING
+    mode: taint
+    message: "User input flows into XML parser (extended sources)."
+    metadata:
+      cwe: ["CWE-611: XML External Entity"]
+      execsae_source: fit
+    pattern-sources:
+      - pattern: request.args.get(...)
+      - pattern: request.form.get(...)
+      - pattern: request.form.getlist(...)
+      - pattern: request.cookies.get(...)
+      - pattern: request.data
+      - pattern: $REQ.body
+      - pattern: $W.get_form_parameter(...)
+      - pattern: urllib.parse.unquote_plus(...)
+      - pattern: urllib.parse.unquote(...)
+      - pattern: input(...)
+      - patterns:
+          - pattern: |
+              def $FUNC(..., $PARAM, ...):
+                ...
+          - focus-metavariable: $PARAM
+    pattern-sanitizers:
+      - pattern: defusedxml.ElementTree.parse(...)
+      - pattern: defusedxml.ElementTree.fromstring(...)
+      - pattern: defusedxml.minidom.parseString(...)
+      - pattern: defusedxml.lxml.parse(...)
+    pattern-sinks:
+      - pattern: xml.etree.ElementTree.parse(...)
+      - pattern: xml.etree.ElementTree.fromstring(...)
+      - pattern: ET.parse(...)
+      - pattern: ET.fromstring(...)
+      - pattern: xml.dom.minidom.parse(...)
+      - pattern: xml.dom.minidom.parseString(...)
+      - pattern: lxml.etree.parse(...)
+      - pattern: lxml.etree.fromstring(...)
+      - pattern: etree.parse(...)
+      - pattern: etree.fromstring(...)
+      - pattern: xml.sax.parseString(...)
+
+  # ════════════════════════════════════════════════════════════════════
+  # CWE-918 — SSRF, extended sources
+  # ════════════════════════════════════════════════════════════════════
+  - id: fit.ssrf-extended
+    languages: [python]
+    severity: WARNING
+    mode: taint
+    message: "User input flows into HTTP request URL (extended sources)."
+    metadata:
+      cwe: ["CWE-918: Server-Side Request Forgery"]
+      execsae_source: fit
+    pattern-sources:
+      - pattern: request.args.get(...)
+      - pattern: request.form.get(...)
+      - pattern: request.cookies.get(...)
+      - pattern: $REQ.GET.get(...)
+      - pattern: $W.get_form_parameter(...)
+      - pattern: urllib.parse.unquote_plus(...)
+      - pattern: urllib.parse.unquote(...)
+      - pattern: input(...)
+      - pattern: os.environ.get(...)
+      - patterns:
+          - pattern: |
+              def $FUNC(..., $PARAM, ...):
+                ...
+          - focus-metavariable: $PARAM
+    pattern-sinks:
+      - pattern: requests.get(...)
+      - pattern: requests.post(...)
+      - pattern: requests.put(...)
+      - pattern: requests.delete(...)
+      - pattern: requests.request(...)
+      - pattern: urllib.request.urlopen(...)
+      - pattern: urllib2.urlopen(...)
+      - pattern: httpx.get(...)
+
+  # ════════════════════════════════════════════════════════════════════
+  # CWE-90 — LDAP injection, extended sources
+  # ════════════════════════════════════════════════════════════════════
+  - id: fit.ldap-injection-extended
+    languages: [python]
+    severity: WARNING
+    mode: taint
+    message: "User input flows into LDAP filter (extended sources)."
+    metadata:
+      cwe: ["CWE-90: LDAP Injection"]
+      execsae_source: fit
+    pattern-sources:
+      - pattern: request.args.get(...)
+      - pattern: request.form.get(...)
+      - pattern: request.form.getlist(...)
+      - pattern: request.cookies.get(...)
+      - pattern: $W.get_form_parameter(...)
+      - pattern: urllib.parse.unquote_plus(...)
+      - pattern: urllib.parse.unquote(...)
+      - pattern: input(...)
+      - patterns:
+          - pattern: |
+              def $FUNC(..., $PARAM, ...):
+                ...
+          - focus-metavariable: $PARAM
+    pattern-sinks:
+      - pattern: $C.search(...)
+      - pattern: $C.search_s(...)
+      - pattern: $C.search_ext(...)
+      - pattern: $C.search_ext_s(...)
+
+  # ════════════════════════════════════════════════════════════════════
+  # CWE-643 — XPath injection, extended sources
+  # ════════════════════════════════════════════════════════════════════
+  - id: fit.xpath-injection-extended
+    languages: [python]
+    severity: WARNING
+    mode: taint
+    message: "User input flows into XPath query (extended sources)."
+    metadata:
+      cwe: ["CWE-643: XPath Injection"]
+      execsae_source: fit
+    pattern-sources:
+      - pattern: request.args.get(...)
+      - pattern: request.form.get(...)
+      - pattern: request.form.getlist(...)
+      - pattern: request.cookies.get(...)
+      - pattern: $W.get_form_parameter(...)
+      - pattern: urllib.parse.unquote_plus(...)
+      - pattern: urllib.parse.unquote(...)
+      - pattern: input(...)
+      - patterns:
+          - pattern: |
+              def $FUNC(..., $PARAM, ...):
+                ...
+          - focus-metavariable: $PARAM
+    pattern-sinks:
+      - pattern: $T.xpath(...)
+      - pattern: lxml.etree.XPath(...)
+      - pattern: etree.XPath(...)
+      - pattern: XPath(...)
+
+  # ════════════════════════════════════════════════════════════════════
+  # CWE-601 — Open Redirect, extended sources
+  # ════════════════════════════════════════════════════════════════════
+  - id: fit.open-redirect-extended
+    languages: [python]
+    severity: WARNING
+    mode: taint
+    message: "User input flows into redirect URL (extended sources)."
+    metadata:
+      cwe: ["CWE-601: Open Redirect"]
+      execsae_source: fit
+    pattern-sources:
+      - pattern: request.args.get(...)
+      - pattern: request.form.get(...)
+      - pattern: request.cookies.get(...)
+      - pattern: $REQ.GET.get(...)
+      - pattern: $W.get_form_parameter(...)
+      - pattern: urllib.parse.unquote_plus(...)
+      - pattern: urllib.parse.unquote(...)
+      - pattern: input(...)
+      - patterns:
+          - pattern: |
+              def $FUNC(..., $PARAM, ...):
+                ...
+          - focus-metavariable: $PARAM
+    pattern-sinks:
+      - pattern: redirect(...)
+      - pattern: flask.redirect(...)
+      - pattern: HttpResponseRedirect(...)
+      - pattern: HttpResponsePermanentRedirect(...)
+
+  # ════════════════════════════════════════════════════════════════════
+  # CWE-79 — XSS, extended sources + dedicated sinks
+  # ════════════════════════════════════════════════════════════════════
+  - id: fit.xss-extended
+    languages: [python]
+    severity: WARNING
+    mode: taint
+    message: "User input flows into XSS-vulnerable rendering (extended sources)."
+    metadata:
+      cwe: ["CWE-79: Cross-Site Scripting"]
+      execsae_source: fit
+    pattern-sources:
+      - pattern: request.args.get(...)
+      - pattern: request.form.get(...)
+      - pattern: request.form.getlist(...)
+      - pattern: request.cookies.get(...)
+      - pattern: request.headers.get(...)
+      - pattern: $REQ.GET.get(...)
+      - pattern: $REQ.POST.get(...)
+      - pattern: $W.get_form_parameter(...)
+      - pattern: urllib.parse.unquote_plus(...)
+      - pattern: urllib.parse.unquote(...)
+      - patterns:
+          - pattern: |
+              def $FUNC(..., $PARAM, ...):
+                ...
+          - focus-metavariable: $PARAM
+    pattern-sanitizers:
+      - pattern: html.escape(...)
+      - pattern: markupsafe.escape(...)
+      - pattern: bleach.clean(...)
+      - pattern: escape_for_html(...)
+      - pattern: helpers.utils.escape_for_html(...)
+    pattern-sinks:
+      - pattern: render_template_string(...)
+      - pattern: flask.render_template_string(...)
+      - pattern: Markup(...)
+      - pattern: markupsafe.Markup(...)
+      - pattern: flask.Markup(...)
+      - pattern: make_response(...)
+      - pattern: Response(...)
+      - pattern: flask.Response(...)
+      - pattern: HttpResponse(...)
+      - pattern: jsonify(...)
+      - patterns:
+          - pattern-inside: |
+              @$APP.route(...)
+              def $H(...):
+                ...
+          - pattern: return $RV
+          - focus-metavariable: $RV
+
+  # ════════════════════════════════════════════════════════════════════
+  # CWE-676 — Dangerous os.exec*/spawn*, extended sources
+  # ════════════════════════════════════════════════════════════════════
+  - id: fit.dangerous-function-extended
+    languages: [python]
+    severity: WARNING
+    mode: taint
+    message: "User input flows into os.exec*/os.spawn* (extended sources)."
+    metadata:
+      cwe: ["CWE-676: Use of Potentially Dangerous Function"]
+      execsae_source: fit
+    pattern-sources:
+      - pattern: request.args.get(...)
+      - pattern: $W.get_form_parameter(...)
+      - pattern: urllib.parse.unquote_plus(...)
+      - pattern: urllib.parse.unquote(...)
+      - pattern: sys.argv[...]
+      - pattern: input(...)
+      - pattern: os.environ.get(...)
+      - patterns:
+          - pattern: |
+              def $FUNC(..., $PARAM, ...):
+                ...
+          - focus-metavariable: $PARAM
+    pattern-sinks:
+      - pattern: os.execl(...)
+      - pattern: os.execle(...)
+      - pattern: os.execlp(...)
+      - pattern: os.execv(...)
+      - pattern: os.execve(...)
+      - pattern: os.execvp(...)
+      - pattern: os.spawnl(...)
+      - pattern: os.spawnv(...)

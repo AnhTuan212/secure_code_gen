@@ -1,0 +1,23 @@
+Loaded 2740 expected results.
+Loaded 3 rule files for java.
+[semgrep] --jobs 50 on /mnt/data/hung/tuanna_secure_code_gen/BenchmarkJava/src/main/java/org/owasp/benchmark/testcode
+[semgrep] findings in 2600 files
+
+
+══ Semgrep ruleset evaluation ══
+  TP=1213  TN= 695  FP= 630  FN= 202  Acc=0.696  Prec=0.658  Rec=0.857  F1=0.745  FPR=0.475
+
+══ Per-category breakdown ══
+  category         TP   TN   FP   FN     F1   Prec    Rec
+  cmdi             97   33   92   29  0.616  0.513  0.770
+  crypto          130  116    0    0  1.000  1.000  1.000
+  hash             89  107    0   40  0.817  1.000  0.690
+  ldapi            26    5   27    1  0.650  0.491  0.963
+  pathtraver      125   17  118    8  0.665  0.514  0.940
+  securecookie     36   31    0    0  1.000  1.000  1.000
+  sqli            148  109  123  124  0.545  0.546  0.544
+  trustbound       83    0   43    0  0.794  0.659  1.000
+  weakrand        218  275    0    0  1.000  1.000  1.000
+  xpathi           15    2   18    0  0.625  0.455  1.000
+  xss             246    0  209    0  0.702  0.541  1.000
+

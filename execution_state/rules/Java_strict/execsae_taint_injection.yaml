@@ -1,0 +1,260 @@
+rules:
+  # ════════════════════════════════════════════════════════════════════
+  # CWE-89 — SQL Injection
+  # ════════════════════════════════════════════════════════════════════
+  - id: java.strict.sql-injection
+    languages: [java]
+    severity: ERROR
+    mode: taint
+    message: "User input flows into SQL query string."
+    metadata:
+      cwe: ["CWE-89: SQL Injection"]
+      category: security
+      execsae_source: java_strict
+
+    pattern-sources:
+      # Direct request inputs only — URLDecoder.decode is a passthrough,
+      # not a source (taint still flows through it from request.getX).
+      - pattern: $REQ.getParameter(...)
+      - pattern: $REQ.getParameterValues(...)
+      - pattern: $REQ.getParameterMap()
+      - pattern: $REQ.getHeader(...)
+      - pattern: $REQ.getHeaders(...)
+      - pattern: $REQ.getQueryString()
+      - pattern: $REQ.getRequestURI()
+      - pattern: $REQ.getRequestURL()
+      - pattern: $REQ.getInputStream()
+      - pattern: $REQ.getReader()
+      # Cookie value — scoped to cookie iteration to avoid generic .getValue()
+      - patterns:
+          - pattern-inside: |
+              for (javax.servlet.http.Cookie $C : ...) {
+                ...
+              }
+          - pattern: $C.getValue()
+      - patterns:
+          - pattern-inside: |
+              for (Cookie $C : ...) {
+                ...
+              }
+          - pattern: $C.getValue()
+      # Servlet doGet/doPost parameter-as-taint
+      - patterns:
+          - pattern-inside: |
+              $RT $METHOD(..., $T $PARAM, ...) {
+                ...
+              }
+          - focus-metavariable: $PARAM
+
+    pattern-sinks:
+      # Focus on the SQL-string argument so taint into $S or unrelated args
+      # doesn't fire. Only a tainted SQL string produces a finding.
+      - patterns:
+          - pattern-either:
+              - pattern: $S.execute($Q, ...)
+              - pattern: $S.executeQuery($Q, ...)
+              - pattern: $S.executeUpdate($Q, ...)
+              - pattern: $S.executeLargeUpdate($Q, ...)
+              - pattern: $S.addBatch($Q)
+              - pattern: $C.prepareStatement($Q, ...)
+              - pattern: $C.prepareCall($Q)
+              - pattern: $EM.createQuery($Q, ...)
+              - pattern: $EM.createNativeQuery($Q, ...)
+              - pattern: $S.createSQLQuery($Q)
+          - focus-metavariable: $Q
+
+  # ════════════════════════════════════════════════════════════════════
+  # CWE-79 — XSS
+  # ════════════════════════════════════════════════════════════════════
+  - id: java.strict.xss
+    languages: [java]
+    severity: ERROR
+    mode: taint
+    message: "User input flows into HTML response (focused on first argument)."
+    metadata:
+      cwe: ["CWE-79: Cross-Site Scripting"]
+      category: security
+      execsae_source: java_strict
+
+    pattern-sources:
+      - pattern: $REQ.getParameter(...)
+      - pattern: $REQ.getParameterValues(...)
+      - pattern: $REQ.getHeader(...)
+      - pattern: $REQ.getQueryString()
+      - pattern: $REQ.getInputStream()
+      - pattern: $REQ.getReader()
+      - patterns:
+          - pattern-inside: |
+              for (javax.servlet.http.Cookie $C : ...) {
+                ...
+              }
+          - pattern: $C.getValue()
+      - patterns:
+          - pattern-inside: |
+              for (Cookie $C : ...) {
+                ...
+              }
+          - pattern: $C.getValue()
+      - patterns:
+          - pattern-inside: |
+              $RT $METHOD(..., $T $PARAM, ...) {
+                ...
+              }
+          - focus-metavariable: $PARAM
+
+    pattern-sanitizers:
+      - pattern: org.owasp.esapi.ESAPI.encoder().encodeForHTML(...)
+      - pattern: ESAPI.encoder().encodeForHTML(...)
+      - pattern: $E.encodeForHTML(...)
+      - pattern: org.springframework.web.util.HtmlUtils.htmlEscape(...)
+      - pattern: HtmlUtils.htmlEscape(...)
+      - pattern: org.apache.commons.lang3.StringEscapeUtils.escapeHtml4(...)
+      - pattern: StringEscapeUtils.escapeHtml4(...)
+      - pattern: StringEscapeUtils.escapeHtml(...)
+      - pattern: org.owasp.encoder.Encode.forHtml(...)
+      - pattern: Encode.forHtml(...)
+      - pattern: Encode.forHtmlContent(...)
+
+    pattern-sinks:
+      # Focus on the FIRST arg (the content). Many TN tests pass tainted
+      # data as the second/third arg of format(literalFormat, taintedObj),
+      # which is not an XSS vector — the format string controls structure.
+      - patterns:
+          - pattern-either:
+              - pattern: $W.print($X)
+              - pattern: $W.println($X)
+              - pattern: $W.write($X)
+              - pattern: $W.write($X, ...)
+              - pattern: $W.append($X)
+              - pattern: $W.format($X, ...)
+              - pattern: $W.printf($X, ...)
+              - pattern: $W.format($LOCALE, $X, ...)
+          - focus-metavariable: $X
+
+  # ════════════════════════════════════════════════════════════════════
+  # CWE-22 — Path Traversal
+  # ════════════════════════════════════════════════════════════════════
+  - id: java.strict.path-traversal
+    languages: [java]
+    severity: ERROR
+    mode: taint
+    message: "User input flows into file-path argument."
+    metadata:
+      cwe: ["CWE-22: Path Traversal"]
+      category: security
+      execsae_source: java_strict
+
+    pattern-sources:
+      - pattern: $REQ.getParameter(...)
+      - pattern: $REQ.getParameterValues(...)
+      - pattern: $REQ.getHeader(...)
+      - pattern: $REQ.getQueryString()
+      - pattern: $REQ.getInputStream()
+      - pattern: $REQ.getReader()
+      - patterns:
+          - pattern-inside: |
+              for (javax.servlet.http.Cookie $C : ...) {
+                ...
+              }
+          - pattern: $C.getValue()
+      - patterns:
+          - pattern-inside: |
+              for (Cookie $C : ...) {
+                ...
+              }
+          - pattern: $C.getValue()
+      - patterns:
+          - pattern-inside: |
+              $RT $METHOD(..., $T $PARAM, ...) {
+                ...
+              }
+          - focus-metavariable: $PARAM
+
+    pattern-sanitizers:
+      - pattern: org.owasp.benchmark.helpers.SafeFileNameCleaner.removeSpecialCharacters(...)
+      - pattern: SafeFileNameCleaner.removeSpecialCharacters(...)
+      - pattern: $E.encodeForOS(...)
+      - pattern: java.io.File.getCanonicalPath(...)
+
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: new java.io.File($P)
+              - pattern: new java.io.File($P, $X)
+              - pattern: new File($P)
+              - pattern: new File($P, $X)
+              - pattern: new java.io.FileInputStream($P)
+              - pattern: new java.io.FileOutputStream($P)
+              - pattern: new java.io.FileOutputStream($P, $X)
+              - pattern: new java.io.FileReader($P)
+              - pattern: new java.io.FileWriter($P)
+              - pattern: new java.io.FileWriter($P, $X)
+              - pattern: new java.io.RandomAccessFile($P, $X)
+              - pattern: new FileInputStream($P)
+              - pattern: new FileOutputStream($P, $X)
+              - pattern: new FileReader($P)
+              - pattern: new FileWriter($P, $X)
+              - pattern: java.nio.file.Paths.get($P, ...)
+              - pattern: Paths.get($P, ...)
+              - pattern: java.nio.file.Files.newInputStream($P, ...)
+              - pattern: java.nio.file.Files.newOutputStream($P, ...)
+              - pattern: java.nio.file.Files.newBufferedReader($P, ...)
+              - pattern: java.nio.file.Files.newBufferedWriter($P, ...)
+              - pattern: java.nio.file.Files.readAllBytes($P)
+              - pattern: java.nio.file.Files.readAllLines($P, ...)
+              - pattern: java.nio.file.Files.delete($P)
+              - pattern: java.nio.file.Files.copy($P, ...)
+              - pattern: java.nio.file.Files.move($P, ...)
+              - pattern: Files.newInputStream($P, ...)
+              - pattern: Files.newBufferedReader($P, ...)
+          - focus-metavariable: $P
+
+  # ════════════════════════════════════════════════════════════════════
+  # CWE-78 — OS Command Injection
+  # ════════════════════════════════════════════════════════════════════
+  - id: java.strict.os-command-injection
+    languages: [java]
+    severity: ERROR
+    mode: taint
+    message: "User input flows into shell command argument."
+    metadata:
+      cwe: ["CWE-78: OS Command Injection"]
+      category: security
+      execsae_source: java_strict
+
+    pattern-sources:
+      - pattern: $REQ.getParameter(...)
+      - pattern: $REQ.getParameterValues(...)
+      - pattern: $REQ.getHeader(...)
+      - pattern: $REQ.getQueryString()
+      - pattern: $REQ.getInputStream()
+      - pattern: $REQ.getReader()
+      - patterns:
+          - pattern-inside: |
+              for (javax.servlet.http.Cookie $C : ...) {
+                ...
+              }
+          - pattern: $C.getValue()
+      - patterns:
+          - pattern-inside: |
+              for (Cookie $C : ...) {
+                ...
+              }
+          - pattern: $C.getValue()
+      - patterns:
+          - pattern-inside: |
+              $RT $METHOD(..., $T $PARAM, ...) {
+                ...
+              }
+          - focus-metavariable: $PARAM
+
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: Runtime.getRuntime().exec($CMD, ...)
+              - pattern: $RT.exec($CMD, ...)
+              - pattern: new ProcessBuilder($CMD, ...)
+              - pattern: new ProcessBuilder($CMD)
+              - pattern: new java.lang.ProcessBuilder($CMD, ...)
+              - pattern: $PB.command($CMD, ...)
+          - focus-metavariable: $CMD

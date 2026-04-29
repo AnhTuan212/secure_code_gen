@@ -1,0 +1,1607 @@
+{
+  "version": "1.159.0",
+  "errors": [],
+  "time": {
+    "rules": [],
+    "rules_parse_time": 0.04698491096496582,
+    "profiling_times": {
+      "config_time": 0.9188954830169678,
+      "core_time": 0.6866953372955322,
+      "ignores_time": 0.0002639293670654297,
+      "total_time": 1.6249830722808838
+    },
+    "parsing_time": {
+      "total_time": 0.0,
+      "per_file_time": {
+        "mean": 0.0,
+        "std_dev": 0.0
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_files": []
+    },
+    "scanning_time": {
+      "total_time": 0.07742595672607422,
+      "per_file_time": {
+        "mean": 0.03871297836303711,
+        "std_dev": 4.999929865334707e-05
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_files": []
+    },
+    "matching_time": {
+      "total_time": 0.0,
+      "per_file_and_rule_time": {
+        "mean": 0.0,
+        "std_dev": 0.0
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_rules_on_files": []
+    },
+    "tainting_time": {
+      "total_time": 0.0,
+      "per_def_and_rule_time": {
+        "mean": 0.0,
+        "std_dev": 0.0
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_rules_on_defs": []
+    },
+    "fixpoint_timeouts": [],
+    "prefiltering": {
+      "project_level_time": 0.0,
+      "file_level_time": 0.0,
+      "rules_with_project_prefilters_ratio": 0.0,
+      "rules_with_file_prefilters_ratio": 1.0,
+      "rules_selected_ratio": 0.2777777777777778,
+      "rules_matched_ratio": 0.2777777777777778
+    },
+    "targets": [],
+    "total_bytes": 0,
+    "max_memory_bytes": 121247296
+  },
+  "engine_requested": "OSS",
+  "interfile_languages_used": [],
+  "skipped_rules": [],
+  "profiling_results": [],
+  "results": [
+    {
+      "check_id": "rules.OWASP_Java.fit.java.path-traversal-extended",
+      "path": "/mnt/data/hung/tuanna_secure_code_gen/BenchmarkJava/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00001.java",
+      "start": {
+        "line": 72,
+        "col": 19,
+        "offset": 2914
+      },
+      "end": {
+        "line": 72,
+        "col": 74,
+        "offset": 2969
+      },
+      "extra": {
+        "metavars": {
+          "$RT": {
+            "start": {
+              "line": 50,
+              "col": 12,
+              "offset": 2070
+            },
+            "end": {
+              "line": 50,
+              "col": 16,
+              "offset": 2074
+            },
+            "abstract_content": "void"
+          },
+          "$METHOD": {
+            "start": {
+              "line": 50,
+              "col": 17,
+              "offset": 2075
+            },
+            "end": {
+              "line": 50,
+              "col": 23,
+              "offset": 2081
+            },
+            "abstract_content": "doPost"
+          },
+          "$T": {
+            "start": {
+              "line": 50,
+              "col": 24,
+              "offset": 2082
+            },
+            "end": {
+              "line": 50,
+              "col": 42,
+              "offset": 2100
+            },
+            "abstract_content": "HttpServletRequest"
+          },
+          "$PARAM": {
+            "start": {
+              "line": 50,
+              "col": 43,
+              "offset": 2101
+            },
+            "end": {
+              "line": 50,
+              "col": 50,
+              "offset": 2108
+            },
+            "abstract_content": "request"
+          },
+          "$P": {
+            "start": {
+              "line": 72,
+              "col": 47,
+              "offset": 2942
+            },
+            "end": {
+              "line": 72,
+              "col": 73,
+              "offset": 2968
+            },
+            "abstract_content": "new java io File(fileName)"
+          }
+        },
+        "message": "User input flows into file path via List/Map (extended).",
+        "metadata": {
+          "cwe": [
+            "CWE-22: Path Traversal"
+          ],
+          "execsae_source": "fit"
+        },
+        "severity": "ERROR",
+        "fingerprint": "c73bba3f019ecf123e726bdf54cf4bfec83747c614fc7656431f8eeb83d8a94d5336838de8b956e78a1db49f37dc219360e3bcebb38a44c228a934679cdfa983_0",
+        "lines": "            fis = new java.io.FileInputStream(new java.io.File(fileName));",
+        "is_ignored": false,
+        "validation_state": "NO_VALIDATOR",
+        "dataflow_trace": {
+          "taint_source": [
+            "CliLoc",
+            [
+              {
+                "path": "/mnt/data/hung/tuanna_secure_code_gen/BenchmarkJava/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00001.java",
+                "start": {
+                  "line": 50,
+                  "col": 43,
+                  "offset": 2101
+                },
+                "end": {
+                  "line": 50,
+                  "col": 50,
+                  "offset": 2108
+                }
+              },
+              "request"
+            ]
+          ],
+          "intermediate_vars": [
+            {
+              "location": {
+                "path": "/mnt/data/hung/tuanna_secure_code_gen/BenchmarkJava/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00001.java",
+                "start": {
+                  "line": 50,
+                  "col": 43,
+                  "offset": 2101
+                },
+                "end": {
+                  "line": 50,
+                  "col": 50,
+                  "offset": 2108
+                }
+              },
+              "content": "request"
+            },
+            {
+              "location": {
+                "path": "/mnt/data/hung/tuanna_secure_code_gen/BenchmarkJava/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00001.java",
+                "start": {
+                  "line": 55,
+                  "col": 37,
+                  "offset": 2309
+                },
+                "end": {
+                  "line": 55,
+                  "col": 47,
+                  "offset": 2319
+                }
+              },
+              "content": "theCookies"
+            },
+            {
+              "location": {
+                "path": "/mnt/data/hung/tuanna_secure_code_gen/BenchmarkJava/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00001.java",
+                "start": {
+                  "line": 59,
+                  "col": 44,
+                  "offset": 2470
+                },
+                "end": {
+                  "line": 59,
+                  "col": 53,
+                  "offset": 2479
+                }
+              },
+              "content": "theCookie"
+            },
+            {
+              "location": {
+                "path": "/mnt/data/hung/tuanna_secure_code_gen/BenchmarkJava/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00001.java",
+                "start": {
+                  "line": 59,
+                  "col": 44,
+                  "offset": 2470
+                },
+                "end": {
+                  "line": 59,
+                  "col": 53,
+                  "offset": 2479
+                }
+              },
+              "content": "theCookie"
+            },
+            {
+              "location": {
+                "path": "/mnt/data/hung/tuanna_secure_code_gen/BenchmarkJava/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00001.java",
+                "start": {
+                  "line": 61,
+                  "col": 21,
+                  "offset": 2588
+                },
+                "end": {
+                  "line": 61,
+                  "col": 26,
+                  "offset": 2593
+                }
+              },
+              "content": "param"
+            },
+            {
+              "location": {
+                "path": "/mnt/data/hung/tuanna_secure_code_gen/BenchmarkJava/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00001.java",
+                "start": {
+                  "line": 71,
+                  "col": 13,
+                  "offset": 2828
+                },
+                "end": {
+                  "line": 71,
+                  "col": 21,
+                  "offset": 2836
+                }
+              },
+              "content": "fileName"
+            },
+            {
+              "location": {
+                "path": "/mnt/data/hung/tuanna_secure_code_gen/BenchmarkJava/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00001.java",
+                "start": {
+                  "line": 72,
+                  "col": 47,
+                  "offset": 2942
+                },
+                "end": {
+                  "line": 72,
+                  "col": 50,
+                  "offset": 2945
+                }
+              },
+              "content": "new"
+            }
+          ],
+          "taint_sink": [
+            "CliLoc",
+            [
+              {
+                "path": "/mnt/data/hung/tuanna_secure_code_gen/BenchmarkJava/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00001.java",
+                "start": {
+                  "line": 72,
+                  "col": 19,
+                  "offset": 2914
+                },
+                "end": {
+                  "line": 72,
+                  "col": 74,
+                  "offset": 2969
+                }
+              },
+              "new java.io.FileInputStream(new java.io.File(fileName))"
+            ]
+          ]
+        },
+        "engine_kind": "OSS"
+      }
+    },
+    {
+      "check_id": "rules.Java_strict.java.strict.path-traversal",
+      "path": "/mnt/data/hung/tuanna_secure_code_gen/BenchmarkJava/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00001.java",
+      "start": {
+        "line": 72,
+        "col": 47,
+        "offset": 2942
+      },
+      "end": {
+        "line": 72,
+        "col": 73,
+        "offset": 2968
+      },
+      "extra": {
+        "metavars": {
+          "$RT": {
+            "start": {
+              "line": 50,
+              "col": 12,
+              "offset": 2070
+            },
+            "end": {
+              "line": 50,
+              "col": 16,
+              "offset": 2074
+            },
+            "abstract_content": "void"
+          },
+          "$METHOD": {
+            "start": {
+              "line": 50,
+              "col": 17,
+              "offset": 2075
+            },
+            "end": {
+              "line": 50,
+              "col": 23,
+              "offset": 2081
+            },
+            "abstract_content": "doPost"
+          },
+          "$T": {
+            "start": {
+              "line": 50,
+              "col": 24,
+              "offset": 2082
+            },
+            "end": {
+              "line": 50,
+              "col": 42,
+              "offset": 2100
+            },
+            "abstract_content": "HttpServletRequest"
+          },
+          "$PARAM": {
+            "start": {
+              "line": 50,
+              "col": 43,
+              "offset": 2101
+            },
+            "end": {
+              "line": 50,
+              "col": 50,
+              "offset": 2108
+            },
+            "abstract_content": "request"
+          },
+          "$P": {
+            "start": {
+              "line": 72,
+              "col": 47,
+              "offset": 2942
+            },
+            "end": {
+              "line": 72,
+              "col": 73,
+              "offset": 2968
+            },
+            "abstract_content": "new java io File(fileName)"
+          }
+        },
+        "message": "User input flows into file-path argument.",
+        "metadata": {
+          "cwe": [
+            "CWE-22: Path Traversal"
+          ],
+          "category": "security",
+          "execsae_source": "java_strict"
+        },
+        "severity": "ERROR",
+        "fingerprint": "028a136da50e7601340206a82a935dba89eaf9e0387ada0b957870402485a002b96256427c0ef5209f41cf83343641b75fee1c1f3bb60bcf2165acb52499819a_0",
+        "lines": "            fis = new java.io.FileInputStream(new java.io.File(fileName));",
+        "is_ignored": false,
+        "validation_state": "NO_VALIDATOR",
+        "dataflow_trace": {
+          "taint_source": [
+            "CliLoc",
+            [
+              {
+                "path": "/mnt/data/hung/tuanna_secure_code_gen/BenchmarkJava/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00001.java",
+                "start": {
+                  "line": 50,
+                  "col": 43,
+                  "offset": 2101
+                },
+                "end": {
+                  "line": 50,
+                  "col": 50,
+                  "offset": 2108
+                }
+              },
+              "request"
+            ]
+          ],
+          "intermediate_vars": [
+            {
+              "location": {
+                "path": "/mnt/data/hung/tuanna_secure_code_gen/BenchmarkJava/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00001.java",
+                "start": {
+                  "line": 50,
+                  "col": 43,
+                  "offset": 2101
+                },
+                "end": {
+                  "line": 50,
+                  "col": 50,
+                  "offset": 2108
+                }
+              },
+              "content": "request"
+            },
+            {
+              "location": {
+                "path": "/mnt/data/hung/tuanna_secure_code_gen/BenchmarkJava/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00001.java",
+                "start": {
+                  "line": 55,
+                  "col": 37,
+                  "offset": 2309
+                },
+                "end": {
+                  "line": 55,
+                  "col": 47,
+                  "offset": 2319
+                }
+              },
+              "content": "theCookies"
+            },
+            {
+              "location": {
+                "path": "/mnt/data/hung/tuanna_secure_code_gen/BenchmarkJava/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00001.java",
+                "start": {
+                  "line": 59,
+                  "col": 44,
+                  "offset": 2470
+                },
+                "end": {
+                  "line": 59,
+                  "col": 53,
+                  "offset": 2479
+                }
+              },
+              "content": "theCookie"
+            },
+            {
+              "location": {
+                "path": "/mnt/data/hung/tuanna_secure_code_gen/BenchmarkJava/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00001.java",
+                "start": {
+                  "line": 59,
+                  "col": 44,
+                  "offset": 2470
+                },
+                "end": {
+                  "line": 59,
+                  "col": 53,
+                  "offset": 2479
+                }
+              },
+              "content": "theCookie"
+            },
+            {
+              "location": {
+                "path": "/mnt/data/hung/tuanna_secure_code_gen/BenchmarkJava/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00001.java",
+                "start": {
+                  "line": 61,
+                  "col": 21,
+                  "offset": 2588
+                },
+                "end": {
+                  "line": 61,
+                  "col": 26,
+                  "offset": 2593
+                }
+              },
+              "content": "param"
+            },
+            {
+              "location": {
+                "path": "/mnt/data/hung/tuanna_secure_code_gen/BenchmarkJava/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00001.java",
+                "start": {
+                  "line": 71,
+                  "col": 13,
+                  "offset": 2828
+                },
+                "end": {
+                  "line": 71,
+                  "col": 21,
+                  "offset": 2836
+                }
+              },
+              "content": "fileName"
+            }
+          ],
+          "taint_sink": [
+            "CliLoc",
+            [
+              {
+                "path": "/mnt/data/hung/tuanna_secure_code_gen/BenchmarkJava/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00001.java",
+                "start": {
+                  "line": 72,
+                  "col": 47,
+                  "offset": 2942
+                },
+                "end": {
+                  "line": 72,
+                  "col": 73,
+                  "offset": 2968
+                }
+              },
+              "new java.io.File(fileName)"
+            ]
+          ]
+        },
+        "engine_kind": "OSS"
+      }
+    },
+    {
+      "check_id": "rules.OWASP_Java.fit.java.path-traversal-extended",
+      "path": "/mnt/data/hung/tuanna_secure_code_gen/BenchmarkJava/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00001.java",
+      "start": {
+        "line": 72,
+        "col": 47,
+        "offset": 2942
+      },
+      "end": {
+        "line": 72,
+        "col": 73,
+        "offset": 2968
+      },
+      "extra": {
+        "metavars": {
+          "$RT": {
+            "start": {
+              "line": 50,
+              "col": 12,
+              "offset": 2070
+            },
+            "end": {
+              "line": 50,
+              "col": 16,
+              "offset": 2074
+            },
+            "abstract_content": "void"
+          },
+          "$METHOD": {
+            "start": {
+              "line": 50,
+              "col": 17,
+              "offset": 2075
+            },
+            "end": {
+              "line": 50,
+              "col": 23,
+              "offset": 2081
+            },
+            "abstract_content": "doPost"
+          },
+          "$T": {
+            "start": {
+              "line": 50,
+              "col": 24,
+              "offset": 2082
+            },
+            "end": {
+              "line": 50,
+              "col": 42,
+              "offset": 2100
+            },
+            "abstract_content": "HttpServletRequest"
+          },
+          "$PARAM": {
+            "start": {
+              "line": 50,
+              "col": 43,
+              "offset": 2101
+            },
+            "end": {
+              "line": 50,
+              "col": 50,
+              "offset": 2108
+            },
+            "abstract_content": "request"
+          },
+          "$P": {
+            "start": {
+              "line": 72,
+              "col": 64,
+              "offset": 2959
+            },
+            "end": {
+              "line": 72,
+              "col": 72,
+              "offset": 2967
+            },
+            "abstract_content": "fileName",
+            "propagated_value": {
+              "svalue_start": {
+                "line": 71,
+                "col": 24,
+                "offset": 2839
+              },
+              "svalue_end": {
+                "line": 71,
+                "col": 79,
+                "offset": 2894
+              },
+              "svalue_abstract_content": "org.owasp.benchmark.helpers.Utils.TESTFILES_DIR+param"
+            }
+          }
+        },
+        "message": "User input flows into file path via List/Map (extended).",
+        "metadata": {
+          "cwe": [
+            "CWE-22: Path Traversal"
+          ],
+          "execsae_source": "fit"
+        },
+        "severity": "ERROR",
+        "fingerprint": "810fba850fe37f6de000c1cd1c64f8f9aef10a632638e7795d74dffb1c1f95d8a875192267dc0777f8aa0b5664934c2cfb403ca0f38e44f6db099a1c564d0a2f_0",
+        "lines": "            fis = new java.io.FileInputStream(new java.io.File(fileName));",
+        "is_ignored": false,
+        "validation_state": "NO_VALIDATOR",
+        "dataflow_trace": {
+          "taint_source": [
+            "CliLoc",
+            [
+              {
+                "path": "/mnt/data/hung/tuanna_secure_code_gen/BenchmarkJava/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00001.java",
+                "start": {
+                  "line": 50,
+                  "col": 43,
+                  "offset": 2101
+                },
+                "end": {
+                  "line": 50,
+                  "col": 50,
+                  "offset": 2108
+                }
+              },
+              "request"
+            ]
+          ],
+          "intermediate_vars": [
+            {
+              "location": {
+                "path": "/mnt/data/hung/tuanna_secure_code_gen/BenchmarkJava/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00001.java",
+                "start": {
+                  "line": 50,
+                  "col": 43,
+                  "offset": 2101
+                },
+                "end": {
+                  "line": 50,
+                  "col": 50,
+                  "offset": 2108
+                }
+              },
+              "content": "request"
+            },
+            {
+              "location": {
+                "path": "/mnt/data/hung/tuanna_secure_code_gen/BenchmarkJava/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00001.java",
+                "start": {
+                  "line": 55,
+                  "col": 37,
+                  "offset": 2309
+                },
+                "end": {
+                  "line": 55,
+                  "col": 47,
+                  "offset": 2319
+                }
+              },
+              "content": "theCookies"
+            },
+            {
+              "location": {
+                "path": "/mnt/data/hung/tuanna_secure_code_gen/BenchmarkJava/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00001.java",
+                "start": {
+                  "line": 59,
+                  "col": 44,
+                  "offset": 2470
+                },
+                "end": {
+                  "line": 59,
+                  "col": 53,
+                  "offset": 2479
+                }
+              },
+              "content": "theCookie"
+            },
+            {
+              "location": {
+                "path": "/mnt/data/hung/tuanna_secure_code_gen/BenchmarkJava/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00001.java",
+                "start": {
+                  "line": 59,
+                  "col": 44,
+                  "offset": 2470
+                },
+                "end": {
+                  "line": 59,
+                  "col": 53,
+                  "offset": 2479
+                }
+              },
+              "content": "theCookie"
+            },
+            {
+              "location": {
+                "path": "/mnt/data/hung/tuanna_secure_code_gen/BenchmarkJava/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00001.java",
+                "start": {
+                  "line": 61,
+                  "col": 21,
+                  "offset": 2588
+                },
+                "end": {
+                  "line": 61,
+                  "col": 26,
+                  "offset": 2593
+                }
+              },
+              "content": "param"
+            },
+            {
+              "location": {
+                "path": "/mnt/data/hung/tuanna_secure_code_gen/BenchmarkJava/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00001.java",
+                "start": {
+                  "line": 71,
+                  "col": 13,
+                  "offset": 2828
+                },
+                "end": {
+                  "line": 71,
+                  "col": 21,
+                  "offset": 2836
+                }
+              },
+              "content": "fileName"
+            }
+          ],
+          "taint_sink": [
+            "CliLoc",
+            [
+              {
+                "path": "/mnt/data/hung/tuanna_secure_code_gen/BenchmarkJava/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00001.java",
+                "start": {
+                  "line": 72,
+                  "col": 47,
+                  "offset": 2942
+                },
+                "end": {
+                  "line": 72,
+                  "col": 73,
+                  "offset": 2968
+                }
+              },
+              "new java.io.File(fileName)"
+            ]
+          ]
+        },
+        "engine_kind": "OSS"
+      }
+    },
+    {
+      "check_id": "rules.OWASP_Java.fit.java.xss-extended",
+      "path": "/mnt/data/hung/tuanna_secure_code_gen/BenchmarkJava/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00001.java",
+      "start": {
+        "line": 75,
+        "col": 13,
+        "offset": 3058
+      },
+      "end": {
+        "line": 84,
+        "col": 84,
+        "offset": 3596
+      },
+      "extra": {
+        "metavars": {
+          "$RT": {
+            "start": {
+              "line": 50,
+              "col": 12,
+              "offset": 2070
+            },
+            "end": {
+              "line": 50,
+              "col": 16,
+              "offset": 2074
+            },
+            "abstract_content": "void"
+          },
+          "$METHOD": {
+            "start": {
+              "line": 50,
+              "col": 17,
+              "offset": 2075
+            },
+            "end": {
+              "line": 50,
+              "col": 23,
+              "offset": 2081
+            },
+            "abstract_content": "doPost"
+          },
+          "$T": {
+            "start": {
+              "line": 50,
+              "col": 52,
+              "offset": 2110
+            },
+            "end": {
+              "line": 50,
+              "col": 71,
+              "offset": 2129
+            },
+            "abstract_content": "HttpServletResponse"
+          },
+          "$PARAM": {
+            "start": {
+              "line": 50,
+              "col": 72,
+              "offset": 2130
+            },
+            "end": {
+              "line": 50,
+              "col": 80,
+              "offset": 2138
+            },
+            "abstract_content": "response"
+          },
+          "$RESP": {
+            "start": {
+              "line": 75,
+              "col": 13,
+              "offset": 3058
+            },
+            "end": {
+              "line": 75,
+              "col": 21,
+              "offset": 3066
+            },
+            "abstract_content": "response"
+          }
+        },
+        "message": "User input flows into HTML response via List/Map (extended).",
+        "metadata": {
+          "cwe": [
+            "CWE-79: Cross-Site Scripting"
+          ],
+          "execsae_source": "fit"
+        },
+        "severity": "ERROR",
+        "fingerprint": "6c6562d11ebf7ecc8d8b626b0c929f778f3ab654013138dcf76dc9300703fe7dc6e0eb7496609125df60328a696d9ee01a35190fbb1ecbac4a0f35140f9cb950_0",
+        "lines": "            response.getWriter()\n                    .println(\n                            \"The beginning of file: '\"\n                                    + org.owasp.esapi.ESAPI.encoder().encodeForHTML(fileName)\n                                    + \"' is:\\n\\n\"\n                                    + org.owasp\n                                            .esapi\n                                            .ESAPI\n                                            .encoder()\n                                            .encodeForHTML(new String(b, 0, size)));",
+        "is_ignored": false,
+        "validation_state": "NO_VALIDATOR",
+        "dataflow_trace": {
+          "taint_source": [
+            "CliLoc",
+            [
+              {
+                "path": "/mnt/data/hung/tuanna_secure_code_gen/BenchmarkJava/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00001.java",
+                "start": {
+                  "line": 50,
+                  "col": 72,
+                  "offset": 2130
+                },
+                "end": {
+                  "line": 50,
+                  "col": 80,
+                  "offset": 2138
+                }
+              },
+              "response"
+            ]
+          ],
+          "intermediate_vars": [
+            {
+              "location": {
+                "path": "/mnt/data/hung/tuanna_secure_code_gen/BenchmarkJava/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00001.java",
+                "start": {
+                  "line": 50,
+                  "col": 72,
+                  "offset": 2130
+                },
+                "end": {
+                  "line": 50,
+                  "col": 80,
+                  "offset": 2138
+                }
+              },
+              "content": "response"
+            }
+          ],
+          "taint_sink": [
+            "CliLoc",
+            [
+              {
+                "path": "/mnt/data/hung/tuanna_secure_code_gen/BenchmarkJava/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00001.java",
+                "start": {
+                  "line": 75,
+                  "col": 13,
+                  "offset": 3058
+                },
+                "end": {
+                  "line": 84,
+                  "col": 84,
+                  "offset": 3596
+                }
+              },
+              "response.getWriter()\n                    .println(\n                            \"The beginning of file: '\"\n                                    + org.owasp.esapi.ESAPI.encoder().encodeForHTML(fileName)\n                                    + \"' is:\\n\\n\"\n                                    + org.owasp\n                                            .esapi\n                                            .ESAPI\n                                            .encoder()\n                                            .encodeForHTML(new String(b, 0, size)))"
+            ]
+          ]
+        },
+        "engine_kind": "OSS"
+      }
+    },
+    {
+      "check_id": "rules.OWASP_Java.fit.java.xss-extended",
+      "path": "/mnt/data/hung/tuanna_secure_code_gen/BenchmarkJava/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00001.java",
+      "start": {
+        "line": 86,
+        "col": 13,
+        "offset": 3642
+      },
+      "end": {
+        "line": 86,
+        "col": 92,
+        "offset": 3721
+      },
+      "extra": {
+        "metavars": {
+          "$RT": {
+            "start": {
+              "line": 50,
+              "col": 12,
+              "offset": 2070
+            },
+            "end": {
+              "line": 50,
+              "col": 16,
+              "offset": 2074
+            },
+            "abstract_content": "void"
+          },
+          "$METHOD": {
+            "start": {
+              "line": 50,
+              "col": 17,
+              "offset": 2075
+            },
+            "end": {
+              "line": 50,
+              "col": 23,
+              "offset": 2081
+            },
+            "abstract_content": "doPost"
+          },
+          "$T": {
+            "start": {
+              "line": 50,
+              "col": 24,
+              "offset": 2082
+            },
+            "end": {
+              "line": 50,
+              "col": 42,
+              "offset": 2100
+            },
+            "abstract_content": "HttpServletRequest"
+          },
+          "$PARAM": {
+            "start": {
+              "line": 50,
+              "col": 43,
+              "offset": 2101
+            },
+            "end": {
+              "line": 50,
+              "col": 50,
+              "offset": 2108
+            },
+            "abstract_content": "request"
+          },
+          "$W": {
+            "start": {
+              "line": 86,
+              "col": 13,
+              "offset": 3642
+            },
+            "end": {
+              "line": 86,
+              "col": 23,
+              "offset": 3652
+            },
+            "abstract_content": "System.out"
+          }
+        },
+        "message": "User input flows into HTML response via List/Map (extended).",
+        "metadata": {
+          "cwe": [
+            "CWE-79: Cross-Site Scripting"
+          ],
+          "execsae_source": "fit"
+        },
+        "severity": "ERROR",
+        "fingerprint": "b6d85beb1d981991c43504d1502844b665ba0e535352ca816c358cd956ed7859769e6f82fe5974d00c988279a5a74249e18a7d5fcec2c610ac495028755f5c86_0",
+        "lines": "            System.out.println(\"Couldn't open FileInputStream on file: '\" + fileName + \"'\");",
+        "is_ignored": false,
+        "validation_state": "NO_VALIDATOR",
+        "dataflow_trace": {
+          "taint_source": [
+            "CliLoc",
+            [
+              {
+                "path": "/mnt/data/hung/tuanna_secure_code_gen/BenchmarkJava/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00001.java",
+                "start": {
+                  "line": 50,
+                  "col": 43,
+                  "offset": 2101
+                },
+                "end": {
+                  "line": 50,
+                  "col": 50,
+                  "offset": 2108
+                }
+              },
+              "request"
+            ]
+          ],
+          "intermediate_vars": [
+            {
+              "location": {
+                "path": "/mnt/data/hung/tuanna_secure_code_gen/BenchmarkJava/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00001.java",
+                "start": {
+                  "line": 50,
+                  "col": 43,
+                  "offset": 2101
+                },
+                "end": {
+                  "line": 50,
+                  "col": 50,
+                  "offset": 2108
+                }
+              },
+              "content": "request"
+            },
+            {
+              "location": {
+                "path": "/mnt/data/hung/tuanna_secure_code_gen/BenchmarkJava/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00001.java",
+                "start": {
+                  "line": 55,
+                  "col": 37,
+                  "offset": 2309
+                },
+                "end": {
+                  "line": 55,
+                  "col": 47,
+                  "offset": 2319
+                }
+              },
+              "content": "theCookies"
+            },
+            {
+              "location": {
+                "path": "/mnt/data/hung/tuanna_secure_code_gen/BenchmarkJava/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00001.java",
+                "start": {
+                  "line": 59,
+                  "col": 44,
+                  "offset": 2470
+                },
+                "end": {
+                  "line": 59,
+                  "col": 53,
+                  "offset": 2479
+                }
+              },
+              "content": "theCookie"
+            },
+            {
+              "location": {
+                "path": "/mnt/data/hung/tuanna_secure_code_gen/BenchmarkJava/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00001.java",
+                "start": {
+                  "line": 59,
+                  "col": 44,
+                  "offset": 2470
+                },
+                "end": {
+                  "line": 59,
+                  "col": 53,
+                  "offset": 2479
+                }
+              },
+              "content": "theCookie"
+            },
+            {
+              "location": {
+                "path": "/mnt/data/hung/tuanna_secure_code_gen/BenchmarkJava/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00001.java",
+                "start": {
+                  "line": 61,
+                  "col": 21,
+                  "offset": 2588
+                },
+                "end": {
+                  "line": 61,
+                  "col": 26,
+                  "offset": 2593
+                }
+              },
+              "content": "param"
+            },
+            {
+              "location": {
+                "path": "/mnt/data/hung/tuanna_secure_code_gen/BenchmarkJava/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00001.java",
+                "start": {
+                  "line": 71,
+                  "col": 13,
+                  "offset": 2828
+                },
+                "end": {
+                  "line": 71,
+                  "col": 21,
+                  "offset": 2836
+                }
+              },
+              "content": "fileName"
+            }
+          ],
+          "taint_sink": [
+            "CliLoc",
+            [
+              {
+                "path": "/mnt/data/hung/tuanna_secure_code_gen/BenchmarkJava/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00001.java",
+                "start": {
+                  "line": 86,
+                  "col": 13,
+                  "offset": 3642
+                },
+                "end": {
+                  "line": 86,
+                  "col": 92,
+                  "offset": 3721
+                }
+              },
+              "System.out.println(\"Couldn't open FileInputStream on file: '\" + fileName + \"'\")"
+            ]
+          ]
+        },
+        "engine_kind": "OSS"
+      }
+    },
+    {
+      "check_id": "rules.Java_strict.java.strict.xss",
+      "path": "/mnt/data/hung/tuanna_secure_code_gen/BenchmarkJava/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00001.java",
+      "start": {
+        "line": 86,
+        "col": 32,
+        "offset": 3661
+      },
+      "end": {
+        "line": 86,
+        "col": 91,
+        "offset": 3720
+      },
+      "extra": {
+        "metavars": {
+          "$RT": {
+            "start": {
+              "line": 50,
+              "col": 12,
+              "offset": 2070
+            },
+            "end": {
+              "line": 50,
+              "col": 16,
+              "offset": 2074
+            },
+            "abstract_content": "void"
+          },
+          "$METHOD": {
+            "start": {
+              "line": 50,
+              "col": 17,
+              "offset": 2075
+            },
+            "end": {
+              "line": 50,
+              "col": 23,
+              "offset": 2081
+            },
+            "abstract_content": "doPost"
+          },
+          "$T": {
+            "start": {
+              "line": 50,
+              "col": 24,
+              "offset": 2082
+            },
+            "end": {
+              "line": 50,
+              "col": 42,
+              "offset": 2100
+            },
+            "abstract_content": "HttpServletRequest"
+          },
+          "$PARAM": {
+            "start": {
+              "line": 50,
+              "col": 43,
+              "offset": 2101
+            },
+            "end": {
+              "line": 50,
+              "col": 50,
+              "offset": 2108
+            },
+            "abstract_content": "request"
+          },
+          "$W": {
+            "start": {
+              "line": 86,
+              "col": 13,
+              "offset": 3642
+            },
+            "end": {
+              "line": 86,
+              "col": 23,
+              "offset": 3652
+            },
+            "abstract_content": "System.out"
+          },
+          "$X": {
+            "start": {
+              "line": 86,
+              "col": 32,
+              "offset": 3661
+            },
+            "end": {
+              "line": 86,
+              "col": 91,
+              "offset": 3720
+            },
+            "abstract_content": "\"Couldn't open FileInputStream on file: '\"+fileName+\"'\""
+          }
+        },
+        "message": "User input flows into HTML response (focused on first argument).",
+        "metadata": {
+          "cwe": [
+            "CWE-79: Cross-Site Scripting"
+          ],
+          "category": "security",
+          "execsae_source": "java_strict"
+        },
+        "severity": "ERROR",
+        "fingerprint": "86f992cddb8190d41cd60b2249d49f63932f9f5b7a6aa24673abab4c4ca1cffffd5f307748e264f45ffcee6809f585b5a338684e53be9bf99023cfff1e5f9e7b_0",
+        "lines": "            System.out.println(\"Couldn't open FileInputStream on file: '\" + fileName + \"'\");",
+        "is_ignored": false,
+        "validation_state": "NO_VALIDATOR",
+        "dataflow_trace": {
+          "taint_source": [
+            "CliLoc",
+            [
+              {
+                "path": "/mnt/data/hung/tuanna_secure_code_gen/BenchmarkJava/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00001.java",
+                "start": {
+                  "line": 50,
+                  "col": 43,
+                  "offset": 2101
+                },
+                "end": {
+                  "line": 50,
+                  "col": 50,
+                  "offset": 2108
+                }
+              },
+              "request"
+            ]
+          ],
+          "intermediate_vars": [
+            {
+              "location": {
+                "path": "/mnt/data/hung/tuanna_secure_code_gen/BenchmarkJava/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00001.java",
+                "start": {
+                  "line": 50,
+                  "col": 43,
+                  "offset": 2101
+                },
+                "end": {
+                  "line": 50,
+                  "col": 50,
+                  "offset": 2108
+                }
+              },
+              "content": "request"
+            },
+            {
+              "location": {
+                "path": "/mnt/data/hung/tuanna_secure_code_gen/BenchmarkJava/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00001.java",
+                "start": {
+                  "line": 55,
+                  "col": 37,
+                  "offset": 2309
+                },
+                "end": {
+                  "line": 55,
+                  "col": 47,
+                  "offset": 2319
+                }
+              },
+              "content": "theCookies"
+            },
+            {
+              "location": {
+                "path": "/mnt/data/hung/tuanna_secure_code_gen/BenchmarkJava/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00001.java",
+                "start": {
+                  "line": 59,
+                  "col": 44,
+                  "offset": 2470
+                },
+                "end": {
+                  "line": 59,
+                  "col": 53,
+                  "offset": 2479
+                }
+              },
+              "content": "theCookie"
+            },
+            {
+              "location": {
+                "path": "/mnt/data/hung/tuanna_secure_code_gen/BenchmarkJava/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00001.java",
+                "start": {
+                  "line": 59,
+                  "col": 44,
+                  "offset": 2470
+                },
+                "end": {
+                  "line": 59,
+                  "col": 53,
+                  "offset": 2479
+                }
+              },
+              "content": "theCookie"
+            },
+            {
+              "location": {
+                "path": "/mnt/data/hung/tuanna_secure_code_gen/BenchmarkJava/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00001.java",
+                "start": {
+                  "line": 61,
+                  "col": 21,
+                  "offset": 2588
+                },
+                "end": {
+                  "line": 61,
+                  "col": 26,
+                  "offset": 2593
+                }
+              },
+              "content": "param"
+            },
+            {
+              "location": {
+                "path": "/mnt/data/hung/tuanna_secure_code_gen/BenchmarkJava/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00001.java",
+                "start": {
+                  "line": 71,
+                  "col": 13,
+                  "offset": 2828
+                },
+                "end": {
+                  "line": 71,
+                  "col": 21,
+                  "offset": 2836
+                }
+              },
+              "content": "fileName"
+            }
+          ],
+          "taint_sink": [
+            "CliLoc",
+            [
+              {
+                "path": "/mnt/data/hung/tuanna_secure_code_gen/BenchmarkJava/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00001.java",
+                "start": {
+                  "line": 86,
+                  "col": 32,
+                  "offset": 3661
+                },
+                "end": {
+                  "line": 86,
+                  "col": 91,
+                  "offset": 3720
+                }
+              },
+              "\"Couldn't open FileInputStream on file: '\" + fileName + \"'\""
+            ]
+          ]
+        },
+        "engine_kind": "OSS"
+      }
+    },
+    {
+      "check_id": "rules.OWASP_Java.fit.java.xss-extended",
+      "path": "/mnt/data/hung/tuanna_secure_code_gen/BenchmarkJava/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00001.java",
+      "start": {
+        "line": 87,
+        "col": 13,
+        "offset": 3735
+      },
+      "end": {
+        "line": 94,
+        "col": 76,
+        "offset": 4130
+      },
+      "extra": {
+        "metavars": {
+          "$RT": {
+            "start": {
+              "line": 50,
+              "col": 12,
+              "offset": 2070
+            },
+            "end": {
+              "line": 50,
+              "col": 16,
+              "offset": 2074
+            },
+            "abstract_content": "void"
+          },
+          "$METHOD": {
+            "start": {
+              "line": 50,
+              "col": 17,
+              "offset": 2075
+            },
+            "end": {
+              "line": 50,
+              "col": 23,
+              "offset": 2081
+            },
+            "abstract_content": "doPost"
+          },
+          "$T": {
+            "start": {
+              "line": 50,
+              "col": 52,
+              "offset": 2110
+            },
+            "end": {
+              "line": 50,
+              "col": 71,
+              "offset": 2129
+            },
+            "abstract_content": "HttpServletResponse"
+          },
+          "$PARAM": {
+            "start": {
+              "line": 50,
+              "col": 72,
+              "offset": 2130
+            },
+            "end": {
+              "line": 50,
+              "col": 80,
+              "offset": 2138
+            },
+            "abstract_content": "response"
+          },
+          "$RESP": {
+            "start": {
+              "line": 87,
+              "col": 13,
+              "offset": 3735
+            },
+            "end": {
+              "line": 87,
+              "col": 21,
+              "offset": 3743
+            },
+            "abstract_content": "response"
+          }
+        },
+        "message": "User input flows into HTML response via List/Map (extended).",
+        "metadata": {
+          "cwe": [
+            "CWE-79: Cross-Site Scripting"
+          ],
+          "execsae_source": "fit"
+        },
+        "severity": "ERROR",
+        "fingerprint": "6c6562d11ebf7ecc8d8b626b0c929f778f3ab654013138dcf76dc9300703fe7dc6e0eb7496609125df60328a696d9ee01a35190fbb1ecbac4a0f35140f9cb950_1",
+        "lines": "            response.getWriter()\n                    .println(\n                            \"Problem getting FileInputStream: \"\n                                    + org.owasp\n                                            .esapi\n                                            .ESAPI\n                                            .encoder()\n                                            .encodeForHTML(e.getMessage()));",
+        "is_ignored": false,
+        "validation_state": "NO_VALIDATOR",
+        "dataflow_trace": {
+          "taint_source": [
+            "CliLoc",
+            [
+              {
+                "path": "/mnt/data/hung/tuanna_secure_code_gen/BenchmarkJava/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00001.java",
+                "start": {
+                  "line": 50,
+                  "col": 72,
+                  "offset": 2130
+                },
+                "end": {
+                  "line": 50,
+                  "col": 80,
+                  "offset": 2138
+                }
+              },
+              "response"
+            ]
+          ],
+          "intermediate_vars": [
+            {
+              "location": {
+                "path": "/mnt/data/hung/tuanna_secure_code_gen/BenchmarkJava/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00001.java",
+                "start": {
+                  "line": 50,
+                  "col": 72,
+                  "offset": 2130
+                },
+                "end": {
+                  "line": 50,
+                  "col": 80,
+                  "offset": 2138
+                }
+              },
+              "content": "response"
+            }
+          ],
+          "taint_sink": [
+            "CliLoc",
+            [
+              {
+                "path": "/mnt/data/hung/tuanna_secure_code_gen/BenchmarkJava/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00001.java",
+                "start": {
+                  "line": 87,
+                  "col": 13,
+                  "offset": 3735
+                },
+                "end": {
+                  "line": 94,
+                  "col": 76,
+                  "offset": 4130
+                }
+              },
+              "response.getWriter()\n                    .println(\n                            \"Problem getting FileInputStream: \"\n                                    + org.owasp\n                                            .esapi\n                                            .ESAPI\n                                            .encoder()\n                                            .encodeForHTML(e.getMessage()))"
+            ]
+          ]
+        },
+        "engine_kind": "OSS"
+      }
+    }
+  ],
+  "paths": {
+    "scanned": [
+      "/mnt/data/hung/tuanna_secure_code_gen/BenchmarkJava/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00001.java"
+    ]
+  }
+}
