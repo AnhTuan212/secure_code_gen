@@ -1,0 +1,9 @@
+[submodule "model/CAA"]
+	path = model/CAA
+	url = https://github.com/nrimsky/CAA.git
+[submodule "model/SeCodePLT"]
+	path = model/SeCodePLT
+	url = https://github.com/ucsb-mlsec/SeCodePLT.git
+[submodule "model/RethinkSecCodeEval"]
+	path = model/RethinkSecCodeEval
+	url = https://github.com/Utah-SaLT-Lab/RethinkSecCodeEval.git
